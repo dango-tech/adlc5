@@ -30,7 +30,7 @@ def make_item(*, source: str, path: str, title: str, detail: str = "", text: str
         "title": title,
         "card": card,
         "tokens": estimate_tokens(card + (text or "")),
-        "score": round(score, 4),
+        "score": round(min(1.0, max(0.0, score)), 4),  # schema range; ranking uses the raw score
         "scope": scope,
         "why": why,
     }

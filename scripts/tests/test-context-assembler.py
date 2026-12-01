@@ -182,6 +182,21 @@ class Determinism(FixtureCase):
         self.assertTrue(tool["annotations"]["readOnlyHint"])
 
 
+class RelativeImports(unittest.TestCase):
+    def test_parent_relative_python_imports(self) -> None:
+        known = {"pkg/__init__.py", "pkg/mod.py", "pkg/sub/__init__.py", "pkg/sub/mod.py", "pkg/sub/x.py"}
+        resolve = asm._resolver(known)
+        self.assertEqual(resolve("pkg/sub/x.py", ".mod"), "pkg/sub/mod.py")
+        self.assertEqual(resolve("pkg/sub/x.py", "..mod"), "pkg/mod.py")
+
+
+class ScoreRange(unittest.TestCase):
+    def test_item_score_capped_to_schema_range(self) -> None:
+        from context.items import make_item
+        item = make_item(source="docs", path="a.md", title="a", detail="a", score=1.7, scope="workspace", why="w")
+        self.assertEqual(item["score"], 1.0)
+
+
 class Profiles(unittest.TestCase):
     def test_personas_yaml_profiles_parse_with_both_loaders(self):
         text = (ROOT / "core" / "personas.yaml").read_text(encoding="utf-8")

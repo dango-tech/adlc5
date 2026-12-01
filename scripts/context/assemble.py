@@ -184,6 +184,9 @@ def _resolver(known: set[str]):
                     if norm + ext in known:
                         return norm + ext
                 return None
+            # Python: one dot = the source's package, each extra dot = one parent up.
+            for _ in range(len(target) - len(stripped) - 1):
+                base = base.parent
             hit = dotted.get(".".join(filter(None, [".".join(base.parts), stripped])))
             return hit[0] if hit and len(hit) == 1 else None
         hit = dotted.get(target)
@@ -434,7 +437,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             near: list[str] = []
             for rel in base:
                 near += sorted(set(outgoing.get(rel, [])) | set(incoming.get(rel, [])))
-                near += [p for p, _ in signals_mod.load_cochange(workspace).get(rel, [])[:COCHANGE_PER_SEED]] if "cochange" in memory else []
+                near += [p for p, _ in co.get(rel, [])[:COCHANGE_PER_SEED]] if "cochange" in memory else []  # map loaded once for ranking
             order = [r for r in dict.fromkeys(base + near + [i["path"] for i in selected if "path" in i]) if r in by_path]
             order = [r for r in dict.fromkeys(diff_paths + order) if r in by_path] if diff_paths else order
             diff_set = set(diff_paths)
