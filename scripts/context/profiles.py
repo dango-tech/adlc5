@@ -10,17 +10,20 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from lib import simple_yaml  # noqa: E402
 
 STAGES = ("specify", "plan", "tasks", "implement", "verify", "pr-review")
-SOURCES = ("constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "code", "test")
+SOURCES = ("constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "code", "test", "lessons", "cochange", "cards")
+CORPUS_SOURCES = SOURCES[:9]
+# Phase 1 memory sources: lesson cards, co-change expansion, cached librarian cards.
+MEMORY = ["lessons", "cochange", "cards"]
 STAGE_PERSONA = {"specify": "analyst", "plan": "architect", "tasks": "analyst",
                  "implement": "coder", "verify": "tester", "pr-review": "tester"}
-_ALL = list(SOURCES)
+_ALL = list(CORPUS_SOURCES)
 DEFAULTS: dict[str, dict[str, Any]] = {
     "specify": {"sources": ["constitution", "feature", "spec", "adr", "wiki", "docs", "doc"], "k": 8, "budget_tokens": 4000},
     "plan": {"sources": _ALL, "k": 10, "budget_tokens": 6000},
     "tasks": {"sources": _ALL, "k": 8, "budget_tokens": 3000},
-    "implement": {"sources": _ALL, "k": 14, "budget_tokens": 8000},
-    "verify": {"sources": _ALL, "k": 10, "budget_tokens": 4000},
-    "pr-review": {"sources": _ALL, "k": 10, "budget_tokens": 4000},
+    "implement": {"sources": _ALL + MEMORY, "k": 14, "budget_tokens": 8000},
+    "verify": {"sources": _ALL + MEMORY, "k": 10, "budget_tokens": 4000},
+    "pr-review": {"sources": _ALL + MEMORY, "k": 10, "budget_tokens": 4000},
 }
 
 

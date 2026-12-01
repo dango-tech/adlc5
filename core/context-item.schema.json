@@ -3,20 +3,95 @@
   "title": "ADLC5 ContextItem",
   "description": "One cited piece of a context bundle. Every item names its path (and line range when it is a slice), so a reader can retrieve the original.",
   "type": "object",
-  "required": ["id", "source", "path", "title", "card", "tokens", "score", "scope", "why"],
+  "required": [
+    "id",
+    "source",
+    "path",
+    "title",
+    "card",
+    "tokens",
+    "score",
+    "scope",
+    "why"
+  ],
   "additionalProperties": false,
   "properties": {
-    "id": {"type": "string", "pattern": "^ci-[0-9a-f]{10}$"},
-    "source": {"enum": ["constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "code", "test"]},
-    "path": {"type": "string", "minLength": 1, "description": "Workspace-relative POSIX path."},
-    "lines": {"type": "array", "items": {"type": "integer", "minimum": 1}, "minItems": 2, "maxItems": 2, "description": "1-based inclusive range of the slice in `path`."},
-    "title": {"type": "string"},
-    "card": {"type": "string", "maxLength": 120},
-    "text": {"type": "string", "description": "Included excerpt. Absent for code/test cards, which are retrieved by citation."},
-    "tokens": {"type": "integer", "minimum": 0, "description": "Estimate = bytes/4 of card + text."},
-    "score": {"type": "number", "minimum": 0, "maximum": 1},
-    "scope": {"enum": ["workspace", "feature"]},
-    "why": {"type": "string", "minLength": 1, "description": "Why the item was selected (matched terms, path hint, graph neighbor, required)."},
-    "required": {"type": "boolean", "description": "Required items are never trimmed by the budget."}
+    "id": {
+      "type": "string",
+      "pattern": "^ci-[0-9a-f]{10}$"
+    },
+    "source": {
+      "enum": [
+        "constitution",
+        "feature",
+        "spec",
+        "adr",
+        "wiki",
+        "docs",
+        "doc",
+        "code",
+        "test",
+        "lessons"
+      ]
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Workspace-relative POSIX path."
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "1-based inclusive range of the slice in `path`."
+    },
+    "title": {
+      "type": "string"
+    },
+    "card": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "text": {
+      "type": "string",
+      "description": "Included excerpt. Absent for code/test cards, which are retrieved by citation."
+    },
+    "tokens": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Estimate = bytes/4 of card + text."
+    },
+    "score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "scope": {
+      "enum": [
+        "workspace",
+        "feature"
+      ]
+    },
+    "why": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the item was selected (matched terms, path hint, graph neighbor, required)."
+    },
+    "required": {
+      "type": "boolean",
+      "description": "Required items are never trimmed by the budget."
+    },
+    "commits": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{7,40}$"
+      },
+      "description": "Lessons: source commit shas the item cites."
+    }
   }
 }

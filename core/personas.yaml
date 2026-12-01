@@ -168,14 +168,14 @@ context_profiles:
     k: 8
     budget_tokens: 3000
   implement:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
     k: 14
     budget_tokens: 8000
   verify:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
     k: 10
     budget_tokens: 4000
   pr-review:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
     k: 10
     budget_tokens: 4000

@@ -2156,6 +2156,10 @@ python3 ./scripts/tests/test-context-assembler.py >/tmp/context-assembler-test.o
   || { cat /tmp/context-assembler-test.out >&2; fail "Context assembler and eval tests"; }
 pass "Context assembler and eval tests"
 
+python3 ./scripts/tests/test-context-signals.py >/tmp/context-signals-test.out 2>&1 \
+  || { cat /tmp/context-signals-test.out >&2; fail "Context signals, lessons and cards tests"; }
+pass "Context signals, lessons and cards tests"
+
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"
 pass "Cursor usage collector unit tests"

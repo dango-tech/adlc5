@@ -16,8 +16,9 @@ Usage:
   ./scripts/adlc5 repo-spec init|reconcile|validate [--workspace DIR]
   ./scripts/adlc5 repo-index build|refresh|check [--workspace DIR]
   ./scripts/adlc5 repo-index focus --path PATH [--path PATH ...] [--workspace DIR]
-  ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] [--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown]
-  ./scripts/adlc5 context eval [--strategy baseline|assembler] [--phase NAME] [--cases PATH] [--append-report]
+  ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] [--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown] [--log-usage]
+  ./scripts/adlc5 context eval [--strategy baseline|assembler|assembler-p0] [--phase NAME] [--cases PATH] [--append-report]
+  ./scripts/adlc5 context signals|lessons|cards ...   (harvest signals, rule-built lessons, librarian cards)
   ./scripts/adlc5 resolve-model --tier TIER [--platform NAME] ...
   ./scripts/adlc5 setup models [--host HOST] [--repo] [--accept-defaults] [--workspace DIR]
   ./scripts/adlc5 config show [--workspace DIR]
@@ -112,7 +113,7 @@ Commands:
   anchors lock|check {COMMANDS['anchors']}
   repo-spec init|reconcile|validate {COMMANDS['repo-spec']}
   repo-index build|refresh|check|focus {COMMANDS['repo-index']}
-  context assemble|eval {COMMANDS['context']}
+  context assemble|eval|signals|lessons|cards {COMMANDS['context']}
   resolve-model  {COMMANDS['resolve-model']}
   setup models   {COMMANDS['setup']}
   setup storage  Stage the shared machine runtime under ~/.adlc5/runtimes/
@@ -578,11 +579,14 @@ def cmd_repository_context(area: str, args: list[str]) -> int:
 
 
 def cmd_context(args: list[str]) -> int:
-    scripts = {"assemble": "assemble.py", "eval": "eval.py"}
+    scripts = {"assemble": "assemble.py", "eval": "eval.py", "signals": "signals.py", "lessons": "lessons.py", "cards": "cards.py"}
     if not args or args[0] in ("-h", "--help"):
         print("Usage: ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] "
               "[--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown]\n"
-              "       ./scripts/adlc5 context eval [--strategy baseline|assembler] [--phase NAME] [--cases PATH] [--append-report]")
+              "       ./scripts/adlc5 context eval [--strategy baseline|assembler|assembler-p0] [--phase NAME] [--cases PATH] [--append-report]\n"
+              "       ./scripts/adlc5 context signals harvest|list [--workspace DIR] [--import PATH]\n"
+              "       ./scripts/adlc5 context lessons rebuild|list|rollback|propose|approve|reject [--workspace DIR]\n"
+              "       ./scripts/adlc5 context cards build|show [--workspace DIR] [--import-cards PATH]")
         return 0 if args else 2
     if args[0] not in scripts:
         print(f"ERROR: unknown context action: {args[0]}", file=sys.stderr)

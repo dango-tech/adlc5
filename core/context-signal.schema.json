@@ -1,16 +1,117 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ADLC5 ContextSignal",
-  "description": "A signal about whether a ContextItem helped. Reserved for later phases (feedback and lessons); the Phase 0 assembler does not emit or consume signals.",
+  "description": "A signal about whether context helped or hurt. Phase 0 reserved the shape; Phase 1 emits git, telemetry and imported signals with an honesty tier and a rule-computed weight. Records of the original shape (item_id, path, kind, stage) stay valid.",
   "type": "object",
-  "required": ["item_id", "path", "kind", "stage"],
+  "required": [
+    "path",
+    "kind"
+  ],
   "additionalProperties": false,
   "properties": {
-    "item_id": {"type": "string", "pattern": "^ci-[0-9a-f]{10}$"},
-    "path": {"type": "string", "minLength": 1},
-    "kind": {"enum": ["used", "ignored", "missing", "stale"], "description": "used: consulted or edited; ignored: delivered but unused; missing: needed but not delivered; stale: content no longer matches."},
-    "stage": {"enum": ["specify", "plan", "tasks", "implement", "verify", "pr-review"]},
-    "feature": {"type": "string"},
-    "note": {"type": "string", "maxLength": 240}
+    "item_id": {
+      "type": "string",
+      "pattern": "^ci-[0-9a-f]{10}$"
+    },
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "used",
+        "ignored",
+        "missing",
+        "stale",
+        "revert",
+        "fix",
+        "cochange",
+        "verifier_fail",
+        "gate_fail",
+        "ci_fail",
+        "rework",
+        "human_edit",
+        "dismiss",
+        "cited",
+        "agent_accept"
+      ],
+      "description": "used/ignored/missing/stale: delivery feedback (Phase 0 shape). revert/fix: git history. cochange: files changed together (path + related, count). verifier_fail/gate_fail/ci_fail: failure after the agent said done. rework: runner retry. human_edit/dismiss/cited: reviewer actions. agent_accept: agent said fixed/accepted."
+    },
+    "stage": {
+      "enum": [
+        "specify",
+        "plan",
+        "tasks",
+        "implement",
+        "verify",
+        "pr-review"
+      ],
+      "description": "Stage the signal belongs to, when known."
+    },
+    "feature": {
+      "type": "string"
+    },
+    "note": {
+      "type": "string",
+      "maxLength": 240
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^sg-[0-9a-f]{16}$",
+      "description": "Stable id: hash of kind, path, commit, related, ts and source."
+    },
+    "tier": {
+      "enum": [
+        "strong",
+        "medium",
+        "weak"
+      ],
+      "description": "Honesty tier. strong: revert within 14 days, later fix commit, CI or verifier failure after done. medium: human edit or dismiss with a reason, cited in a merged diff. weak: agent said fixed/accepted; weak signals never raise confidence."
+    },
+    "weight": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1,
+      "description": "Computed by rule from tier and kind. Never taken from an emitter."
+    },
+    "source": {
+      "enum": [
+        "git",
+        "telemetry",
+        "import"
+      ]
+    },
+    "ts": {
+      "type": "string",
+      "description": "UTC ISO8601 time of the underlying event."
+    },
+    "commit": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{7,40}$",
+      "description": "Source commit sha (citation)."
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "related": {
+      "type": "string",
+      "description": "cochange: the other path."
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "cochange: number of commits that changed both paths."
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 2,
+      "maxItems": 2,
+      "description": "Changed line range in the file (fix commits)."
+    }
   }
 }

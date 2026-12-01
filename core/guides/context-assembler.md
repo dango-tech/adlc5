@@ -45,7 +45,43 @@ lines?, title, card (<=120 chars), text?, tokens, score, scope, why`. Every item
 key overrides its stage). Defaults: specify 4000, plan 6000, tasks 3000, implement 8000, verify 4000,
 pr-review 4000. `--budget` overrides the budget for one call.
 
-`core/context-signal.schema.json` reserves the shape of usefulness signals for later phases.
+Memory sources (`lessons`, `cochange`, `cards`) are on for implement, verify and pr-review. `--disable lessons,cochange,cards`
+reproduces the Phase 0 bundle exactly.
+
+## Signals, lessons and cards (Phase 1)
+
+```bash
+./scripts/adlc5 context signals harvest [--until REV] [--import pr-bot.jsonl]   # -> .agent-cache/context/signals.jsonl (gitignored)
+./scripts/adlc5 context lessons rebuild [--half-life-days 90]                    # rule-built, versioned
+./scripts/adlc5 context lessons rollback | list | propose --import C.jsonl | approve --id ID | reject --id ID
+./scripts/adlc5 context cards build [--import-cards CARDS.jsonl]                 # -> .agent-cache/context/cards.json
+./scripts/adlc5 context assemble --stage implement --task "..." --feature NAME --log-usage
+```
+
+- **Signals** ([schema](../context-signal.schema.json)) come from git history (reverts, fix commits mapped to files and changed
+  lines, co-change pairs), `.adlc5/*/telemetry/events.jsonl` (verifier and gate failures that name files, rework), and an
+  external JSONL import (`--import`, one `{kind, path, ts, commit?, subject?, reason?}` per line, for example pr-bot outcomes).
+- **Honesty tiers.** strong: revert within 14 days, a fix commit, CI or verifier failure after the agent said done. medium: human
+  edit or dismiss with a reason, cited in a merged diff, a later revert. weak: the agent said fixed or accepted. Weights are
+  computed by rule from tier and kind; an importer may lower a tier, never raise it, and weak signals never raise confidence.
+  Co-change is structural (weak) and is used only for ranking, never for confidence.
+- **Lessons** are one "risky file" card per path that has at least one strong signal ("reverted 2026-03-04: subject (sha)").
+  Confidence = 1 - product(1 - weight x decay) over strong and medium evidence, capped at 0.95; decay halves every half-life
+  (default 90 days) since the later of the evidence and the last time the lesson was surfaced, so unused lessons fade and drop
+  below 0.2. Each rebuild writes a new version (`v0001`...); `rollback` returns to the previous one.
+- **Guardrails.** A model never writes in-force context or a confidence. `lessons propose` stores candidates as `proposed`
+  with null confidence; they enter force only when a rule confirms them (strong evidence on the same path, at the next rebuild)
+  or a person runs `approve` (confidence fixed by rule at 0.5).
+- **In bundles.** `lessons` adds up to three lesson items for selected files and their graph or co-change neighbours (source
+  `lessons`, citing the path and `commits`); they fit the token budget but do not count toward `k`. `cochange` boosts files that
+  historically change with the top-ranked files (0.2 + 0.1 x count of the seed score, at most 0.6) and adds them as cards when
+  missing. Scope is enforced as before: citations stay 100% and leaks 0.
+- **Cards.** The cache is keyed by file content hash. The default card is deterministic (first heading plus first sentence,
+  at most 120 chars). A host's cheap-tier model (the Librarian agent) can supply better ones via `--import-cards` (stored
+  `origin: model`, accepted only when the hash still matches, descriptions only). Beyond the fourth item, non-required excerpts
+  are sent as a card with their citation instead of text.
+- **Waste logging.** `--log-usage --feature NAME` appends bundle tokens and item count to the feature usage ledger through
+  `usage-ledger.py record` (`extra.context_bundle`; model id `context-assembler`, zero tokens, so it appears as unpriced).
 
 ## Measuring
 

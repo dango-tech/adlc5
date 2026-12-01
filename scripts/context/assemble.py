@@ -11,9 +11,9 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import profiles, sources  # noqa: E402
+from context import cards as cards_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
-from context.items import estimate_tokens, make_item  # noqa: E402
+from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
 
 SCHEMA_VERSION = "1.0"
@@ -21,6 +21,9 @@ MAX_CHUNKS_PER_PATH = 2
 SEED_COUNT = 5
 NEIGHBORS_PER_SEED = 6
 TESTS_PER_SEED = 3
+COCHANGE_PER_SEED = 5
+LESSON_CAP = 3  # lesson cards per bundle; they fit the token budget but do not count toward k
+FULL_TEXT_ITEMS = 4  # beyond this rank, non-required chunks are cards only (retrieve by citation)
 MAX_OMITTED = 10
 MAX_TASK_CHARS = 20_000
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
@@ -190,7 +193,9 @@ def _resolver(known: set[str]):
 
 def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = None, story_id: str | None = None,
              paths: list[str] | None = None, budget: int | None = None, step: str | None = None,
-             registry: dict[str, Any] | None = None) -> dict:
+             registry: dict[str, Any] | None = None, disable: tuple[str, ...] | list[str] = (),
+             as_of: float | None = None) -> dict:
+    """`disable` switches off memory sources (lessons, cochange, cards); `as_of` pins lesson fade for replays."""
     workspace = workspace.resolve()
     if feature is not None and not KEBAB.fullmatch(feature):
         raise ValueError("feature must be kebab-case")
@@ -198,6 +203,8 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         raise ValueError("invalid story id")
     registry = registry if registry is not None else profiles.load_registry()
     profile = profiles.resolve_profile(stage, step, registry)
+    profile["sources"] = [x for x in profile["sources"] if x not in set(disable)]
+    memory = {x for x in profile["sources"] if x in profiles.MEMORY}
     persona = profiles.persona_for(stage, step, registry)
     limit = int(budget) if budget else profile["budget_tokens"]
     task = (task or "")[:MAX_TASK_CHARS]
@@ -279,16 +286,61 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             if boosted > cand["score"]:
                 cand["score"], cand["why"] = boosted, why
 
+    def add_path_candidate(rel: str, score: float, why: str) -> None:
+        category = sources.classify(rel, feature)
+        if Path(rel).suffix.lower() in sources.DOC_SUFFIXES:
+            text = sources.read_text(workspace, rel) if category in profile["sources"] else None
+            chunks = sources.chunk_text(rel, text) if text else []
+            if chunks:
+                cands.append({"kind": "chunk", "rel": rel, "source": category, "chunk": chunks[0], "score": score, "why": why})
+                by_rel[rel] = [cands[-1]]
+        elif "code" in profile["sources"]:
+            cands.append({"kind": "file", "rel": rel, "source": "code", "symbols": index["symbols"].get(rel, []), "score": score, "why": why})
+            by_rel[rel] = [cands[-1]]
+
+    cochange_added = 0
+    if "cochange" in memory:
+        co = signals_mod.load_cochange(workspace)
+        rel_best: dict[str, float] = {}
+        for c in cands:
+            rel_best[c["rel"]] = max(rel_best.get(c["rel"], 0.0), c["score"])
+        tops = sorted(((sc, r) for r, sc in rel_best.items() if sc > 0), key=lambda t: (-t[0], t[1]))[:SEED_COUNT]
+        for seed_score, rel in tops:
+            for partner, count in co.get(rel, [])[:COCHANGE_PER_SEED]:
+                if partner == rel or partner not in all_files:
+                    continue
+                boost = seed_score * min(0.6, 0.2 + 0.1 * count)
+                why = f"co-changes with {rel} ({count}x)"
+                group = by_rel.get(partner)
+                if group:
+                    best = max(group, key=lambda c: c["score"])
+                    if boost > best["score"]:
+                        best["score"], best["why"] = boost, why
+                        cochange_added += 1
+                else:
+                    before = len(cands)
+                    add_path_candidate(partner, boost, why)
+                    cochange_added += len(cands) - before
+
     ranked = [c for c in cands if c["score"] > 0]
     ranked.sort(key=lambda c: (-c["score"], c["rel"], c["chunk"]["start"] if c["kind"] == "chunk" else 0))
 
-    def to_item(c: dict) -> dict:
+    card_store = cards_mod.load(workspace) if "cards" in memory else {}
+    model_cards: dict[str, str | None] = {}
+
+    def to_item(c: dict, compact: bool = False) -> dict:
         category_scope = "feature" if c["source"] == "feature" else "workspace"
         if c["kind"] == "chunk":
             chunk = c["chunk"]
             text, last = sources.clip_chunk(chunk)
+            detail = sources.first_detail(chunk["body"], chunk["title"])
+            if compact:  # card only: the excerpt is retrievable by its citation
+                if c["rel"] not in model_cards:
+                    model_cards[c["rel"]] = cards_mod.model_card(workspace, card_store, c["rel"])
+                detail = model_cards[c["rel"]] or detail
+                text = None
             return make_item(source=c["source"], path=c["rel"], title=chunk["title"],
-                             detail=sources.first_detail(chunk["body"], chunk["title"]), text=text,
+                             detail=detail, text=text,
                              lines=(chunk["start"], last), score=c["score"], scope=category_scope, why=c["why"])
         syms = ", ".join(c["symbols"][:6])
         return make_item(source=c["source"], path=c["rel"], title=c["rel"], detail=("symbols: " + syms) if syms else c["source"] + " file",
@@ -304,7 +356,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             continue
         if per_path.get(c["rel"], 0) >= MAX_CHUNKS_PER_PATH:
             continue
-        item = to_item(c)
+        item = to_item(c, compact="cards" in memory and len(selected) >= FULL_TEXT_ITEMS)
         if len(selected) >= profile["k"] or used + item["tokens"] > limit:
             if len(omitted) < MAX_OMITTED:
                 omitted.append({k: item[k] for k in ("id", "path", "source", "card", "tokens", "score", "why")}
@@ -314,7 +366,41 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         selected.append(item)
         used += item["tokens"]
 
-    items = required + selected
+    lesson_items: list[dict] = []
+    if "lessons" in memory:
+        now = as_of if as_of is not None else __import__("time").time()
+        by_path = {}
+        for les in lessons_mod.load_current(workspace, now):
+            by_path.setdefault(les["path"], []).append(les)
+        if by_path:
+            base = [i["path"] for i in selected if i["source"] in ("code", "test")]
+            near: list[str] = []
+            for rel in base:
+                near += sorted(set(outgoing.get(rel, [])) | set(incoming.get(rel, [])))
+                near += [p for p, _ in signals_mod.load_cochange(workspace).get(rel, [])[:COCHANGE_PER_SEED]] if "cochange" in memory else []
+            order = [r for r in dict.fromkeys(base + near + [i["path"] for i in selected]) if r in by_path]
+            order.sort(key=lambda r: -max(x["confidence"] for x in by_path[r]))
+            for rel in order:
+                if len(lesson_items) >= LESSON_CAP:
+                    break
+                if rel not in all_files or scope.reason(rel) is not None:
+                    continue
+                group = by_path[rel]
+                top = max(group, key=lambda x: x["confidence"])
+                lines = [t for x in group for t in x["summary"]][:3]
+                commits = [c for x in group for c in x.get("commits", [])][:5]
+                item = make_item(source="lessons", path=rel, title=f"Lesson: {rel}", detail=lines[0] if lines else "risky file",
+                                 text="\n".join(lines), score=min(1.0, top["confidence"]), scope="workspace",
+                                 why=f"lesson (confidence {top['confidence']}): " + ("; ".join(lines[:1]) or "approved note"))
+                item["id"] = item_id("lesson:" + rel, None, None)
+                if commits:
+                    item["commits"] = commits
+                if used + item["tokens"] > limit:
+                    continue
+                used += item["tokens"]
+                lesson_items.append(item)
+
+    items = required + selected + lesson_items
     return {
         "schema_version": SCHEMA_VERSION,
         "stage": stage,
@@ -329,6 +415,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         "omitted": omitted,
         "dropped_by_scope": dict(sorted(scope.dropped.items())),
         "warnings": warnings,
+        "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "cochange_expanded": cochange_added},
     }
 
 
@@ -351,6 +438,24 @@ def render_markdown(bundle: dict) -> str:
     return "\n".join(lines)
 
 
+def log_usage(workspace: Path, feature: str | None, bundle: dict) -> str | None:
+    """Append bundle size to the feature usage ledger via its documented `record` path (extra fields only)."""
+    import subprocess
+    if not feature or not (workspace / ".adlc5" / feature).is_dir():
+        return "log-usage skipped: --feature must name an existing .adlc5/{feature} directory"
+    extra = {"context_bundle": {"tokens": bundle["budget"]["used"], "items": len(bundle["items"]),
+                                "required_tokens": bundle["budget"]["required"], "omitted": len(bundle["omitted"]),
+                                "lessons": bundle["memory"]["lessons"], "stage": bundle["stage"]}}
+    proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "memory" / "usage-ledger.py"), "record", "--feature", feature,
+                           "--workspace", str(workspace), "--model-id", "context-assembler", "--stage", bundle["stage"],
+                           "--total-tokens", "0", "--extra-json", json.dumps(extra), "--note", "context assemble bundle size"],
+                          capture_output=True, text=True, check=False)
+    lessons_used = [i["path"] for i in bundle["items"] if i["source"] == "lessons"]
+    if lessons_used:
+        lessons_mod.mark_used(workspace, lessons_used)
+    return None if proc.returncode == 0 else "log-usage failed: " + (proc.stderr or proc.stdout)[-200:]
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--stage", required=True, choices=profiles.STAGES)
@@ -362,6 +467,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--budget", type=int)
     p.add_argument("--workspace", default=".")
     p.add_argument("--format", choices=("json", "markdown"), default="json")
+    p.add_argument("--disable", default="", help="comma-separated memory sources to switch off: lessons,cochange,cards (phase-0 replay)")
+    p.add_argument("--as-of", type=float, help="epoch seconds used for lesson fade (deterministic replay)")
+    p.add_argument("--log-usage", action="store_true", help="append bundle tokens and item count to the feature usage ledger (needs --feature)")
     args = p.parse_args(argv)
     workspace = Path(args.workspace).resolve()
     if not workspace.is_dir():
@@ -371,10 +479,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "error", "error": "provide --task, --feature or --path"}))
         return 2
     try:
-        bundle = assemble(workspace, args.stage, args.task, args.feature, args.story_id, args.path, args.budget, args.step)
+        bundle = assemble(workspace, args.stage, args.task, args.feature, args.story_id, args.path, args.budget, args.step,
+                          disable=[d for d in args.disable.split(",") if d], as_of=args.as_of)
     except ValueError as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return 2
+    if args.log_usage:
+        problem = log_usage(workspace, args.feature, bundle)
+        if problem:
+            bundle["warnings"].append(problem)
     print(render_markdown(bundle) if args.format == "markdown" else json.dumps(bundle, indent=2, ensure_ascii=False))
     return 0
 

@@ -18,7 +18,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import profiles  # noqa: E402
+from context import lessons as lessons_mod, profiles, signals as signals_mod  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -128,13 +128,41 @@ def baseline_items(snapshot: Path) -> list[dict]:
     return [{"id": item_id(r, None, None), "path": r, "tokens": max(1, (snapshot / r).stat().st_size // 4), "why": "always-read constitution"} for r in rels]
 
 
-def assembler_items(snapshot: Path, task: str, stage: str) -> list[dict]:
-    proc = subprocess.run([sys.executable, str(ROOT / "scripts" / "adlc5"), "context", "assemble", "--stage", stage,
-                           f"--task={task[:20000]}", "--workspace", str(snapshot), "--format", "json"],
-                          capture_output=True, text=True, check=False)
+def assembler_items(snapshot: Path, task: str, stage: str, disable: str = "", as_of: float | None = None) -> list[dict]:
+    cmd = [sys.executable, str(ROOT / "scripts" / "adlc5"), "context", "assemble", "--stage", stage,
+           f"--task={task[:20000]}", "--workspace", str(snapshot), "--format", "json"]
+    if disable:
+        cmd += ["--disable", disable]
+    if as_of is not None:
+        cmd += ["--as-of", str(as_of)]
+    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
     if proc.returncode != 0:
         raise RuntimeError(f"assemble failed: {proc.stdout[-300:]} {proc.stderr[-300:]}")
     return json.loads(proc.stdout)["items"]
+
+
+def snapshot_signals(repo: Path, parent: str) -> list[dict]:
+    """Signals from history up to and including `parent` only. Enforced: every cited commit must be an ancestor of
+    (or equal to) the parent and no signal may be dated after it. The case commit and anything later are never read."""
+    found = signals_mod.harvest_git(repo, parent)
+    allowed = set(git(repo, "rev-list", parent).split())
+    cutoff = int(git(repo, "show", "-s", "--format=%ct", parent).strip())
+    for sg in found:
+        ts = signals_mod.parse_ts(sg["ts"])
+        if sg.get("commit") not in allowed or ts is None or ts > cutoff:
+            raise RuntimeError(f"future leakage: signal {sg['id']} cites {sg.get('commit')} dated {sg['ts']} after snapshot {parent[:8]}")
+    return found
+
+
+def lesson_recall(truth: list[str], found: list[dict], items: list[dict]) -> tuple[float | None, int]:
+    """Of strong signals (reverts, fixes, failures) recorded before the snapshot that touch the truth files, the share
+    surfaced in the bundle as lesson items citing that commit. (None, 0) when the case has no such signal."""
+    truth_set = set(truth)
+    strong = {(s["path"], s["commit"]) for s in found if signals_mod.is_strong(s) and s["path"] in truth_set and s.get("commit")}
+    if not strong:
+        return None, 0
+    surfaced = {(i["path"], c) for i in items if i.get("source") == "lessons" for c in i.get("commits", [])}
+    return round(len(strong & surfaced) / len(strong), 4), len(strong)
 
 
 def valid_citation(snapshot: Path, item: dict) -> bool:
@@ -166,12 +194,14 @@ def scope_leak(snapshot: Path, item: dict, persona: str, registry: dict) -> bool
     return any(d.startswith(".") and path_matches_pattern(path, d) for d in deny)
 
 
-def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str, registry: dict) -> dict:
+def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str, registry: dict,
+               found: list[dict] | None = None) -> dict:
     truth_set = set(truth)
     paths = {i["path"] for i in items}
     total = sum(i["tokens"] for i in items)
     waste = sum(i["tokens"] for i in items if i["path"] not in truth_set)
     hit = len(paths & truth_set) / len(truth_set) if truth_set else 0.0
+    recall, n_strong = lesson_recall(truth, found, items) if found is not None else (None, 0)
     return {
         "hit_rate": round(hit, 4),
         "precision": round(len(paths & truth_set) / len(paths), 4) if paths else 0.0,
@@ -181,7 +211,8 @@ def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str
         "files": len(paths),
         "citation_rate": round(sum(valid_citation(snapshot, i) for i in items) / len(items), 4) if items else 1.0,
         "scope_leaks": sum(scope_leak(snapshot, i, persona, registry) for i in items),
-        "lesson_recall": None,
+        "lesson_recall": recall,
+        "strong_signals": n_strong,
         "truth_files": len(truth_set),
         "hit_files": sorted(paths & truth_set),
     }
@@ -192,9 +223,12 @@ def aggregate(rows: list[dict]) -> dict:
         vals = [r[key] for r in rows]
         return {"mean": round(statistics.fmean(vals), nd), "median": round(statistics.median(vals), nd)} if vals else {"mean": None, "median": None}
 
+    recalls = [r["lesson_recall"] for r in rows if r.get("lesson_recall") is not None]
     return {"n": len(rows), "hit_rate": stat("hit_rate"), "precision": stat("precision"), "waste_rate": stat("waste_rate"),
             "tokens": stat("tokens", 1), "citation_rate": stat("citation_rate"), "wall_ms": stat("wall_ms", 1),
-            "scope_leaks": sum(r["scope_leaks"] for r in rows), "lesson_recall": None}
+            "scope_leaks": sum(r["scope_leaks"] for r in rows),
+            "lesson_recall": round(statistics.fmean(recalls), 4) if recalls else None,
+            "lesson_cases": len(recalls)}
 
 
 def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
@@ -207,9 +241,19 @@ def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
             snapshot = Path(tmp)
             extract_snapshot(case_repo, case["parent"], snapshot)
             start = time.perf_counter()
-            items = baseline_items(snapshot) if strategy == "baseline" else assembler_items(snapshot, case["task"], stage)
+            found, as_of = None, None
+            if strategy == "baseline":
+                items = baseline_items(snapshot)
+            elif strategy == "assembler-p0":
+                items = assembler_items(snapshot, case["task"], stage, disable=",".join(profiles.MEMORY))
+            else:
+                found = snapshot_signals(case_repo, case["parent"])
+                as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())
+                signals_mod.write_store(snapshot, found)
+                lessons_mod.rebuild(snapshot, now=as_of, signals=found)
+                items = assembler_items(snapshot, case["task"], stage, as_of=as_of)
             wall = (time.perf_counter() - start) * 1000
-            row = score_case(case["truth"], items, snapshot, persona, registry)
+            row = score_case(case["truth"], items, snapshot, persona, registry, found)
         rows.append({"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), **row})
     return rows
 
@@ -217,6 +261,14 @@ def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
 def pct(x: float) -> str:
     return f"{x * 100:.1f}%"
 
+
+LESSON_DEFINITION = (
+    "of the strong signals (reverts, later fix commits, verifier/CI failures) recorded in history up to and including the "
+    "snapshot parent that touch a case's truth files, the share surfaced in the bundle as lesson items citing that commit. "
+    "Null (n/a) for a case with no such signal; the table reports the mean over cases that have one and how many those are. "
+    "Signals are harvested only from history reachable from the parent commit (the case commit and later are never read; the "
+    "run aborts if a signal cites anything else)."
+)
 
 REPORT_HEAD = """# Context eval
 
@@ -240,7 +292,7 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 - Hit rate = truth files present in the bundle / truth files. Precision = bundle files in truth / bundle files.
   Waste = bundle tokens from files outside truth / bundle tokens. Citations = items with an existing path and valid
   line range. Leaks = items outside the workspace or denied by persona `memory_deny` (must be 0).
-  Lesson recall is not measured before the lessons phase (null).
+  Lesson recall: __LESSON__
 - Table values are per-case means.
 
 ## Caveats
@@ -251,8 +303,8 @@ code and docs. Treat deltas between phases as directional, and prefer adding ext
 
 ## Results
 
-| Phase | Strategy | Date | Cases | Hit rate | Precision | Waste | Mean tokens | Citations | Leaks | vs baseline |
-|---|---|---|---|---|---|---|---|---|---|---|
+| Phase | Strategy | Date | Cases | Hit rate | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|
 """
 
 
@@ -264,8 +316,10 @@ def report_row(result: dict, baseline: dict | None) -> str:
         tok = (a["tokens"]["mean"] / b["tokens"]["mean"] - 1) * 100 if b["tokens"]["mean"] else 0.0
         delta = (f"hit {(a['hit_rate']['mean'] - b['hit_rate']['mean']) * 100:+.1f} pp, "
                  f"waste {(a['waste_rate']['mean'] - b['waste_rate']['mean']) * 100:+.1f} pp, tokens {tok:+.0f}%")
+    recall = (f"{pct(a['lesson_recall'])} ({a['lesson_cases']}/{a['n']} cases)" if a.get("lesson_recall") is not None
+              else (f"n/a (0/{a['n']} cases)" if result["strategy"] == "assembler" else "n/a"))
     return (f"| {result['phase']} | {result['strategy']} | {result['date']} | {a['n']} | {pct(a['hit_rate']['mean'])} | "
-            f"{pct(a['precision']['mean'])} | {pct(a['waste_rate']['mean'])} | {a['tokens']['mean']:.0f} | "
+            f"{pct(a['precision']['mean'])} | {pct(a['waste_rate']['mean'])} | {a['tokens']['mean']:.0f} | {recall} | "
             f"{pct(a['citation_rate']['mean'])} | {a['scope_leaks']} | {delta} |")
 
 
@@ -275,7 +329,7 @@ def append_report(report: Path, result: dict, out_dir: Path) -> None:
         loaded = json.loads(path.read_text(encoding="utf-8"))
         if loaded.get("cases_digest") == result["cases_digest"]:
             baseline = loaded
-    text = report.read_text(encoding="utf-8") if report.is_file() else REPORT_HEAD.replace("__BASELINE__", BASELINE_DEFINITION)
+    text = report.read_text(encoding="utf-8") if report.is_file() else REPORT_HEAD.replace("__BASELINE__", BASELINE_DEFINITION).replace("__LESSON__", LESSON_DEFINITION)
     prefix = f"| {result['phase']} | {result['strategy']} | {result['date']} |"
     lines = [ln for ln in text.rstrip("\n").splitlines() if not ln.startswith(prefix)]
     lines.append(report_row(result, baseline))
@@ -285,7 +339,8 @@ def append_report(report: Path, result: dict, out_dir: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--strategy", choices=("baseline", "assembler"), default="assembler")
+    p.add_argument("--strategy", choices=("baseline", "assembler", "assembler-p0"), default="assembler",
+                   help="assembler-p0 replays Phase 0 (memory sources disabled)")
     p.add_argument("--phase", help="label for this run (default: the strategy name)")
     p.add_argument("--stage", default="implement", choices=profiles.STAGES)
     p.add_argument("--cases", help="case file (default: dogfood/context-golden/cases.json)")
