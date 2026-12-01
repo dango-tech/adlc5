@@ -2152,6 +2152,10 @@ diff -u /tmp/adlc5-pack-direct.json /tmp/adlc5-pack-facade.json >/dev/null \
   || fail "adlc5 pack stdout mismatch vs generate-pack.sh"
 pass "adlc5 pack parity"
 
+python3 ./scripts/tests/test-context-assembler.py >/tmp/context-assembler-test.out 2>&1 \
+  || { cat /tmp/context-assembler-test.out >&2; fail "Context assembler and eval tests"; }
+pass "Context assembler and eval tests"
+
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"
 pass "Cursor usage collector unit tests"

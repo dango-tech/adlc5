@@ -1,0 +1,16 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ADLC5 ContextSignal",
+  "description": "A signal about whether a ContextItem helped. Reserved for later phases (feedback and lessons); the Phase 0 assembler does not emit or consume signals.",
+  "type": "object",
+  "required": ["item_id", "path", "kind", "stage"],
+  "additionalProperties": false,
+  "properties": {
+    "item_id": {"type": "string", "pattern": "^ci-[0-9a-f]{10}$"},
+    "path": {"type": "string", "minLength": 1},
+    "kind": {"enum": ["used", "ignored", "missing", "stale"], "description": "used: consulted or edited; ignored: delivered but unused; missing: needed but not delivered; stale: content no longer matches."},
+    "stage": {"enum": ["specify", "plan", "tasks", "implement", "verify", "pr-review"]},
+    "feature": {"type": "string"},
+    "note": {"type": "string", "maxLength": 240}
+  }
+}

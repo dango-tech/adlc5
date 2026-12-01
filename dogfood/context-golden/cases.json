@@ -1,0 +1,597 @@
+{
+  "schema_version": "1.0",
+  "description": "Golden set from merged PR commits; truth = files modified/deleted/renamed-from that existed at the parent commit. Files created by the commit are listed under `added` and excluded from metrics (they cannot exist in a snapshot).",
+  "filters": {
+    "subject": "contains (#NN)",
+    "max_truth_files": 40,
+    "excluded": [
+      "lockfiles",
+      "binary and svg assets",
+      "generated benchmark output"
+    ]
+  },
+  "cases": [
+    {
+      "id": "c-c76d7ac8",
+      "commit": "c76d7ac855a2634e3c6a297431bfcfd9cfb9c114",
+      "parent": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d",
+      "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
+      "task": "Show the ADLC5 feature workflow on the website and Wiki (#59)\n\n* Guide engineers through an ADLC5 feature on the site and Wiki\n\n* Draw the decision flow and repository architecture on the website\n\n* Redesign the workflow and architecture illustrations\n\n* Publish reviewed Wiki pages with the site release and correct walkthrough links and copy\n\n* Recover Wiki publication after concurrent edits and exercise it in CI\n\n* Include website and Wiki launch plan alongside implementation\n\n* Show the host starting supervised runs in the architecture plan",
+      "truth": [
+        ".github/workflows/release-site.yml",
+        "docs/documentation-site.md",
+        "docs/golden-state-implementation-plan.md",
+        "mkdocs.yml",
+        "scripts/tests/test-docs-site.py",
+        "website/docs/index.md",
+        "website/docs/walkthrough.md"
+      ],
+      "added": [
+        "docs/github-wiki/Home.md",
+        "docs/github-wiki/_Sidebar.md",
+        "scripts/wiki/publish-site-pages.sh",
+        "website/docs/architecture.md",
+        "website/docs/assets/diagrams/architecture.dot",
+        "website/docs/assets/diagrams/feature-flow.dot",
+        "website/docs/assets/stylesheets/extra.css"
+      ]
+    },
+    {
+      "id": "c-f39e5cd2",
+      "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d",
+      "parent": "86024c548e6a87633bcc7a6e742e76802ac00ddc",
+      "subject": "Prepare the Codex desktop plugin package for submission (#51)",
+      "task": "Prepare the Codex desktop plugin package for submission (#51)\n\n* Prepare Codex desktop plugin package for submission\n\n* Validate Codex submission metadata in manifest contract\n\n* Align Codex release notes with packaged version\n\n* Sync Codex compatibility release notes with the portable manifest",
+      "truth": [
+        ".codex-plugin/plugin.json",
+        ".github/workflows/ci.yml",
+        "docs/agent-plugins.md",
+        "plugin.json",
+        "scripts/adlc5-mcp.py",
+        "scripts/package-plugin.py",
+        "scripts/tests/run-all.sh"
+      ],
+      "added": [
+        "docs/codex-submission.md",
+        "docs/codex-submission/policy-drafts.md",
+        "scripts/tests/test-codex-plugin.py"
+      ]
+    },
+    {
+      "id": "c-86024c54",
+      "commit": "86024c548e6a87633bcc7a6e742e76802ac00ddc",
+      "parent": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7",
+      "subject": "Support Claude's native worker spending limit (#57)",
+      "task": "Support Claude's native worker spending limit (#57)",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-027ac230",
+      "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7",
+      "parent": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68",
+      "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
+      "task": "Pause ADLC5 worker launches at an observed-token budget (#56)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Deduplicate shared verification context across stories\n\n* Pause supervised launches at an observed-token budget\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-cba4aea1",
+      "commit": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68",
+      "parent": "1748e45ed2eb508105cc66282ca7fe6a70fba20d",
+      "subject": "Deduplicate shared ADLC5 verification context (#55)",
+      "task": "Deduplicate shared ADLC5 verification context (#55)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Deduplicate shared verification context across stories\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery",
+      "truth": [
+        "scripts/memory/generate-pack.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-1748e45e",
+      "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d",
+      "parent": "57559b8b77529ceb916710c269a142fc38e4bcf5",
+      "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
+      "task": "Bound ADLC5 workers and preserve interrupted changes (#54)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery\n\n* Persist stop when verification rework is exhausted",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-57559b8b",
+      "commit": "57559b8b77529ceb916710c269a142fc38e4bcf5",
+      "parent": "73ed3aacdf60cafbc0fc4f73cfdb9a70dbaf3ebd",
+      "subject": "Run ADLC5 Git bootstrap without a model (#52)",
+      "task": "Run ADLC5 Git bootstrap without a model (#52)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Allow ADLC5 runtime state in PR acceptance evidence\n\n* Allow nested Python bytecode caches in campaign evidence",
+      "truth": [
+        "docs/evaluation.md",
+        "scripts/evaluate-runs.py",
+        "scripts/evaluation/demo-consumer.py",
+        "scripts/evaluation/run-case.py",
+        "scripts/git-isolation.sh",
+        "scripts/git-orchestrate.sh",
+        "scripts/lib/completion_evidence.py",
+        "scripts/pilot-autopilot.sh",
+        "scripts/runner/run.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-evaluation-pilot.py",
+        "scripts/tests/test-runner-core.py",
+        "skills/specify/phases/00-git.md"
+      ],
+      "added": [
+        "docs/golden-state-implementation-plan.md",
+        "dogfood/brownfield/README.md",
+        "dogfood/brownfield/TASK.md",
+        "dogfood/brownfield/operator/oracle.py",
+        "dogfood/brownfield/operator/stakeholder.md",
+        "dogfood/brownfield/prepare.py",
+        "dogfood/brownfield/seed/.github/workflows/inventory-contract.yml",
+        "dogfood/brownfield/seed/.gitignore",
+        "dogfood/brownfield/seed/README.md",
+        "dogfood/brownfield/seed/fixtures/legacy-stock.json",
+        "dogfood/brownfield/seed/reporting.py",
+        "dogfood/brownfield/seed/reservation_check.py",
+        "scripts/lib/git_bootstrap.py"
+      ]
+    },
+    {
+      "id": "c-73ed3aac",
+      "commit": "73ed3aacdf60cafbc0fc4f73cfdb9a70dbaf3ebd",
+      "parent": "08607b68f615cccb799d8639484dc920680aea53",
+      "subject": "Show runner attempts in ADLC5 Pulse (#49)",
+      "task": "Show runner attempts in ADLC5 Pulse (#49)\n\n* Show runner attempts on Pulse workflow pages\n\n* Surface the recorded Git bootstrap blocker in Pulse\n\n* Guide Pulse users from a runner stop to resume\n\n* Distinguish reported model and token categories in Pulse\n\n* Expose supervised decision requests in Pulse\n\n* Keep reported and estimated Pulse cost evidence distinct\n\n* Guide stopped runners and product decisions in Pulse\n\n* Fix Pulse attempt timing and worktree resume guidance\n\n* Clear Pulse runner history for unstable workspace captures\n\n* Assert stable Pulse runner history before unstable scrub",
+      "truth": [
+        "core/pulse-snapshot.schema.json",
+        "docs/pulse.md",
+        "scripts/lib/pulse.py",
+        "scripts/tests/test-pulse-views.mjs",
+        "scripts/tests/test-pulse.py",
+        "shared/pulse/board.js"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-08607b68",
+      "commit": "08607b68f615cccb799d8639484dc920680aea53",
+      "parent": "9c64f85e7493cc1c94b883285a3dec470349af8e",
+      "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
+      "task": "Smoke-test packaged MCP against a disposable workspace (#53)",
+      "truth": [
+        "scripts/adlc5-mcp.py",
+        "scripts/tests/test-plugin-install.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-9c64f85e",
+      "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e",
+      "parent": "e79b73acf11a079583539db931f70eb4fe9aa829",
+      "subject": "Focus repository intelligence on affected paths (#50)",
+      "task": "Focus repository intelligence on affected paths (#50)\n\n* Query focused repository context for planning\n\n* Preserve repository index validation diagnostics\n\n* Clarify required paths for repo-index focus\n\n* Explain focus path requirements in CLI option help\n\n* Validate focus path components before normalization",
+      "truth": [
+        "core/guides/repository-context.md",
+        "scripts/adlc5",
+        "scripts/repository-context.py",
+        "scripts/tests/test-repository-context.py",
+        "skills/plan/SKILL.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-e79b73ac",
+      "commit": "e79b73acf11a079583539db931f70eb4fe9aa829",
+      "parent": "d2daae6f5ddcdfb9f8f059a38fa4ce71a117ffe1",
+      "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
+      "task": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)\n\n* chore: prepare 5.3.2 release\n\n* docs: link to benchmarks, host qualification, and brownfield scale guides\n\nAdd references to the three new docs: benchmarks.md,\nhost-qualification-cycles.md, and brownfield-scale.md in\nthe README and website index.",
+      "truth": [
+        "README.md",
+        "website/docs/index.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-d2daae6f",
+      "commit": "d2daae6f5ddcdfb9f8f059a38fa4ce71a117ffe1",
+      "parent": "11ab80d9e52ca53e4c9c3304037a1f7fd81aeb25",
+      "subject": "chore: prepare 5.3.2 release (#47)",
+      "task": "chore: prepare 5.3.2 release (#47)",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-11ab80d9",
+      "commit": "11ab80d9e52ca53e4c9c3304037a1f7fd81aeb25",
+      "parent": "3dd63c136ab7106154cab2ca994d388f49f137ad",
+      "subject": "feat: add quality governance and qualification evidence (#46)",
+      "task": "feat: add quality governance and qualification evidence (#46)\n\n* feat: add quality governance and qualification evidence\n\n* fix: wire qualification docs into site navigation\n\n* fix: budget optional context pack sources\n\n* chore: bump framework version to 5.3.2\n\n* fix: align cursor marketplace version\n\n* Revert \"fix: align cursor marketplace version\"\n\nThis reverts commit 55be9c0acf64f209ca99462c6e3aa30fdda794c5.\n\n* Revert \"chore: bump framework version to 5.3.2\"\n\nThis reverts commit 26cb473f0b6f84e1150cb465e06b1ec6166352da.",
+      "truth": [
+        "README.md",
+        "core/pulse-snapshot.schema.json",
+        "mkdocs.yml",
+        "scripts/lib/completion_evidence.py",
+        "scripts/memory/generate-pack.py",
+        "scripts/tests/test_completion_cli.py",
+        "website/docs/index.md"
+      ],
+      "added": [
+        "docs/benchmarks.md",
+        "docs/brownfield-scale.md",
+        "docs/host-qualification-cycles.md",
+        "scripts/lib/feature_deps.py",
+        "scripts/lib/feature_ownership.py",
+        "scripts/lib/repo_index_incremental.py",
+        "scripts/sast-gate.py",
+        "website/docs/benchmarks.md",
+        "website/docs/brownfield-scale.md",
+        "website/docs/host-qualification-cycles.md"
+      ]
+    },
+    {
+      "id": "c-3dd63c13",
+      "commit": "3dd63c136ab7106154cab2ca994d388f49f137ad",
+      "parent": "63aa2f851963ab1730f8fb413a7ef434980f030e",
+      "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
+      "task": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)\n\nBumps [oras-project/setup-oras](https://github.com/oras-project/setup-oras) from 2.0.2 to 2.0.3.\n- [Release notes](https://github.com/oras-project/setup-oras/releases)\n- [Commits](https://github.com/oras-project/setup-oras/compare/005458ad77f1c8facd38a094e4af2e69e5607ff4...5e2f2482b30b0cb3e14e67f89a80c88c659a7c63)\n\n---\nupdated-dependencies:\n- dependency-name: oras-project/setup-oras\n  dependency-version: 2.0.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-63aa2f85",
+      "commit": "63aa2f851963ab1730f8fb413a7ef434980f030e",
+      "parent": "ab6c22f7fc5212eb90e346d7e68a9373f2f4e28c",
+      "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
+      "task": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)\n\nBumps [actions/setup-python](https://github.com/actions/setup-python) from 7.0.0 to 7.1.0.\n- [Release notes](https://github.com/actions/setup-python/releases)\n- [Commits](https://github.com/actions/setup-python/compare/5fda3b95a4ea91299a34e894583c3862153e4b97...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)\n\n---\nupdated-dependencies:\n- dependency-name: actions/setup-python\n  dependency-version: 7.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n...",
+      "truth": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy-site.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-ab6c22f7",
+      "commit": "ab6c22f7fc5212eb90e346d7e68a9373f2f4e28c",
+      "parent": "e8bc90acba189453b65338badd59607886fa6956",
+      "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
+      "task": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)\n\nBumps [oras-project/setup-oras](https://github.com/oras-project/setup-oras) from 1.2.4 to 2.0.2.\n- [Release notes](https://github.com/oras-project/setup-oras/releases)\n- [Commits](https://github.com/oras-project/setup-oras/compare/22ce207df3b08e061f537244349aac6ae1d214f6...005458ad77f1c8facd38a094e4af2e69e5607ff4)\n\n---\nupdated-dependencies:\n- dependency-name: oras-project/setup-oras\n  dependency-version: 2.0.2\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n...",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-e8bc90ac",
+      "commit": "e8bc90acba189453b65338badd59607886fa6956",
+      "parent": "c233e549adf560fe6ae5434b92bfc9d0a6ff9b1b",
+      "subject": "Release 5.3.1: attach packages to a draft release (#42)",
+      "task": "Release 5.3.1: attach packages to a draft release (#42)\n\n* Release 5.3.1: attach packages to a draft release\n\nImmutable releases refuse assets added after publishing, so the v5.3.0\npackage upload failed with HTTP 422. The workflow now attaches packages\nto a draft (attach_draft + release_tag), checking it is still a draft\nand targets the built commit; publishing then pushes them to GitHub\nPackages. Bump everything to 5.3.1 to ship the 5.3.0 changes.\n\n\n* Compare the draft target with the checked-out commit\n\n\n---------",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-c233e549",
+      "commit": "c233e549adf560fe6ae5434b92bfc9d0a6ff9b1b",
+      "parent": "dbccf59c4d2d87b4b06d4b4755809288ac538fa3",
+      "subject": "Release 5.3.0 (#41)",
+      "task": "Release 5.3.0 (#41)\n\nBump every manifest, skill version, registry, workflow default and the\ndownload page to 5.3.0, and cut a 5.3.0 changelog section for the work\nmerged since 5.2.0: Pulse workflow summary, transcript-based usage and\nlinks, adlc5 config set, token-burn guidance, named duplicate policy\nkeys, and the high-risk file-anchor fixes from #31.",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-dbccf59c",
+      "commit": "dbccf59c4d2d87b4b06d4b4755809288ac538fa3",
+      "parent": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28",
+      "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
+      "task": "Stop saying a file anchor can't be added after Implement starts (#40)",
+      "truth": [
+        "website/docs/lifecycle.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-6e9fec03",
+      "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28",
+      "parent": "290a1468f37f2c88811ec754c8f8c648bb9e3316",
+      "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
+      "task": "Allow a human-approved file anchor after Implement starts (#31) (#39)\n\nA high_risk feature that reached Implement with only command anchors had no\nsupported way to add a file anchor, so pr-ready failed permanently.\n\n- New anchor_addition_approval record (acceptance_id + file sha256, human\n  approver) via `evidence approve`; audited in the ledger and clarity.history.\n- `anchors lock` accepts a new file criterion only when the latest approval\n  for that ID matches its digest; existing locked criteria still need\n  anchor_relock_approval.\n- Approved additions are left out of the completion fingerprint, so existing\n  checks, review and PR approval records stay fresh.\n- Tests in run-all.sh; docs, website lifecycle page and CHANGELOG.",
+      "truth": [
+        "CHANGELOG.md",
+        "docs/evidence-completion.md",
+        "scripts/adlc5",
+        "scripts/lib/completion_evidence.py",
+        "scripts/tasks/check-anchors.py",
+        "scripts/tests/run-all.sh",
+        "website/docs/lifecycle.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-290a1468",
+      "commit": "290a1468f37f2c88811ec754c8f8c648bb9e3316",
+      "parent": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf",
+      "subject": "Document the high-risk file-anchor requirement (#38)",
+      "task": "Document the high-risk file-anchor requirement (#38)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n* Fail anchors lock when a high_risk feature has no file anchor\n\nA high_risk (or require_anchors) feature could lock acceptance with only\ncommand evidence, finish Implement, and then fail pr-ready with no\nsupported way to add a file anchor. anchors lock now refuses with\nfile_anchor_required while adding one is still allowed. The rule lives in\npolicies_load.anchors_required, shared with check-gates.\n\nRefs #31\n\n\n* Document the file-anchor requirement on the website and changelog\n\n\n---------",
+      "truth": [
+        "CHANGELOG.md",
+        "docs/ADLC5.md",
+        "website/docs/lifecycle.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-29e5ae13",
+      "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf",
+      "parent": "3096626a7b136ea5bac7c4b34ba430c1919cde6c",
+      "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
+      "task": "Fail anchors lock when a high_risk feature has no file anchor (#37)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n* Fail anchors lock when a high_risk feature has no file anchor\n\nA high_risk (or require_anchors) feature could lock acceptance with only\ncommand evidence, finish Implement, and then fail pr-ready with no\nsupported way to add a file anchor. anchors lock now refuses with\nfile_anchor_required while adding one is still allowed. The rule lives in\npolicies_load.anchors_required, shared with check-gates.\n\nRefs #31\n\n\n---------",
+      "truth": [
+        "docs/evidence-completion.md",
+        "scripts/check-gates.py",
+        "scripts/lib/policies_load.py",
+        "scripts/tasks/check-anchors.py",
+        "scripts/tests/run-all.sh",
+        "skills/tasks/SKILL.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-3096626a",
+      "commit": "3096626a7b136ea5bac7c4b34ba430c1919cde6c",
+      "parent": "22f1a9f11a938fd5f22c9e482a62300062782a34",
+      "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
+      "task": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n---------",
+      "truth": [
+        "core/guides/platform-tooling.md",
+        "core/pulse-snapshot.schema.json",
+        "docs/pulse.md",
+        "scripts/adlc5",
+        "scripts/configure-models.py",
+        "scripts/lib/policies_load.py",
+        "scripts/lib/pulse.py",
+        "scripts/lib/pulse_fleet.py",
+        "scripts/lib/simple_yaml.py",
+        "scripts/pulse.py",
+        "scripts/tests/test-config-routing.py",
+        "scripts/tests/test-pulse-fleet.py",
+        "scripts/tests/test-pulse-views.mjs",
+        "scripts/tests/test-pulse.py",
+        "scripts/tests/test-workflow-reliability.py",
+        "shared/pulse/board.css",
+        "shared/pulse/board.js",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-22f1a9f1",
+      "commit": "22f1a9f11a938fd5f22c9e482a62300062782a34",
+      "parent": "11528ee7aa984b62546a63b8c599022dbe1f8195",
+      "subject": "Check release download docs against core/VERSION (#34)",
+      "task": "Check release download docs against core/VERSION (#34)\n\nThe 5.2.0 release bumped the downloads page, the registry guide and the\nrelease workflow's default tag by hand, and nothing failed if one was\nmissed. The docs-site test also hard-coded 5.2.0, so every release had\nto edit it.\n\ntest-docs-site.py now reads the version from core/VERSION. run-all.sh\ngains a check that every X.Y.Z on the two download docs and the\nrelease_tag default equal core/VERSION.",
+      "truth": [
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-docs-site.py"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-11528ee7",
+      "commit": "11528ee7aa984b62546a63b8c599022dbe1f8195",
+      "parent": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31",
+      "subject": "Release 5.2.0 (#33)",
+      "task": "Release 5.2.0 (#33)\n\nBump every manifest, skill version, registry, workflow default and the\ndownload page to 5.2.0, and cut a 5.2.0 changelog section for the work\nmerged since the 5.1.0 packages: the agent-product governance gate,\nGitHub Packages publishing, the Pulse worktree fix, the skill registry\nfix, and the duplicate-hook cleanup.",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "docs/pulse.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "scripts/tests/test-docs-site.py",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-1df2b923",
+      "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31",
+      "parent": "bc0751176fdd21f63eee1ca7bd1366a67aa19585",
+      "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
+      "task": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)\n\nMove the classic Claude hook template from .claude/settings.json to\ntemplates/claude-settings.json so working here with the plugin no longer\nloads the usage and engagement hooks a second time. init-workspace.sh\n--with-hooks --hooks-platform claude installs the same project file as\nbefore, and now also works from a plugin package.\n\nadlc5-setup no longer reports a project .mcp.json ADLC5 server that\nClaude settings turn off with disabledMcpjsonServers.",
+      "truth": [
+        ".claude/settings.json",
+        "CHANGELOG.md",
+        "docs/claude-usage.md",
+        "scripts/init-workspace.sh",
+        "scripts/lib/coexistence.py",
+        "scripts/tests/test-claude-plugin.py"
+      ],
+      "added": [
+        "templates/claude-settings.json"
+      ]
+    },
+    {
+      "id": "c-bc075117",
+      "commit": "bc0751176fdd21f63eee1ca7bd1366a67aa19585",
+      "parent": "09ab6ec0eab3399d1ada9a23ae4cab9fa19eea0a",
+      "subject": "Add agent-product governance gate and guardrail guidance (#30)",
+      "task": "Add agent-product governance gate and guardrail guidance (#30)\n\n* Add agent-product governance: product_type flag and agent_governance gate\n\n- state: product_type (software|agent)\n- plan-complete: agent_governance check requires design/1d-agent-governance.md\n  with all sections filled (no TODO) when product_type is agent\n- template + guide mapping OpenAI agentic governance practices and the four\n  enterprise guardrail vectors to ADLC5 stages\n- Plan STRIDE gains agentic threats; QA Phase 1 gains an agent red-team step;\n  Specify gains Autonomy & agency NFR; Discover asks agent suitability\n\n\n* Document skills and agent governance; register all skills\n\n- CHANGELOG: agent-product governance and skill-registry fix\n- README: Skills and capabilities section with agent-product governance\n- website reference: full supporting-skill table, agent governance and\n  orchestration guide links\n- core/skill-registry.yaml: add the 13 unregistered skills; contract test\n  fails on registry drift\n\n\n---------",
+      "truth": [
+        "CHANGELOG.md",
+        "README.md",
+        "core/gates.yaml",
+        "core/guides/agent-orchestration.md",
+        "core/skill-registry.yaml",
+        "core/state-schema.json",
+        "scripts/check-gates.py",
+        "scripts/tests/run-all.sh",
+        "skills/discover/phases/00-framing.md",
+        "skills/plan/SKILL.md",
+        "skills/plan/phases/01-engineering-design.md",
+        "skills/qa/phases/01-security-scanning.md",
+        "skills/specify/phases/03-nfr.md",
+        "templates/agent-product/spec-checklist.md",
+        "website/docs/reference.md"
+      ],
+      "added": [
+        "core/guides/agent-governance.md",
+        "templates/agent-product/agent-governance.md"
+      ]
+    },
+    {
+      "id": "c-09ab6ec0",
+      "commit": "09ab6ec0eab3399d1ada9a23ae4cab9fa19eea0a",
+      "parent": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd",
+      "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
+      "task": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)\n\nThe band cached the session's cwd on first refresh, so a session that\nmoved into a worktree kept reporting the original folder. Re-read the\ncwd on every refresh and cover the move in the band test.",
+      "truth": [
+        "hooks/pulse-band.tsx",
+        "scripts/tests/pulse-band.test.ts"
+      ],
+      "added": []
+    },
+    {
+      "id": "c-bd64a193",
+      "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd",
+      "parent": "5783ecc9782eff0f9606be660d46fdc21318d8a5",
+      "subject": "Publish plugin archives to GitHub Packages (#28)",
+      "task": "Publish plugin archives to GitHub Packages (#28)\n\n* Publish verified host archives to repository-linked GitHub Packages\n\n* Use the ORAS version verified by the pinned setup action\n\n* Match ORAS CLI to the pinned action checksum catalog\n\n* Validate tarball metadata and provenance before registry publication",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml",
+        "docs/agent-plugins.md",
+        "scripts/tests/run-all.sh",
+        "website/docs/downloads.md"
+      ],
+      "added": [
+        "scripts/tests/test-plugin-release.py",
+        "scripts/verify-plugin-release.py"
+      ]
+    },
+    {
+      "id": "c-5783ecc9",
+      "commit": "5783ecc9782eff0f9606be660d46fdc21318d8a5",
+      "parent": "17c3b9753e0cb78424f168f4beeb22dcef3425e1",
+      "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
+      "task": "Synchronize public documentation and add cross-platform plugin downloads (#27)\n\n* Synchronize public guides and validate downloadable plugins on three operating systems\n\n* Clarify four-host support and separate OS contracts from live qualification",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml",
+        "README.md",
+        "docs/agent-plugins.md",
+        "docs/documentation-site.md",
+        "mkdocs.yml",
+        "scripts/tests/test-docs-site.py",
+        "scripts/tests/test-plugin-install.py",
+        "website/docs/index.md",
+        "website/docs/installation.md",
+        "website/docs/lifecycle.md",
+        "website/docs/pulse.md",
+        "website/docs/reference.md",
+        "website/docs/releases.md",
+        "website/docs/running.md"
+      ],
+      "added": [
+        "website/docs/configuration.md",
+        "website/docs/downloads.md"
+      ]
+    }
+  ]
+}

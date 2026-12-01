@@ -16,6 +16,8 @@ Usage:
   ./scripts/adlc5 repo-spec init|reconcile|validate [--workspace DIR]
   ./scripts/adlc5 repo-index build|refresh|check [--workspace DIR]
   ./scripts/adlc5 repo-index focus --path PATH [--path PATH ...] [--workspace DIR]
+  ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] [--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown]
+  ./scripts/adlc5 context eval [--strategy baseline|assembler] [--phase NAME] [--cases PATH] [--append-report]
   ./scripts/adlc5 resolve-model --tier TIER [--platform NAME] ...
   ./scripts/adlc5 setup models [--host HOST] [--repo] [--accept-defaults] [--workspace DIR]
   ./scripts/adlc5 config show [--workspace DIR]
@@ -67,6 +69,7 @@ COMMANDS = {
     "anchors": "Lock/check acceptance anchors (lock applies the validated state patch)",
     "repo-spec": "Initialize/validate tracked repository constitution files",
     "repo-index": "Build/refresh/check generated repository intelligence",
+    "context": "Assemble a ranked, budgeted, cited context bundle; eval replays a golden set",
     "resolve-model": "Resolve tier → host model ID (→ resolve-model.sh)",
     "setup": "Ask for model tiers and summary preferences",
     "config": "Show or set effective settings and their source",
@@ -109,6 +112,7 @@ Commands:
   anchors lock|check {COMMANDS['anchors']}
   repo-spec init|reconcile|validate {COMMANDS['repo-spec']}
   repo-index build|refresh|check|focus {COMMANDS['repo-index']}
+  context assemble|eval {COMMANDS['context']}
   resolve-model  {COMMANDS['resolve-model']}
   setup models   {COMMANDS['setup']}
   setup storage  Stage the shared machine runtime under ~/.adlc5/runtimes/
@@ -573,6 +577,19 @@ def cmd_repository_context(area: str, args: list[str]) -> int:
     return run([sys.executable, str(script), area, *args])
 
 
+def cmd_context(args: list[str]) -> int:
+    scripts = {"assemble": "assemble.py", "eval": "eval.py"}
+    if not args or args[0] in ("-h", "--help"):
+        print("Usage: ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] "
+              "[--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown]\n"
+              "       ./scripts/adlc5 context eval [--strategy baseline|assembler] [--phase NAME] [--cases PATH] [--append-report]")
+        return 0 if args else 2
+    if args[0] not in scripts:
+        print(f"ERROR: unknown context action: {args[0]}", file=sys.stderr)
+        return 2
+    return run([sys.executable, str(SCRIPTS / "context" / scripts[args[0]]), *args[1:]])
+
+
 def cmd_repo_spec(args: list[str]) -> int:
     return cmd_repository_context("repo-spec", args)
 
@@ -907,6 +924,7 @@ def main(argv: list[str]) -> int:
         "anchors": cmd_anchors,
         "repo-spec": cmd_repo_spec,
         "repo-index": cmd_repo_index,
+        "context": cmd_context,
         "resolve-model": cmd_resolve_model,
         "setup": cmd_setup,
         "config": cmd_config,

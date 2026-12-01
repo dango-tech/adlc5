@@ -297,7 +297,7 @@ class PluginTest(unittest.TestCase):
         self.assertEqual(by_id[1]["result"]["serverInfo"]["version"], self.info["version"])
         self.assertIn('adlc5_readiness', {tool['name'] for tool in by_id[2]['result']['tools']})
         tools = by_id[2]["result"]["tools"]
-        self.assertEqual(len(tools), 17)
+        self.assertEqual(len(tools), 18)
         pulse = next(tool for tool in tools if tool["name"] == "adlc5_pulse")
         self.assertTrue(pulse["annotations"]["readOnlyHint"])
         call = json.loads(by_id[3]["result"]["content"][0]["text"])
