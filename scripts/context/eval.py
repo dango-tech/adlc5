@@ -18,7 +18,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import lessons as lessons_mod, profiles, signals as signals_mod  # noqa: E402
+from context import assemble as asm, learning, lessons as lessons_mod, profiles, signals as signals_mod  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -115,6 +115,7 @@ def extract_snapshot(repo: Path, commit: str, dest: Path) -> None:
             tar.extractall(dest, filter="data")
         except TypeError:  # Python < 3.12
             tar.extractall(dest)
+    proc.stdout.close()
     if proc.wait() != 0:
         raise RuntimeError(f"git archive {commit} failed")
 
@@ -224,7 +225,11 @@ def aggregate(rows: list[dict]) -> dict:
         return {"mean": round(statistics.fmean(vals), nd), "median": round(statistics.median(vals), nd)} if vals else {"mean": None, "median": None}
 
     recalls = [r["lesson_recall"] for r in rows if r.get("lesson_recall") is not None]
-    return {"n": len(rows), "hit_rate": stat("hit_rate"), "precision": stat("precision"), "waste_rate": stat("waste_rate"),
+    # later half: the more recent half of the cases by commit time, where a learner has had history to learn from
+    ordered = [r for _, r in sorted(enumerate(rows), key=lambda t: (t[1].get("ct", t[0]), t[0]))]
+    late = ordered[len(ordered) // 2:]
+    return {"n": len(rows), "late_cases": len(late),
+            "hit_rate_late": round(statistics.fmean(r["hit_rate"] for r in late), 4) if late else None, "hit_rate": stat("hit_rate"), "precision": stat("precision"), "waste_rate": stat("waste_rate"),
             "tokens": stat("tokens", 1), "citation_rate": stat("citation_rate"), "wall_ms": stat("wall_ms", 1),
             "scope_leaks": sum(r["scope_leaks"] for r in rows),
             "lesson_recall": round(statistics.fmean(recalls), 4) if recalls else None,
@@ -232,6 +237,8 @@ def aggregate(rows: list[dict]) -> dict:
 
 
 def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
+    if strategy == "learned":
+        return run_learned(cases, repo, stage)
     registry = profiles.load_registry()
     persona = profiles.persona_for(stage, None, registry)
     rows = []
@@ -254,8 +261,75 @@ def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
                 items = assembler_items(snapshot, case["task"], stage, as_of=as_of)
             wall = (time.perf_counter() - start) * 1000
             row = score_case(case["truth"], items, snapshot, persona, registry, found)
-        rows.append({"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), **row})
+        rows.append({"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case), **row})
     return rows
+
+
+def commit_time(repo: Path, case: dict) -> int:
+    return int(git(repo, "show", "-s", "--format=%ct", case["commit"]).strip())
+
+
+SLIM = ("hit_rate", "precision", "waste_rate", "tokens")
+
+
+def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, loops: tuple[int, ...] = (3, 4)) -> list[dict]:
+    """Honest temporal replay of the learning loops. Cases run oldest first. The weights and path priors used for case i come
+    only from cases before i, starting from the defaults, one capped update step per earlier case. Case i's truth is read
+    only after its bundles are scored, and only then folded into the state for the cases after it.
+    Each row also scores the previous version (the holdout arm) and the defaults on the same case."""
+    registry = profiles.load_registry()
+    persona = profiles.persona_for(stage, None, registry)
+    cfg = learning.load_config(None)  # repo defaults only: the replay never depends on a consumer's override file
+    order = sorted(enumerate(cases), key=lambda t: (commit_time(Path(t[1]["repo"]) if t[1].get("repo") else repo, t[1]), t[0]))
+    state, prev_state = learning.new_state(), learning.new_state()
+    trained: list[tuple[str, str]] = []  # (case id, commit) already learned from
+    rows = []
+    for _, case in order:
+        case_repo = Path(case["repo"]) if case.get("repo") else repo
+        allowed = set(git(case_repo, "rev-list", case["parent"]).split())
+        for cid, sha in trained:
+            if sha not in allowed:
+                raise RuntimeError(f"future leakage: case {case['id']} would learn from {cid}, which is not in the history before its snapshot")
+        with tempfile.TemporaryDirectory(prefix="adlc5-ctx-eval-") as tmp:
+            snapshot = Path(tmp)
+            extract_snapshot(case_repo, case["parent"], snapshot)
+            start = time.perf_counter()
+            found = snapshot_signals(case_repo, case["parent"])
+            as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())
+            signals_mod.write_store(snapshot, found)
+            lessons_mod.rebuild(snapshot, now=as_of, signals=found)
+            label = f"eval-{len(trained):02d}"
+            arms = {"current": learning.runtime_from_state(state, cfg, stage, as_of, "current", label),
+                    "previous": learning.runtime_from_state(prev_state, cfg, stage, as_of, "holdout", f"eval-{max(0, len(trained) - 1):02d}"),
+                    "default": learning.runtime_from_state(None, cfg, stage, as_of, "default")}
+            bundles = {name: asm.assemble(snapshot, stage, case["task"], registry=registry, as_of=as_of, learning=rt, record=name == "current")
+                       for name, rt in arms.items()}
+            wall = (time.perf_counter() - start) * 1000 / 3
+            scored = {name: score_case(case["truth"], b["items"], snapshot, persona, registry, found if name == "current" else None)
+                      for name, b in bundles.items()}
+        # the case's truth was used above only to score; from here it becomes history for later cases
+        row = {"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case),
+               "version": label, "factors": state["factors"].get(stage, {}),
+               "previous": {k: scored["previous"][k] for k in SLIM}, "default": {k: scored["default"][k] for k in SLIM}, **scored["current"]}
+        rows.append(row)
+        if learn:
+            run = {"run_id": case["id"], "stage": stage, "arm": "current", "weights_version": label,
+                   "bundle": [i["path"] for i in bundles["current"]["items"]], "candidates": bundles["current"]["learning"]["candidates"]}
+            outcome = learning.make_outcome(run, case["truth"], row["ct"])
+            prev_state, (state, _) = state, learning.update_state(state, [outcome], cfg, loops)
+        trained.append((case["id"], case["commit"]))
+    return rows
+
+
+def arm_summary(rows: list[dict]) -> dict:
+    """Current (learned from earlier cases) vs previous version (the holdout arm) vs defaults, same cases."""
+    out = {}
+    for name in ("current", "previous", "default"):
+        sel = [r if name == "current" else r[name] for r in rows]
+        late = sel[len(sel) // 2:]
+        mean = lambda xs, k: round(statistics.fmean(x[k] for x in xs), 4) if xs else None  # noqa: E731
+        out[name] = {k: mean(sel, k) for k in SLIM} | {"hit_rate_late": mean(late, "hit_rate"), "precision_late": mean(late, "precision")}
+    return out
 
 
 def pct(x: float) -> str:
@@ -293,6 +367,7 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
   Waste = bundle tokens from files outside truth / bundle tokens. Citations = items with an existing path and valid
   line range. Leaks = items outside the workspace or denied by persona `memory_deny` (must be 0).
   Lesson recall: __LESSON__
+- Hit rate (later half) = hit rate over the more recent half of the cases by commit time, where a learner has history.
 - Table values are per-case means.
 
 ## Caveats
@@ -303,8 +378,8 @@ code and docs. Treat deltas between phases as directional, and prefer adding ext
 
 ## Results
 
-| Phase | Strategy | Date | Cases | Hit rate | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
-|---|---|---|---|---|---|---|---|---|---|---|---|
+| Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
 """
 
 
@@ -317,8 +392,9 @@ def report_row(result: dict, baseline: dict | None) -> str:
         delta = (f"hit {(a['hit_rate']['mean'] - b['hit_rate']['mean']) * 100:+.1f} pp, "
                  f"waste {(a['waste_rate']['mean'] - b['waste_rate']['mean']) * 100:+.1f} pp, tokens {tok:+.0f}%")
     recall = (f"{pct(a['lesson_recall'])} ({a['lesson_cases']}/{a['n']} cases)" if a.get("lesson_recall") is not None
-              else (f"n/a (0/{a['n']} cases)" if result["strategy"] == "assembler" else "n/a"))
-    return (f"| {result['phase']} | {result['strategy']} | {result['date']} | {a['n']} | {pct(a['hit_rate']['mean'])} | "
+              else (f"n/a (0/{a['n']} cases)" if result["strategy"] in ("assembler", "learned") else "n/a"))
+    late = pct(a["hit_rate_late"]) if a.get("hit_rate_late") is not None else "n/a"
+    return (f"| {result['phase']} | {result['strategy']} | {result['date']} | {a['n']} | {pct(a['hit_rate']['mean'])} | {late} | "
             f"{pct(a['precision']['mean'])} | {pct(a['waste_rate']['mean'])} | {a['tokens']['mean']:.0f} | {recall} | "
             f"{pct(a['citation_rate']['mean'])} | {a['scope_leaks']} | {delta} |")
 
@@ -339,8 +415,8 @@ def append_report(report: Path, result: dict, out_dir: Path) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--strategy", choices=("baseline", "assembler", "assembler-p0"), default="assembler",
-                   help="assembler-p0 replays Phase 0 (memory sources disabled)")
+    p.add_argument("--strategy", choices=("baseline", "assembler", "assembler-p0", "learned"), default="assembler",
+                   help="assembler-p0 replays Phase 0 (memory sources disabled); learned replays the learning loops oldest case first")
     p.add_argument("--phase", help="label for this run (default: the strategy name)")
     p.add_argument("--stage", default="implement", choices=profiles.STAGES)
     p.add_argument("--cases", help="case file (default: dogfood/context-golden/cases.json)")
@@ -376,6 +452,8 @@ def main(argv: list[str] | None = None) -> int:
               "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(cases), "n_cases": len(cases),
               "baseline_definition": BASELINE_DEFINITION if args.strategy == "baseline" else None,
               "aggregate": aggregate(rows), "per_case": rows}
+    if args.strategy == "learned":
+        result["aggregate"]["arms"] = arm_summary(rows)  # rows are oldest first; the later half is where learning had history
     out_dir = Path(args.out_dir)
     if not args.no_write:
         out_dir.mkdir(parents=True, exist_ok=True)

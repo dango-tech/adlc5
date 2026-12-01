@@ -10,6 +10,8 @@
   "baseline_definition": "baseline = the always-read constitution with no ranking: AGENTS.md, CLAUDE.md, README.md and every file under .agents/ that exists in the snapshot (core/guides/repository-context.md, Retrieval order step 1). Repo-history cases have no feature state, so no INDEX/handoff files exist. Whole files are counted at bytes/4 tokens.",
   "aggregate": {
     "n": 30,
+    "late_cases": 15,
+    "hit_rate_late": 0.0429,
     "hit_rate": {
       "mean": 0.026,
       "median": 0.0
@@ -35,13 +37,15 @@
       "median": 0.1
     },
     "scope_leaks": 0,
-    "lesson_recall": null
+    "lesson_recall": null,
+    "lesson_cases": 0
   },
   "per_case": [
     {
       "id": "c-c76d7ac8",
       "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-      "wall_ms": 0.2,
+      "wall_ms": 0.1,
+      "ct": 1795081521,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -51,6 +55,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 7,
       "hit_files": []
     },
@@ -58,6 +63,7 @@
       "id": "c-f39e5cd2",
       "subject": "Prepare the Codex desktop plugin package for submission (#51)",
       "wall_ms": 0.1,
+      "ct": 1795080894,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -67,6 +73,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 7,
       "hit_files": []
     },
@@ -74,6 +81,7 @@
       "id": "c-86024c54",
       "subject": "Support Claude's native worker spending limit (#57)",
       "wall_ms": 0.1,
+      "ct": 1795080406,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -83,6 +91,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 5,
       "hit_files": []
     },
@@ -90,6 +99,7 @@
       "id": "c-027ac230",
       "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
       "wall_ms": 0.1,
+      "ct": 1795071006,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -99,6 +109,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 5,
       "hit_files": []
     },
@@ -106,6 +117,7 @@
       "id": "c-cba4aea1",
       "subject": "Deduplicate shared ADLC5 verification context (#55)",
       "wall_ms": 0.1,
+      "ct": 1795068572,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -115,13 +127,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 3,
       "hit_files": []
     },
     {
       "id": "c-1748e45e",
       "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-      "wall_ms": 0.1,
+      "wall_ms": 0.2,
+      "ct": 1795038172,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -131,13 +145,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 5,
       "hit_files": []
     },
     {
       "id": "c-57559b8b",
       "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-      "wall_ms": 0.1,
+      "wall_ms": 0.2,
+      "ct": 1795024210,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -147,6 +163,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 13,
       "hit_files": []
     },
@@ -154,6 +171,7 @@
       "id": "c-73ed3aac",
       "subject": "Show runner attempts in ADLC5 Pulse (#49)",
       "wall_ms": 0.1,
+      "ct": 1795019738,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -163,6 +181,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 6,
       "hit_files": []
     },
@@ -170,6 +189,7 @@
       "id": "c-08607b68",
       "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
       "wall_ms": 0.1,
+      "ct": 1795018510,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -179,13 +199,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 2,
       "hit_files": []
     },
     {
       "id": "c-9c64f85e",
       "subject": "Focus repository intelligence on affected paths (#50)",
-      "wall_ms": 0.1,
+      "wall_ms": 0.2,
+      "ct": 1795017724,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -195,6 +217,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 5,
       "hit_files": []
     },
@@ -202,6 +225,7 @@
       "id": "c-e79b73ac",
       "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
       "wall_ms": 0.1,
+      "ct": 1794749301,
       "hit_rate": 0.5,
       "precision": 0.5,
       "waste_rate": 0.0573,
@@ -211,6 +235,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 2,
       "hit_files": [
         "README.md"
@@ -220,6 +245,7 @@
       "id": "c-d2daae6f",
       "subject": "chore: prepare 5.3.2 release (#47)",
       "wall_ms": 0.1,
+      "ct": 1794237292,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -229,6 +255,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 20,
       "hit_files": []
     },
@@ -236,6 +263,7 @@
       "id": "c-11ab80d9",
       "subject": "feat: add quality governance and qualification evidence (#46)",
       "wall_ms": 0.1,
+      "ct": 1794111546,
       "hit_rate": 0.1429,
       "precision": 0.5,
       "waste_rate": 0.06,
@@ -245,6 +273,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 7,
       "hit_files": [
         "README.md"
@@ -254,6 +283,7 @@
       "id": "c-3dd63c13",
       "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
       "wall_ms": 0.1,
+      "ct": 1793980085,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -263,13 +293,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 1,
       "hit_files": []
     },
     {
       "id": "c-63aa2f85",
       "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-      "wall_ms": 0.2,
+      "wall_ms": 0.1,
+      "ct": 1793289424,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -279,6 +311,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 4,
       "hit_files": []
     },
@@ -286,6 +319,7 @@
       "id": "c-ab6c22f7",
       "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
       "wall_ms": 0.1,
+      "ct": 1793287117,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -295,6 +329,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 1,
       "hit_files": []
     },
@@ -302,6 +337,7 @@
       "id": "c-e8bc90ac",
       "subject": "Release 5.3.1: attach packages to a draft release (#42)",
       "wall_ms": 0.1,
+      "ct": 1793196628,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -311,6 +347,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 20,
       "hit_files": []
     },
@@ -318,6 +355,7 @@
       "id": "c-c233e549",
       "subject": "Release 5.3.0 (#41)",
       "wall_ms": 0.1,
+      "ct": 1793169514,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -327,6 +365,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 20,
       "hit_files": []
     },
@@ -334,6 +373,7 @@
       "id": "c-dbccf59c",
       "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
       "wall_ms": 0.1,
+      "ct": 1793169336,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -343,6 +383,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 1,
       "hit_files": []
     },
@@ -350,6 +391,7 @@
       "id": "c-6e9fec03",
       "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
       "wall_ms": 0.1,
+      "ct": 1793168938,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -359,6 +401,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 7,
       "hit_files": []
     },
@@ -366,6 +409,7 @@
       "id": "c-290a1468",
       "subject": "Document the high-risk file-anchor requirement (#38)",
       "wall_ms": 0.1,
+      "ct": 1793168476,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -375,6 +419,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 3,
       "hit_files": []
     },
@@ -382,6 +427,7 @@
       "id": "c-29e5ae13",
       "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
       "wall_ms": 0.1,
+      "ct": 1793167406,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -391,6 +437,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 6,
       "hit_files": []
     },
@@ -398,6 +445,7 @@
       "id": "c-3096626a",
       "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
       "wall_ms": 0.1,
+      "ct": 1793166019,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -407,6 +455,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 19,
       "hit_files": []
     },
@@ -414,6 +463,7 @@
       "id": "c-22f1a9f1",
       "subject": "Check release download docs against core/VERSION (#34)",
       "wall_ms": 0.1,
+      "ct": 1792962026,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -423,6 +473,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 2,
       "hit_files": []
     },
@@ -430,6 +481,7 @@
       "id": "c-11528ee7",
       "subject": "Release 5.2.0 (#33)",
       "wall_ms": 0.1,
+      "ct": 1792957279,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -439,13 +491,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 22,
       "hit_files": []
     },
     {
       "id": "c-1df2b923",
       "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-      "wall_ms": 0.2,
+      "wall_ms": 0.1,
+      "ct": 1792956670,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -455,6 +509,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 6,
       "hit_files": []
     },
@@ -462,6 +517,7 @@
       "id": "c-bc075117",
       "subject": "Add agent-product governance gate and guardrail guidance (#30)",
       "wall_ms": 0.1,
+      "ct": 1792906845,
       "hit_rate": 0.0667,
       "precision": 0.5,
       "waste_rate": 0.0694,
@@ -471,6 +527,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 15,
       "hit_files": [
         "README.md"
@@ -480,6 +537,7 @@
       "id": "c-09ab6ec0",
       "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
       "wall_ms": 0.1,
+      "ct": 1792900060,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -489,13 +547,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 2,
       "hit_files": []
     },
     {
       "id": "c-bd64a193",
       "subject": "Publish plugin archives to GitHub Packages (#28)",
-      "wall_ms": 0.1,
+      "wall_ms": 0.3,
+      "ct": 1792781556,
       "hit_rate": 0.0,
       "precision": 0.0,
       "waste_rate": 1.0,
@@ -505,13 +565,15 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 4,
       "hit_files": []
     },
     {
       "id": "c-5783ecc9",
       "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-      "wall_ms": 0.1,
+      "wall_ms": 0.2,
+      "ct": 1792780417,
       "hit_rate": 0.0714,
       "precision": 0.5,
       "waste_rate": 0.0741,
@@ -521,6 +583,7 @@
       "citation_rate": 1.0,
       "scope_leaks": 0,
       "lesson_recall": null,
+      "strong_signals": 0,
       "truth_files": 14,
       "hit_files": [
         "README.md"

@@ -9,6 +9,7 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 ./scripts/adlc5 context eval --strategy assembler --phase phase-0   --append-report
 ./scripts/adlc5 context eval --strategy assembler --phase phase-1   --append-report   # lessons, co-change, cards
 ./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --no-write          # reproduce phase 0
+./scripts/adlc5 context eval --strategy learned --phase phase-2 --append-report         # learning loops, oldest case first
 ```
 
 ## Definitions
@@ -28,6 +29,17 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 - No future leakage: for each case, signals are harvested only from history reachable from the parent commit (the case commit
   and anything later are never read). The run aborts if a signal cites a commit outside that history or dated after it.
 - `assembler-p0` replays Phase 0 (memory sources disabled) so earlier rows stay reproducible.
+- Hit rate (later half) = hit rate over the more recent half of the cases by commit time (15 of 30). A learner has seen at least
+  15 earlier cases there, so this is the number to read for "does learning help once it has data"; the first half is mostly
+  defaults. It is reported for every row so the phases stay comparable.
+- `learned` (Phase 2): cases run oldest first. For case i the retrieval weights and path priors come only from cases before i,
+  starting from the defaults, with one update step per earlier case capped at 10% per weight (`core/context-learning.json`,
+  consumer override ignored so the replay is reproducible). Loops 3 and 4 run; the lesson loop uses the same snapshot history as
+  phase 1. A case's truth is read only to score it and is folded into the state after it; the run aborts if a case it learned from
+  is not in the history before the snapshot. Nothing from case i, or from any later case, reaches case i.
+- Holdout comparison: every `learned` case is also scored with the previous weights version (the state one update earlier, which
+  is what 10% of live runs use) and with the defaults (the phase-1 behaviour, which `learned` must reproduce when nothing is
+  learned). The JSON `aggregate.arms` holds all three; `per_case[].previous` and `.default` hold the per-case metrics.
 - Table values are per-case means.
 
 ## Caveats
@@ -43,10 +55,33 @@ commits), so co-change pairs seen twice before a snapshot are rare. The gains ar
 and in lesson recall, which is bounded by what ranking already surfaces. Lesson recall is measured over the cases that have a
 strong signal on a truth file; the other cases report n/a rather than 0.
 
+## Phase 2 notes
+
+Phase 2 re-ranks with learned per-source weights and per-path usefulness priors. Compared with phase 1 on the same 30 cases
+(mean hit 35.9%, later half 33.1%, precision 17.4%, 1178 tokens): `learned` reaches hit 42.3%, later half 41.0%, precision
+20.2%, waste 68.0%, 1220 tokens, lesson recall 49.8% (20 cases), citations 100%, leaks 0. Case by case the learned bundle
+finds more truth files in 12 cases, fewer in 4 and the same in 14.
+
+Holdout comparison (same cases, same temporal split): the previous version scores hit 42.8% / later half 41.0% / precision 20.4%,
+essentially the same as the current one. The adjacent versions differ by less than one case, so most of the gain over the defaults
+appears within the first few updates and then plateaus; there is no sign of a version regressing. Ablation while building it
+(not separate rows): priors alone 40.0% hit, weights alone 39.3%, both 42.3%.
+
+Read these gains with care:
+
+- Thirty cases from one repository (framework code and docs). One case moves the mean by about 3 points.
+- The learning protocol is leak-free (tested), but the design itself was tuned while looking at this set: the weight objective was
+  switched to "used bundle items" and the `prior` weight was made configuration only after an earlier variant lost to phase 1.
+  A fresh set (`--cases`) is needed to confirm the gain; treat the number as an upper bound.
+- The loops learn from touched files only. A source that is rarely right but ranks the one needed file is down-weighted anyway.
+  Mean tokens rose 4% over phase 1 (1178 to 1220).
+- Lesson recall is bounded by what ranking surfaces, as in phase 1.
+
 ## Results
 
-| Phase | Strategy | Date | Cases | Hit rate | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| baseline | baseline | 2026-12-01 | 30 | 2.6% | 6.7% | 87.5% | 3802 | n/a | 100.0% | 0 | - |
-| phase-0 | assembler | 2026-12-01 | 30 | 35.9% | 17.7% | 79.3% | 3115 | n/a | 100.0% | 0 | hit +33.3 pp, waste -8.2 pp, tokens -18% |
-| phase-1 | assembler | 2026-12-01 | 30 | 35.9% | 17.4% | 69.3% | 1178 | 44.4% (20/30 cases) | 100.0% | 0 | hit +33.3 pp, waste -18.3 pp, tokens -69% |
+| Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | baseline | 2026-12-01 | 30 | 2.6% | 4.3% | 6.7% | 87.5% | 3802 | n/a | 100.0% | 0 | - |
+| phase-0 | assembler-p0 | 2026-12-01 | 30 | 35.9% | 33.1% | 17.7% | 79.3% | 3115 | n/a | 100.0% | 0 | hit +33.3 pp, waste -8.2 pp, tokens -18% |
+| phase-1 | assembler | 2026-12-01 | 30 | 35.9% | 33.1% | 17.4% | 69.3% | 1178 | 44.4% (20/30 cases) | 100.0% | 0 | hit +33.3 pp, waste -18.3 pp, tokens -69% |
+| phase-2 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |

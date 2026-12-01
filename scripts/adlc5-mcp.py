@@ -278,6 +278,7 @@ TOOL_SPECS: dict[str, dict[str, Any]] = {
                 "feature": {"type": "string"},
                 "story_id": {"type": "string"},
                 "paths": {"type": "array", "items": {"type": "string"}},
+                "diff_base": {"type": "string", "description": "pr-review: also use the paths changed since this git ref"},
                 "budget": {"type": "integer"},
                 "workspace": {"type": "string"},
                 "format": {"type": "string", "enum": ["json", "markdown"]},
@@ -323,7 +324,8 @@ def _args_context_assemble(a: dict[str, Any]) -> list[str]:
     return ["context", "assemble", "--stage", a["stage"], *([f"--task={a['task']}"] if a.get("task") else []),
             *_opt("--feature", a.get("feature")), *_opt("--story-id", a.get("story_id")),
             *_opt("--budget", a.get("budget")), *_opt("--workspace", a.get("workspace")),
-            *_opt("--format", a.get("format")), *[x for p in paths for x in ("--path", p)]]
+            *_opt("--format", a.get("format")), *([f"--diff-base={a['diff_base']}"] if a.get("diff_base") else []),
+            *[x for p in paths for x in ("--path", p)]]
 
 
 def _args_readiness(a: dict[str, Any]) -> list[str]:

@@ -83,8 +83,53 @@ reproduces the Phase 0 bundle exactly.
 - **Waste logging.** `--log-usage --feature NAME` appends bundle tokens and item count to the feature usage ledger through
   `usage-ledger.py record` (`extra.context_bundle`; model id `context-assembler`, zero tokens, so it appears as unpriced).
 
+## Learning loops (Phase 2)
+
+```bash
+./scripts/adlc5 context assemble --stage implement --task "..." --record-run          # run + candidates -> .agent-cache/context/runs.jsonl
+./scripts/adlc5 context outcome record --run-id ID --diff-base REF                     # what the merged diff touched (or --path P ...)
+./scripts/adlc5 context learn [--loop N] [--dry-run] [--import feedback.jsonl]         # one command runs the loops
+./scripts/adlc5 context weights show | rollback | pause --loop N|all | resume --loop N|all
+./scripts/adlc5 context assemble --stage pr-review --diff-base origin/main --task "PR title" --format markdown
+```
+
+| Loop | Learns | From | Writes |
+|------|--------|------|--------|
+| 1 | lesson confidence | strong and medium signals (outcomes) | a new `lessons` version (skipped when signals are unchanged) |
+| 2 | human feedback | `--import` JSONL: `dismiss` with a reason, `human_edit`, `cited` (medium tier at most), `agent_accept` (weak) | signals store |
+| 3 | retrieval weights | outcomes: a bundle item whose path a merged diff touched counts as used | a weights version |
+| 4 | path usefulness priors | outcomes: touched share of every path that was in a bundle or a BM25/graph candidate, with a half-life | the same weights version |
+| 5 | vocabulary | query terms that matched nothing | `.agent-cache/context/vocabulary-proposals.json`, proposals only |
+
+- **Weights.** Per stage profile, a multiplier per source: `bm25_docs`, `bm25_code`, `graph`, `cochange`, `lessons`, `prior`
+  (the presentation cards of Phase 1 compact output and have no ranking weight). All start at 1.0, so with nothing learned the
+  bundle is exactly the Phase 1 bundle. Loop 3 compares, per source, the share of its bundle items that were used with the share
+  over all bundle items and moves that source's factor toward it, **at most 10% per update cycle, per weight**; factors stay within
+  0.5x-2.0x of the base weight. The `prior` strength is configuration only (learning it is circular).
+- **Priors.** A path's usefulness is its decayed touched rate over times it was in a bundle or a candidate, smoothed toward the
+  global rate. It multiplies the score by up to 1 +/- 0.3 x `prior` weight. Counts halve every `prior_half_life_days` (default 90), so
+  stale paths fade back to neutral; priors need 10 observations before they affect ranking. Explicit path hints are never re-ranked.
+- **Versions and rollback.** Every update writes `.agent-cache/context/weights/vNNNN.json` (factors, effective weights, priors,
+  changes) plus `index.json` with the current pointer (gitignored). `weights rollback` moves to the parent version, down to the
+  defaults. Outcomes consumed by a rolled-back version are not re-applied.
+- **Config.** Repo default: [core/context-learning.json](../context-learning.json). A consumer overrides any key in
+  `.adlc5/context/learning.json`; the override wins (`weights` change the base, `pinned_weights` always win and are never learned,
+  `loops.N.paused`, `holdout_percent`). `max_step` can be lowered but never raised above 0.10.
+- **Holdout.** 10% of assemble runs, chosen by a hash of the story id (else the task), use the previous version (the defaults when
+  only one version exists). The bundle says which arm it used: `learning.arm` (`current`, `holdout`, `default`) and
+  `learning.weights_version`. `weights show` and `learn` print hit rate and precision per arm and version from recorded outcomes.
+- **Pause.** `weights pause --loop N|all` writes `loops.N.paused` to the consumer config; a paused loop imports nothing, rebuilds
+  nothing, writes no version and consumes no outcomes. It freezes what is already learned; use `rollback` to undo applied weights.
+- **Honesty.** Rules decide; a model may only propose (lessons, cards, vocabulary). Weak signals never create or raise a lesson, and
+  loop 2 imports only human feedback. Scope is enforced by the assembler before ranking, so learned scores can re-order allowed
+  items but never admit one: citations stay 100% and leaks 0 (tested with priors that favour denied paths).
+- **PR review.** `--stage pr-review --diff-base REF` (or `--path`) adds the changed paths as hints, lists lessons for those paths
+  first (up to 8, ordered by confidence times the path's prior), and adds `review.risk` per diff path: lesson confidence, usefulness
+  prior and files that usually change with it but are not in the diff. Rules come from the usual BM25 retrieval. Paths that scope
+  denies are dropped. See [pr-reviewer phase 02](../../skills/pr-reviewer/phases/02-review.md).
+
 ## Measuring
 
 `adlc5 context eval` replays merged-PR commits from git history at their parent snapshot and scores
-bundles against the files the PR touched. See [docs/context-eval.md](../../docs/context-eval.md) for
+bundles against the files the PR touched; `--strategy learned` replays the learning loops oldest case first, learning only from earlier cases. See [docs/context-eval.md](../../docs/context-eval.md) for
 definitions, the baseline, caveats and one row per phase.

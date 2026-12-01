@@ -6,12 +6,13 @@ import argparse
 import json
 import re
 import sys
+import time
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import cards as cards_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
+from context import cards as cards_mod, learning as learning_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
 from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
@@ -22,6 +23,7 @@ SEED_COUNT = 5
 NEIGHBORS_PER_SEED = 6
 TESTS_PER_SEED = 3
 COCHANGE_PER_SEED = 5
+LESSON_CAP_REVIEW = 8  # lesson cards when a pr-review bundle is built from diff paths
 LESSON_CAP = 3  # lesson cards per bundle; they fit the token budget but do not count toward k
 FULL_TEXT_ITEMS = 4  # beyond this rank, non-required chunks are cards only (retrieve by citation)
 MAX_OMITTED = 10
@@ -194,8 +196,11 @@ def _resolver(known: set[str]):
 def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = None, story_id: str | None = None,
              paths: list[str] | None = None, budget: int | None = None, step: str | None = None,
              registry: dict[str, Any] | None = None, disable: tuple[str, ...] | list[str] = (),
-             as_of: float | None = None) -> dict:
-    """`disable` switches off memory sources (lessons, cochange, cards); `as_of` pins lesson fade for replays."""
+             as_of: float | None = None, diff_base: str | None = None,
+             learning: "learning_mod.Runtime | None" = None, record: bool = False) -> dict:
+    """`disable` switches off memory sources (lessons, cochange, cards); `as_of` pins lesson fade for replays.
+    `diff_base` adds the paths changed since that git ref as hints (pr-review). `learning` pins learned weights and priors
+    (default: the workspace's current version, or its holdout version for 10% of keys); `record` adds candidates for the loops."""
     workspace = workspace.resolve()
     if feature is not None and not KEBAB.fullmatch(feature):
         raise ValueError("feature must be kebab-case")
@@ -210,6 +215,14 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     task = (task or "")[:MAX_TASK_CHARS]
     warnings: list[str] = []
     scope = ScopeFilter(workspace, persona, feature, registry)
+    now = as_of if as_of is not None else time.time()
+    diff_paths: list[str] = []
+    if diff_base:
+        diff_paths = learning_mod.git_diff_paths(workspace, diff_base)
+        paths = list(paths or []) + [p for p in diff_paths if p not in (paths or [])]
+    key = story_id or task or " ".join(paths or [])  # holdout bucket: hash of the story id, else of the task
+    rt = learning if learning is not None else learning_mod.load_runtime(workspace, stage, key, now)
+    w = rt.weights
 
     required = required_items(workspace, stage, feature, story_id, scope, warnings)
     files, cands, index = build_candidates(workspace, profile, feature, scope, warnings)
@@ -222,7 +235,9 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     raw = bm.scores(query)
     top = max(raw.values()) if raw else 0.0
     for i, cand in enumerate(cands):
-        cand["score"] = (raw.get(i, 0.0) / top) if top else 0.0
+        cand["raw"] = (raw.get(i, 0.0) / top) if top else 0.0
+        cand["src"] = "bm25_docs" if cand["kind"] == "chunk" else "bm25_code"
+        cand["score"] = cand["raw"] * w[cand["src"]]
         cand["why"] = ("bm25: " + ", ".join(bm.matched_terms(i, query))) if raw.get(i) else ""
     by_rel: dict[str, list[dict]] = {}
     for cand in cands:
@@ -241,18 +256,18 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         if group:
             best = group[0]
             if score >= best["score"]:
-                best["score"], best["why"] = score, why
+                best["score"], best["raw"], best["src"], best["why"] = score, score, "hint", why
         elif scope.allow(rel):
             category = sources.classify(rel, feature)
             if Path(rel).suffix.lower() in sources.DOC_SUFFIXES and category in profile["sources"]:
                 text = sources.read_text(workspace, rel)
                 chunks = sources.chunk_text(rel, text) if text else []
                 if chunks:
-                    cands.append({"kind": "chunk", "rel": rel, "source": category, "chunk": chunks[0], "score": score, "why": why})
+                    cands.append({"kind": "chunk", "rel": rel, "source": category, "chunk": chunks[0], "score": score, "raw": score, "src": "hint", "why": why})
                     by_rel[rel] = [cands[-1]]
             elif "code" in profile["sources"]:
                 cands.append({"kind": "file", "rel": rel, "source": "code", "symbols": index["symbols"].get(rel, []),
-                              "score": score, "why": why})
+                              "score": score, "raw": score, "src": "hint", "why": why})
                 by_rel[rel] = [cands[-1]]
         else:
             continue
@@ -282,45 +297,69 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             cand = file_cands.get(neighbor)
             if cand is None:
                 continue
-            boosted = 0.5 * seed["score"]
+            raw_boost = 0.5 * seed["raw"]
+            boosted = raw_boost * w["graph"]
             if boosted > cand["score"]:
-                cand["score"], cand["why"] = boosted, why
+                cand["score"], cand["raw"], cand["src"], cand["why"] = boosted, raw_boost, "graph", why
 
-    def add_path_candidate(rel: str, score: float, why: str) -> None:
+    def add_path_candidate(rel: str, score: float, why: str, raw: float | None = None, src: str = "hint") -> None:
         category = sources.classify(rel, feature)
         if Path(rel).suffix.lower() in sources.DOC_SUFFIXES:
             text = sources.read_text(workspace, rel) if category in profile["sources"] else None
             chunks = sources.chunk_text(rel, text) if text else []
             if chunks:
-                cands.append({"kind": "chunk", "rel": rel, "source": category, "chunk": chunks[0], "score": score, "why": why})
+                cands.append({"kind": "chunk", "rel": rel, "source": category, "chunk": chunks[0], "score": score,
+                              "raw": score if raw is None else raw, "src": src, "why": why})
                 by_rel[rel] = [cands[-1]]
         elif "code" in profile["sources"]:
-            cands.append({"kind": "file", "rel": rel, "source": "code", "symbols": index["symbols"].get(rel, []), "score": score, "why": why})
+            cands.append({"kind": "file", "rel": rel, "source": "code", "symbols": index["symbols"].get(rel, []), "score": score,
+                          "raw": score if raw is None else raw, "src": src, "why": why})
             by_rel[rel] = [cands[-1]]
 
     cochange_added = 0
     if "cochange" in memory:
         co = signals_mod.load_cochange(workspace)
         rel_best: dict[str, float] = {}
+        rel_raw: dict[str, float] = {}
         for c in cands:
-            rel_best[c["rel"]] = max(rel_best.get(c["rel"], 0.0), c["score"])
+            if c["score"] > rel_best.get(c["rel"], 0.0):
+                rel_best[c["rel"]], rel_raw[c["rel"]] = c["score"], c["raw"]
         tops = sorted(((sc, r) for r, sc in rel_best.items() if sc > 0), key=lambda t: (-t[0], t[1]))[:SEED_COUNT]
-        for seed_score, rel in tops:
+        for _seed_score, rel in tops:
+            seed_raw = rel_raw[rel]
             for partner, count in co.get(rel, [])[:COCHANGE_PER_SEED]:
                 if partner == rel or partner not in all_files:
                     continue
-                boost = seed_score * min(0.6, 0.2 + 0.1 * count)
+                raw_boost = seed_raw * min(0.6, 0.2 + 0.1 * count)
+                boost = raw_boost * w["cochange"]
                 why = f"co-changes with {rel} ({count}x)"
                 group = by_rel.get(partner)
                 if group:
                     best = max(group, key=lambda c: c["score"])
                     if boost > best["score"]:
-                        best["score"], best["why"] = boost, why
+                        best["score"], best["raw"], best["src"], best["why"] = boost, raw_boost, "cochange", why
                         cochange_added += 1
                 else:
                     before = len(cands)
-                    add_path_candidate(partner, boost, why)
+                    add_path_candidate(partner, boost, why, raw_boost, "cochange")
                     cochange_added += len(cands) - before
+
+    # learned re-ranking: files with an in-force lesson scale by the lessons weight, every path by its usefulness prior.
+    # Explicit hints are never re-ranked. With default weights and no priors every factor is exactly 1.
+    lesson_by_path: dict[str, list[dict]] = {}
+    if "lessons" in memory:
+        for les in lessons_mod.load_current(workspace, now):
+            lesson_by_path.setdefault(les["path"], []).append(les)
+    for c in cands:
+        c["lesson"], c["pdev"] = 0.0, 0.0
+        if c["score"] <= 0 or c.get("src") == "hint":
+            continue
+        group = lesson_by_path.get(c["rel"])
+        if group:
+            c["lesson"] = max(x["confidence"] for x in group)
+            c["score"] *= 1 + (w["lessons"] - 1) * c["lesson"]
+        c["pdev"] = rt.dev(c["rel"])
+        c["score"] *= learning_mod.prior_factor(w["prior"], c["pdev"])
 
     ranked = [c for c in cands if c["score"] > 0]
     ranked.sort(key=lambda c: (-c["score"], c["rel"], c["chunk"]["start"] if c["kind"] == "chunk" else 0))
@@ -367,11 +406,9 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         used += item["tokens"]
 
     lesson_items: list[dict] = []
+    review_cap = min(LESSON_CAP_REVIEW, max(LESSON_CAP, len(diff_paths))) if diff_paths else LESSON_CAP
     if "lessons" in memory:
-        now = as_of if as_of is not None else __import__("time").time()
-        by_path = {}
-        for les in lessons_mod.load_current(workspace, now):
-            by_path.setdefault(les["path"], []).append(les)
+        by_path = lesson_by_path
         if by_path:
             base = [i["path"] for i in selected if i["source"] in ("code", "test")]
             near: list[str] = []
@@ -379,9 +416,12 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 near += sorted(set(outgoing.get(rel, [])) | set(incoming.get(rel, [])))
                 near += [p for p, _ in signals_mod.load_cochange(workspace).get(rel, [])[:COCHANGE_PER_SEED]] if "cochange" in memory else []
             order = [r for r in dict.fromkeys(base + near + [i["path"] for i in selected]) if r in by_path]
-            order.sort(key=lambda r: -max(x["confidence"] for x in by_path[r]))
+            order = [r for r in dict.fromkeys(diff_paths + order) if r in by_path] if diff_paths else order
+            diff_set = set(diff_paths)
+            # diff paths first, then by confidence weighted by the path's past outcomes (usefulness prior)
+            order.sort(key=lambda r: (r not in diff_set, -max(x["confidence"] for x in by_path[r]) * learning_mod.prior_factor(w["prior"], rt.dev(r))))
             for rel in order:
-                if len(lesson_items) >= LESSON_CAP:
+                if len(lesson_items) >= review_cap:
                     break
                 if rel not in all_files or scope.reason(rel) is not None:
                     continue
@@ -401,6 +441,33 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 lesson_items.append(item)
 
     items = required + selected + lesson_items
+    learning_block: dict[str, Any] = rt.label()
+    if record:
+        seen_rel: set[str] = set()
+        rows = []
+        for c in ranked:
+            if c["rel"] in seen_rel:
+                continue
+            seen_rel.add(c["rel"])
+            rows.append({"path": c["rel"], "src": c.get("src", "hint"), "raw": round(c.get("raw", 0.0), 4),
+                         "lesson": round(c.get("lesson", 0.0), 3), "pdev": round(c.get("pdev", 0.0), 3)})
+            if len(rows) >= learning_mod.CANDIDATE_LIMIT:
+                break
+        learning_block["candidates"] = rows
+        learning_block["unknown_terms"] = sorted({t for t in tokenize(task) if t not in bm.postings})[: learning_mod.UNKNOWN_TERM_LIMIT]
+    review: dict[str, Any] | None = None
+    if diff_base:
+        cochange_map = signals_mod.load_cochange(workspace)
+        diff_set = set(diff_paths)
+        risk = []
+        for rel in diff_paths:
+            if rel not in all_files:
+                continue
+            group = lesson_by_path.get(rel) or []
+            risk.append({"path": rel, "lesson_confidence": max((x["confidence"] for x in group), default=None),
+                         "usefulness_prior": rt.dev(rel) or None,
+                         "usually_changes_with": [p for p, _ in cochange_map.get(rel, [])[:COCHANGE_PER_SEED] if p not in diff_set and p in all_files][:3]})
+        review = {"diff_base": diff_base, "diff_paths": [r for r in diff_paths if scope.reason(r) is None], "risk": risk}
     return {
         "schema_version": SCHEMA_VERSION,
         "stage": stage,
@@ -416,6 +483,8 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         "dropped_by_scope": dict(sorted(scope.dropped.items())),
         "warnings": warnings,
         "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "cochange_expanded": cochange_added},
+        "learning": learning_block,
+        **({"review": review} if review is not None else {}),
     }
 
 
@@ -469,21 +538,26 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--format", choices=("json", "markdown"), default="json")
     p.add_argument("--disable", default="", help="comma-separated memory sources to switch off: lessons,cochange,cards (phase-0 replay)")
     p.add_argument("--as-of", type=float, help="epoch seconds used for lesson fade (deterministic replay)")
+    p.add_argument("--diff-base", metavar="REF", help="pr-review: also use the paths changed since REF (git diff REF...HEAD) as hints")
+    p.add_argument("--record-run", action="store_true", help="append this run (bundle and candidates) to .agent-cache/context/runs.jsonl for the learning loops")
     p.add_argument("--log-usage", action="store_true", help="append bundle tokens and item count to the feature usage ledger (needs --feature)")
     args = p.parse_args(argv)
     workspace = Path(args.workspace).resolve()
     if not workspace.is_dir():
         print(json.dumps({"status": "error", "error": "workspace not found"}))
         return 2
-    if not (args.task.strip() or args.feature or args.path):
-        print(json.dumps({"status": "error", "error": "provide --task, --feature or --path"}))
+    if not (args.task.strip() or args.feature or args.path or args.diff_base):
+        print(json.dumps({"status": "error", "error": "provide --task, --feature, --path or --diff-base"}))
         return 2
     try:
         bundle = assemble(workspace, args.stage, args.task, args.feature, args.story_id, args.path, args.budget, args.step,
-                          disable=[d for d in args.disable.split(",") if d], as_of=args.as_of)
+                          disable=[d for d in args.disable.split(",") if d], as_of=args.as_of,
+                          diff_base=args.diff_base, record=args.record_run)
     except ValueError as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return 2
+    if args.record_run:
+        bundle["learning"]["run_id"] = learning_mod.record_run(workspace, bundle)
     if args.log_usage:
         problem = log_usage(workspace, args.feature, bundle)
         if problem:
