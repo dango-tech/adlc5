@@ -215,6 +215,16 @@ class LinearAdapter(ExternalFixture):
         self.assertEqual(self.report(bundle, "linear")["read"], 2)  # the issue without a link is not mapped
         self.assertEqual(ev.score_case([], bundle["items"], self.ws, "analyst", self.registry)["citation_rate"], 1.0)
 
+    def test_oversized_export_is_rejected_before_parsing(self):
+        from context.adapters import linear
+        path = self.base / "huge.json"
+        path.write_text("[" + " " * (linear.MAX_EXPORT_BYTES + 1) + "]")
+        proc = subprocess.run([sys.executable, str(ROOT / "scripts/context/adapters/linear.py"), "--export", str(path)],
+                              input="", capture_output=True, text=True)
+        self.assertEqual(proc.returncode, 1)
+        self.assertEqual(proc.stdout, "")
+        self.assertIn("over", proc.stderr)
+
     def test_linear_is_only_used_in_specify_and_plan(self):
         bundle = self.assemble(task="invoice rounding totals", stage="implement", linear_export=str(self.export()), registry=None)
         self.assertEqual(self.adapter_items(bundle), [])

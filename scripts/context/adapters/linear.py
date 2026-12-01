@@ -20,6 +20,7 @@ CARD_MAX = 120
 TEXT_MAX = 1200
 STATE_MAX = 24
 MAX_ISSUES = 500
+MAX_EXPORT_BYTES = 5_000_000  # same cap as jsonl adapters in external.py
 
 
 def clean(value: Any) -> str:
@@ -70,7 +71,11 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     sys.stdin.read()  # the query arrives on stdin; ranking happens in the assembler, so it is not needed here
     try:
-        export = json.loads(Path(args.export).read_text(encoding="utf-8"))
+        path = Path(args.export)
+        if path.stat().st_size > MAX_EXPORT_BYTES:
+            print(f"linear export over {MAX_EXPORT_BYTES} bytes; skipped", file=sys.stderr)
+            return 1
+        export = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
         print(f"linear export unreadable: {exc.__class__.__name__}", file=sys.stderr)
         return 1

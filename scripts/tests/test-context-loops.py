@@ -385,6 +385,13 @@ class RuntimeEffects(Fixture):
 
 
 class RunsOutcomesAndVocabulary(Fixture):
+    def test_recorded_bundle_keeps_only_workspace_paths(self):
+        bundle = {"stage": "specify", "query": "q", "learning": {}, "items": [
+            {"path": "src/a.py"}, {"url": "https://linear.example.invalid/ENG-1", "source": "adapter"}]}
+        run_id = learning.record_run(self.ws, bundle, now=T0)
+        rows = [json.loads(l) for l in (self.ws / learning.RUNS_REL).read_text().splitlines()]
+        self.assertEqual(next(r for r in rows if r["run_id"] == run_id)["bundle"], ["src/a.py"])
+
     def test_record_run_then_outcome_marks_used_files_and_loops_consume_it(self):
         base = git(self.ws, "rev-parse", "--verify", "HEAD") if False else None
         git(self.ws, "-c", "commit.gpgsign=false", "commit", "-qm", "init", when=T0)
