@@ -1,0 +1,119 @@
+# Context eval
+
+Tracks how well each phase of the ADLC5 context layer assembles the files a change actually needed.
+Every row replays the same golden set (see `dogfood/context-golden/cases.json`) and scores the bundle against
+the files the real change touched. Raw per-case results live in `docs/benchmarks/context-eval/<phase>-<date>.json`.
+
+```bash
+./scripts/adlc5 context eval --strategy baseline  --phase baseline --append-report
+./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --append-report   # memory off
+./scripts/adlc5 context eval --strategy assembler --phase phase-1   --append-report   # lessons, co-change, cards
+./scripts/adlc5 context eval --strategy learned --phase phase-2 --append-report         # learning loops, oldest case first
+```
+
+## Definitions
+
+- Golden set: up to 30 most recent merged PR commits of this repository (subject contains `(#NN)`).
+  Task = commit subject + body (trailers stripped). Snapshot = the parent commit, extracted with `git archive`,
+  so a bundle sees only what existed then. Truth = files the commit modified, deleted or renamed away from
+  (files it created cannot exist in the snapshot and are excluded), minus lockfiles, binaries/SVG and generated output.
+- Baseline: baseline = the always-read constitution with no ranking: AGENTS.md, CLAUDE.md, README.md and every file under .agents/ that exists in the snapshot (core/guides/repository-context.md, Retrieval order step 1). Repo-history cases have no feature state, so no INDEX/handoff files exist. Whole files are counted at bytes/4 tokens.
+- Assembler: `adlc5 context assemble --stage implement --task <task>`; token estimate is bytes/4 everywhere.
+- Hit rate = truth files present in the bundle / truth files. Precision = bundle files in truth / bundle files.
+  Waste = bundle tokens from files outside truth / bundle tokens. Citations = items with an existing path and valid
+  line range. Leaks = items outside the workspace or denied by persona `memory_deny` (must be 0).
+  Lesson recall: of the strong signals (reverts, later fix commits, verifier/CI failures) recorded in history up to and including
+  the snapshot parent that touch a case's truth files, the share surfaced in the bundle as lesson items citing that commit.
+  Null (n/a) for a case with no such signal; the table shows the mean over cases that have one and how many those are.
+- No future leakage: for each case, signals are harvested only from history reachable from the parent commit (the case commit
+  and anything later are never read). The run aborts if a signal cites a commit outside that history or dated after it.
+- `assembler-p0` replays Phase 0 (memory sources disabled) so earlier rows stay reproducible.
+- Hit rate (later half) = hit rate over the more recent half of the cases by commit time (15 of 30). A learner has seen at least
+  15 earlier cases there, so this is the number to read for "does learning help once it has data"; the first half is mostly
+  defaults. It is reported for every row so the phases stay comparable.
+- `learned` (Phase 2): cases run oldest first. For case i the retrieval weights and path priors come only from cases before i,
+  starting from the defaults, with one update step per earlier case capped at 10% per weight (`core/context-learning.json`,
+  consumer override ignored so the replay is reproducible). Loops 3 and 4 run; the lesson loop uses the same snapshot history as
+  phase 1. A case's truth is read only to score it and is folded into the state after it; the run aborts if a case it learned from
+  is not in the history before the snapshot. Nothing from case i, or from any later case, reaches case i.
+- Holdout comparison: every `learned` case is also scored with the previous weights version (the state one update earlier, which
+  is what 10% of live runs use) and with the defaults (the phase-1 behaviour, which `learned` must reproduce when nothing is
+  learned). The JSON `aggregate.arms` holds all three; `per_case[].previous` and `.default` hold the per-case metrics.
+- Table values are per-case means.
+
+## Caveats
+
+Truth is "files the PR touched", not "files a perfect agent needed". PR bodies are written after the fact and often
+name files, which makes tasks easier than an unseen request. The set is one repository, small, and mostly framework
+code and docs. Treat deltas between phases as directional, and prefer adding external case files (`--cases`).
+
+## Phase 1 notes
+
+Hit rate did not move: lessons only annotate files the bundle already ranks, and this repository's history is short (about 60
+commits), so co-change pairs seen twice before a snapshot are rare. The gains are in waste and tokens (card-only excerpts)
+and in lesson recall, which is bounded by what ranking already surfaces. Lesson recall is measured over the cases that have a
+strong signal on a truth file; the other cases report n/a rather than 0.
+
+## Phase 2 notes
+
+Phase 2 re-ranks with learned per-source weights and per-path usefulness priors. Compared with phase 1 on the same 30 cases
+(mean hit 35.9%, later half 33.1%, precision 17.4%, 1178 tokens): `learned` reaches hit 42.3%, later half 41.0%, precision
+20.2%, waste 68.0%, 1220 tokens, lesson recall 49.8% (20 cases), citations 100%, leaks 0. Case by case the learned bundle
+finds more truth files in 12 cases, fewer in 4 and the same in 14.
+
+Holdout comparison (same cases, same temporal split): the previous version scores hit 42.8% / later half 41.0% / precision 20.4%,
+essentially the same as the current one. The adjacent versions differ by less than one case, so most of the gain over the defaults
+appears within the first few updates and then plateaus; there is no sign of a version regressing. Ablation while building it
+(not separate rows): priors alone 40.0% hit, weights alone 39.3%, both 42.3%.
+
+Read these gains with care:
+
+- Thirty cases from one repository (framework code and docs). One case moves the mean by about 3 points.
+- The learning protocol is leak-free (tested), but the design itself was tuned while looking at this set: the weight objective was
+  switched to "used bundle items" and the `prior` weight was made configuration only after an earlier variant lost to phase 1.
+  A fresh set (`--cases`) is needed to confirm the gain; treat the number as an upper bound.
+- The loops learn from touched files only. A source that is rarely right but ranks the one needed file is down-weighted anyway.
+  Mean tokens rose 4% over phase 1 (1178 to 1220).
+- Lesson recall is bounded by what ranking surfaces, as in phase 1.
+
+## Phase 3 notes
+
+Phase 3 adds external adapters (see [context-assembler.md](../core/guides/context-assembler.md#external-sources-phase-3)).
+It is a no-regression row. The golden set's repository-history cases have no `.adlc5/context/adapters.json`, so no adapter
+is consulted, and the run reproduces phase 2 exactly: hit 42.3%, precision 20.2%, waste 68.0%, 1220 tokens. The added Linear
+profile entry applies only to specify and plan, and neither is in this eval's stages. Real gains from adapters need
+cases that have an external source, and none are in this set.
+
+## Held-out check: addna
+
+The phase-2 design was tuned while looking at the golden set from this repo, so it was re-checked on a set it never saw:
+the 30 most recent merged PRs of the private `addna` consumer repository (snapshot `main` at 164d7f0), same rules
+(parent-commit snapshot, files modified as truth, temporal split for `learned`). addna is private, so only aggregate
+rows are published here; the case list and per-case results stay outside this repository.
+
+```bash
+./scripts/adlc5 context eval --repo /path/to/addna --cases /private/addna-cases.json --rebuild-cases --limit 30 \
+  --strategy learned --out-dir /private/out --report /private/report.md --append-report
+```
+
+| Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | baseline | 2026-12-01 | 30 | 0.1% | 0.3% | 0.0% | 99.6% | 13983 | n/a | 100.0% | 0 |
+| phase-0 | assembler-p0 | 2026-12-01 | 30 | 26.9% | 27.0% | 13.3% | 87.5% | 3420 | n/a | 100.0% | 0 |
+| phase-1 | assembler | 2026-12-01 | 30 | 26.9% | 27.0% | 13.3% | 79.6% | 1408 | 21.1% (24 cases) | 100.0% | 0 |
+| phase-2/3 | learned | 2026-12-01 | 30 | 31.8% | 31.7% | 14.9% | 78.5% | 1079 | 23.9% (24 cases) | 100.0% | 0 |
+
+The learning gain holds on unseen data: +4.9 pp hit rate over phase 1 (+6.4 pp on adlc5), with 23% fewer tokens.
+The previous-weights holdout arm scores 32.7%, so most of the gain comes from the first updates, as on adlc5.
+Absolute hit rates are lower than on adlc5, likely because addna is a larger product codebase (not verified per case).
+The baseline sends the always-read constitution (about 14k tokens on addna) and almost never contains a changed file.
+
+## Results
+
+| Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | baseline | 2026-12-01 | 30 | 2.6% | 4.3% | 6.7% | 87.5% | 3802 | n/a | 100.0% | 0 | - |
+| phase-0 | assembler-p0 | 2026-12-01 | 30 | 35.9% | 33.1% | 17.7% | 79.3% | 3115 | n/a | 100.0% | 0 | hit +33.3 pp, waste -8.2 pp, tokens -18% |
+| phase-1 | assembler | 2026-12-01 | 30 | 35.9% | 33.1% | 17.4% | 69.3% | 1178 | 44.4% (20/30 cases) | 100.0% | 0 | hit +33.3 pp, waste -18.3 pp, tokens -69% |
+| phase-2 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |
+| phase-3 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |

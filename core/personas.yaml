@@ -150,3 +150,32 @@ step_persona:
 
 # Persona handoff order
 persona_order: [analyst, architect, analyst, architect, coder, tester]
+
+# Context assembler profiles — `adlc5 context assemble --stage STAGE` (core/guides/context-assembler.md).
+# sources: constitution, feature, spec, adr, wiki, docs, doc (markdown/YAML), code, test (repo-index cards).
+# k = max optional items; budget_tokens = estimate (bytes/4). A key may also be a step id to override its stage.
+context_profiles:
+  specify:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, linear]
+    k: 8
+    budget_tokens: 4000
+  plan:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, linear]
+    k: 10
+    budget_tokens: 6000
+  tasks:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]
+    k: 8
+    budget_tokens: 3000
+  implement:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
+    k: 14
+    budget_tokens: 8000
+  verify:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
+    k: 10
+    budget_tokens: 4000
+  pr-review:
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, lessons, cochange, cards]
+    k: 10
+    budget_tokens: 4000

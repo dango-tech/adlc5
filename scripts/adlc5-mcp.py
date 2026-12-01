@@ -268,6 +268,27 @@ TOOL_SPECS: dict[str, dict[str, Any]] = {
         "annotations": {"readOnlyHint": False, "openWorldHint": False, "destructiveHint": True},
         "build": lambda a: ["repo-index", a["action"], *_opt("--workspace", a.get("workspace"))],
     },
+    "adlc5_context_assemble": {
+        "description": "Assemble a ranked, budgeted, cited context bundle for a stage (→ adlc5 context assemble)",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "stage": {"type": "string", "enum": ["specify", "plan", "tasks", "implement", "verify", "pr-review"]},
+                "task": {"type": "string"},
+                "feature": {"type": "string"},
+                "story_id": {"type": "string"},
+                "paths": {"type": "array", "items": {"type": "string"}},
+                "diff_base": {"type": "string", "description": "pr-review: also use the paths changed since this git ref"},
+                "budget": {"type": "integer"},
+                "workspace": {"type": "string"},
+                "format": {"type": "string", "enum": ["json", "markdown"]},
+            },
+            "required": ["stage"],
+            "additionalProperties": False,
+        },
+        "annotations": {"readOnlyHint": True, "openWorldHint": False, "destructiveHint": False},
+        "build": lambda a: _args_context_assemble(a),
+    },
 }
 
 
@@ -294,6 +315,17 @@ def _args_pack(a: dict[str, Any]) -> list[str]:
         *_opt("--workspace", a.get("workspace")),
         *_opt("--persona", a.get("persona")),
     ]
+
+
+def _args_context_assemble(a: dict[str, Any]) -> list[str]:
+    paths = a.get("paths", [])
+    if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
+        raise ValueError("paths must be an array of strings")
+    return ["context", "assemble", "--stage", a["stage"], *([f"--task={a['task']}"] if a.get("task") else []),
+            *_opt("--feature", a.get("feature")), *_opt("--story-id", a.get("story_id")),
+            *_opt("--budget", a.get("budget")), *_opt("--workspace", a.get("workspace")),
+            *_opt("--format", a.get("format")), *([f"--diff-base={a['diff_base']}"] if a.get("diff_base") else []),
+            *[x for p in paths for x in ("--path", p)]]
 
 
 def _args_readiness(a: dict[str, Any]) -> list[str]:

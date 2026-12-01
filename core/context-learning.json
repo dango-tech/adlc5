@@ -1,0 +1,19 @@
+{
+  "schema_version": "1.0",
+  "_note": "Repo default for the context learning loops. A consumer overrides any key in .adlc5/context/learning.json (the override wins). Weights are score multipliers per source; `pinned_weights` always win and are never learned. max_step can only be lowered, never above 0.10.",
+  "max_step": 0.10,
+  "holdout_percent": 10,
+  "prior_half_life_days": 90,
+  "vocabulary_min_runs": 2,
+  "loops": {
+    "1": {"paused": false},
+    "2": {"paused": false},
+    "3": {"paused": false},
+    "4": {"paused": false},
+    "5": {"paused": false}
+  },
+  "weights": {
+    "default": {"bm25_docs": 1.0, "bm25_code": 1.0, "graph": 1.0, "cochange": 1.0, "lessons": 1.0, "prior": 1.0}
+  },
+  "pinned_weights": {}
+}

@@ -28,6 +28,7 @@ Shipped with **adlc5** for `implement-5-pr` and autonomous PR handoff. Covers:
 | `./scripts/pr-reviewer-open.sh` | `gh pr create` on GitHub; manual JSON for other hosts |
 | `./scripts/pr-reviewer-gh.sh` | GitHub: status, diff, comments, post comment, CI checks |
 | `./scripts/pr-reviewer-check-merge.sh` | Local merge-conflict probe |
+| `./scripts/adlc5 context assemble --stage pr-review --diff-base REF` | Rules and lessons for the diff paths, weighted by past outcomes (Review phase) |
 
 **State:** `.adlc5/{feature}/pr-reviewer/state.json` (optional) + canonical lifecycle `state.json` → `git.branch_name`, `implement.pr`.
 

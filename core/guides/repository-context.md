@@ -139,6 +139,11 @@ blocks when required content is missing. Agents select relevant index records an
 inspect source separately; the pack does not automatically include all source or
 the complete repository cache. Hidden host prompts and subsequent reads are unknown.
 
+For ranked, budgeted retrieval across the whole repository (not one story), use
+`adlc5 context assemble --stage STAGE --task TEXT` — see
+[context-assembler.md](context-assembler.md). `pack` is unchanged; the assembler
+reuses its required set (story, code spec, spec handoff) and never trims it.
+
 Repository freshness and completion evidence answer different questions.
 `repo-index check` validates the structural map; evidence checks and review establish
 the selected delivery contract for current inputs. Neither is proof of defect-free
