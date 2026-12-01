@@ -405,7 +405,7 @@ def record_run(workspace: Path, bundle: dict, now: float | None = None) -> str:
     run_id = "rn-" + hashlib.sha1(f"{now}|{bundle['stage']}|{bundle.get('query', '')}".encode()).hexdigest()[:10]
     _append(workspace / RUNS_REL, {"run_id": run_id, "ts": now, "stage": bundle["stage"], "arm": learning.get("arm"),
                                    "weights_version": learning.get("weights_version"),
-                                   "bundle": sorted({i["path"] for i in bundle["items"]}),
+                                   "bundle": sorted({i.get("path") or i.get("url") for i in bundle["items"]}),
                                    "candidates": learning.get("candidates") or [], "unknown_terms": learning.get("unknown_terms") or []})
     sig.add_cache_ignore(workspace)
     return run_id

@@ -156,11 +156,11 @@ persona_order: [analyst, architect, analyst, architect, coder, tester]
 # k = max optional items; budget_tokens = estimate (bytes/4). A key may also be a step id to override its stage.
 context_profiles:
   specify:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc]
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, linear]
     k: 8
     budget_tokens: 4000
   plan:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, linear]
     k: 10
     budget_tokens: 6000
   tasks:

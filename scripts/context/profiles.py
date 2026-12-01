@@ -1,6 +1,7 @@
 """Stage context profiles from core/personas.yaml (`context_profiles`)."""
 from __future__ import annotations
 
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -11,6 +12,7 @@ from lib import simple_yaml  # noqa: E402
 
 STAGES = ("specify", "plan", "tasks", "implement", "verify", "pr-review")
 SOURCES = ("constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "code", "test", "lessons", "cochange", "cards")
+ADAPTER_SCOPE = re.compile(r"[a-z][a-z0-9-]{0,39}")  # an external adapter's scope also names its profile source
 CORPUS_SOURCES = SOURCES[:9]
 # Phase 1 memory sources: lesson cards, co-change expansion, cached librarian cards.
 MEMORY = ["lessons", "cochange", "cards"]
@@ -18,8 +20,8 @@ STAGE_PERSONA = {"specify": "analyst", "plan": "architect", "tasks": "analyst",
                  "implement": "coder", "verify": "tester", "pr-review": "tester"}
 _ALL = list(CORPUS_SOURCES)
 DEFAULTS: dict[str, dict[str, Any]] = {
-    "specify": {"sources": ["constitution", "feature", "spec", "adr", "wiki", "docs", "doc"], "k": 8, "budget_tokens": 4000},
-    "plan": {"sources": _ALL, "k": 10, "budget_tokens": 6000},
+    "specify": {"sources": ["constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "linear"], "k": 8, "budget_tokens": 4000},
+    "plan": {"sources": _ALL + ["linear"], "k": 10, "budget_tokens": 6000},
     "tasks": {"sources": _ALL, "k": 8, "budget_tokens": 3000},
     "implement": {"sources": _ALL + MEMORY, "k": 14, "budget_tokens": 8000},
     "verify": {"sources": _ALL + MEMORY, "k": 10, "budget_tokens": 4000},
@@ -53,7 +55,7 @@ def resolve_profile(stage: str, step: str | None = None, registry: dict[str, Any
         block = configured.get(key) if key and isinstance(configured, dict) else None
         if isinstance(block, dict):
             profile.update({k: v for k, v in block.items() if k in ("sources", "k", "budget_tokens")})
-    profile["sources"] = [s for s in profile["sources"] if s in SOURCES]
+    profile["sources"] = [s for s in profile["sources"] if s in SOURCES or ADAPTER_SCOPE.fullmatch(str(s))]
     profile["k"] = max(1, int(profile["k"]))
     profile["budget_tokens"] = max(1, int(profile["budget_tokens"]))
     return profile

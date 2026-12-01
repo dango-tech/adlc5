@@ -25,9 +25,10 @@ and/or `--feature`/`--story-id`, repeatable `--path` hints, `--budget` (tokens),
 
 ## Bundle contract
 
-Each item matches [context-item.schema.json](../context-item.schema.json): `id, source, path,
-lines?, title, card (<=120 chars), text?, tokens, score, scope, why`. Every item has a path
-(and a line range for slices), so citation rate is 100%. Tokens are estimated as bytes/4.
+Each item matches [context-item.schema.json](../context-item.schema.json): `id, source, path?, url?,
+lines?, title, card (<=120 chars), text?, tokens, score, scope, why`. Every item has a citation: a path
+(and a line range for slices), or a url for items from an external adapter (see below), so citation rate is
+100%. Tokens are estimated as bytes/4.
 
 - Required items for implement, verify and pr-review with a feature are the story, the code
   spec (or `change.md`) and `spec-handoff.md`, the same set as `adlc5 pack`. They are never
@@ -127,6 +128,61 @@ reproduces the Phase 0 bundle exactly.
   first (up to 8, ordered by confidence times the path's prior), and adds `review.risk` per diff path: lesson confidence, usefulness
   prior and files that usually change with it but are not in the diff. Rules come from the usual BM25 retrieval. Paths that scope
   denies are dropped. See [pr-reviewer phase 02](../../skills/pr-reviewer/phases/02-review.md).
+
+## External sources (Phase 3)
+
+Adapters add cited items from sources this repository does not own. adlc5 ships the contract and one
+mapping (Linear). Domain adapters live with their owners and are copied or configured in the consumer repository.
+
+Consumers declare adapters in `.adlc5/context/adapters.json`, a JSON list. Each entry:
+
+| Field | Meaning |
+|---|---|
+| `name` | kebab-case, unique |
+| `kind` | `jsonl` (read ContextItem records from `path`, relative to the workspace or absolute) or `command` (run `argv`) |
+| `argv` | command kind only: a list of strings, run with the workspace as cwd and **no shell**. The query JSON (`stage`, `task`, `feature`, `story_id`, `paths`, `adapter`, `scope`) arrives on stdin, one ContextItem JSON object per stdout line |
+| `scope` | kebab-case. Every item must carry this scope. It is also the profile source name: the adapter is consulted only in stages whose `context_profiles` sources list it |
+| `weight` | (0, 2], default 1.0. Multiplies the BM25 score of its items. Not learned |
+| `enabled` | default `false`. Nothing is read from a disabled adapter |
+| `timeout` | command kind only, seconds, default 10, at most 60 |
+
+```json
+[{"name": "team-notes", "kind": "command", "argv": ["python3", "scripts/context-adapters/echo_adapter.py", ".adlc5/context/team-notes.json"],
+  "scope": "team-notes", "weight": 0.8, "enabled": true}]
+```
+
+A copyable starting point is [templates/context-adapters/echo_adapter.py](../../templates/context-adapters/echo_adapter.py).
+
+**Contract.** Each record is validated against [context-item.schema.json](../context-item.schema.json). It needs a
+citation: `path` (a logical path, not checked against workspace files, but secret, other-feature, outside-workspace
+and persona deny rules still apply) or `url` (http or https). Its `scope` must equal the adapter's `scope`. `id` is
+`ci-` plus the first 10 hex digits of sha1 of `<citation>:-`, and `tokens` is bytes/4 of `card` plus `text`. Adapters
+cannot mark items `required`. Records that fail any check are dropped and counted per adapter under
+`external.adapters[].dropped` (`invalid-json`, `invalid-item`, `no-citation`, `out-of-scope`, `secret`,
+`other-feature`, `outside-workspace`, `persona-denied`, `duplicate`). They never reach the bundle. A jsonl file over
+5 MB, more than 2000 records, a missing file, a non-zero exit, output over 5 MB or a timeout makes that adapter
+contribute nothing; the report names the error and the rest of the bundle is unchanged.
+
+**Ranking and budget.** Adapter items join the same BM25 pool, budget and `k` as repository items, scored with the
+adapter's weight. The learning loops do not re-rank them, and no adapter item bypasses the scope wall.
+
+**Linear (built in).** `scripts/context/adapters/linear.py` maps an exported Linear issues JSON to items with a url
+citation, scope `linear`, a card of `identifier: title — state` and a description excerpt for BM25. It makes no network
+calls. A host or an MCP produces the export (for example a saved `list_issues` result). Use it per call with
+`./scripts/adlc5 context assemble --stage specify --task "..." --linear-export PATH`, or from `adapters.json` as a
+command entry whose `argv` runs that script with `--export PATH`. Linear is listed in the `specify` and `plan`
+profiles only, so it is never read in implement, verify or pr-review.
+
+**Where the domain adapters belong.** None of these is built here; each lives with its owner.
+
+- **AdDNA company memory**: the addna repository. Its command adapter uses scope `addna`, is copied from the template
+  above, and is added to the `specify` and `plan` sources by the consumer that enables it.
+- **AWS Context**: also the addna repository. Use only graph search and graph traversal, never agentic retrieval.
+  It is a pilot inside its 30-day trial, so keep it disabled outside that pilot.
+- **pr-bot outcomes**: the outcome emitter lives in pr-bot. Its output is not an adapter. It is a signals JSONL
+  (`{kind, path, ts, commit?, subject?, reason?}` per line) imported with
+  `./scripts/adlc5 context signals harvest --import pr-bot.jsonl` (Phase 1), and feedback is imported with
+  `./scripts/adlc5 context learn --import feedback.jsonl` (Phase 2). Importers may lower a signal's tier, never raise it.
 
 ## Measuring
 

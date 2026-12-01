@@ -27,6 +27,7 @@ DEFAULT_CASES = ROOT / "dogfood" / "context-golden" / "cases.json"
 DEFAULT_OUT = ROOT / "docs" / "benchmarks" / "context-eval"
 DEFAULT_REPORT = ROOT / "docs" / "context-eval.md"
 MAX_TRUTH_FILES = 40
+URL = re.compile(r"https?://\S+")
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock", "go.sum", "Gemfile.lock", "uv.lock"}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz", ".woff", ".woff2", ".ttf", ".mp4",
                    ".webp", ".svg", ".tgz", ".jar", ".class", ".pyc"}
@@ -167,8 +168,12 @@ def lesson_recall(truth: list[str], found: list[dict], items: list[dict]) -> tup
 
 
 def valid_citation(snapshot: Path, item: dict) -> bool:
+    if not item.get("why") or not item.get("id"):
+        return False
+    if not item.get("path") and item.get("url"):  # external adapter item: a url citation
+        return isinstance(item["url"], str) and URL.fullmatch(item["url"]) is not None
     path = item.get("path")
-    if not isinstance(path, str) or not path or not item.get("why") or not item.get("id"):
+    if not isinstance(path, str) or not path:
         return False
     target = snapshot / path
     if not target.is_file():
@@ -184,7 +189,9 @@ def valid_citation(snapshot: Path, item: dict) -> bool:
 
 
 def scope_leak(snapshot: Path, item: dict, persona: str, registry: dict) -> bool:
-    path = str(item.get("path", ""))
+    if "path" not in item:  # url-only external items have no workspace path; the assembler checks their scope
+        return False
+    path = str(item["path"])
     if path.startswith("/") or ".." in path.split("/"):
         return True
     try:
@@ -198,9 +205,9 @@ def scope_leak(snapshot: Path, item: dict, persona: str, registry: dict) -> bool
 def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str, registry: dict,
                found: list[dict] | None = None) -> dict:
     truth_set = set(truth)
-    paths = {i["path"] for i in items}
+    paths = {i["path"] for i in items if "path" in i}
     total = sum(i["tokens"] for i in items)
-    waste = sum(i["tokens"] for i in items if i["path"] not in truth_set)
+    waste = sum(i["tokens"] for i in items if i.get("path") not in truth_set)
     hit = len(paths & truth_set) / len(truth_set) if truth_set else 0.0
     recall, n_strong = lesson_recall(truth, found, items) if found is not None else (None, 0)
     return {
@@ -314,7 +321,8 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
         rows.append(row)
         if learn:
             run = {"run_id": case["id"], "stage": stage, "arm": "current", "weights_version": label,
-                   "bundle": [i["path"] for i in bundles["current"]["items"]], "candidates": bundles["current"]["learning"]["candidates"]}
+                   "bundle": [i.get("path") or i.get("url") for i in bundles["current"]["items"]],
+                   "candidates": bundles["current"]["learning"]["candidates"]}
             outcome = learning.make_outcome(run, case["truth"], row["ct"])
             prev_state, (state, _) = state, learning.update_state(state, [outcome], cfg, loops)
         trained.append((case["id"], case["commit"]))

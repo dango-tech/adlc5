@@ -1,12 +1,11 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "ADLC5 ContextItem",
-  "description": "One cited piece of a context bundle. Every item names its path (and line range when it is a slice), so a reader can retrieve the original.",
+  "description": "One cited piece of a context bundle. Every item names its citation: a workspace path (and line range when it is a slice), or a url for items from an external adapter, so a reader can retrieve the original.",
   "type": "object",
   "required": [
     "id",
     "source",
-    "path",
     "title",
     "card",
     "tokens",
@@ -31,13 +30,14 @@
         "doc",
         "code",
         "test",
-        "lessons"
+        "lessons",
+        "adapter"
       ]
     },
     "path": {
       "type": "string",
       "minLength": 1,
-      "description": "Workspace-relative POSIX path."
+      "description": "Workspace-relative POSIX path. Adapter items may cite a logical path instead; a citation is a path or a url."
     },
     "lines": {
       "type": "array",
@@ -71,10 +71,9 @@
       "maximum": 1
     },
     "scope": {
-      "enum": [
-        "workspace",
-        "feature"
-      ]
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "description": "workspace, feature, or the scope of an external adapter (for example linear)."
     },
     "why": {
       "type": "string",
@@ -92,6 +91,28 @@
         "pattern": "^[0-9a-f]{7,40}$"
       },
       "description": "Lessons: source commit shas the item cites."
+    },
+    "url": {
+      "type": "string",
+      "pattern": "^https?://[^\\s]+$",
+      "description": "Absolute http(s) link to the original. Adapter items may cite a url instead of a path."
+    },
+    "adapter": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,39}$",
+      "description": "Adapter name, for items with source adapter."
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "path"
+      ]
+    },
+    {
+      "required": [
+        "url"
+      ]
+    }
+  ]
 }

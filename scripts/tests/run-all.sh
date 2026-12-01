@@ -2164,6 +2164,10 @@ python3 ./scripts/tests/test-context-loops.py >/tmp/context-loops-test.out 2>&1 
   || { cat /tmp/context-loops-test.out >&2; fail "Context learning loops tests"; }
 pass "Context learning loops tests"
 
+python3 ./scripts/tests/test-context-adapters.py >/tmp/context-adapters-test.out 2>&1 \
+  || { cat /tmp/context-adapters-test.out >&2; fail "Context external adapters tests"; }
+pass "Context external adapters tests"
+
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"
 pass "Cursor usage collector unit tests"

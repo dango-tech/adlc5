@@ -77,6 +77,14 @@ Read these gains with care:
   Mean tokens rose 4% over phase 1 (1178 to 1220).
 - Lesson recall is bounded by what ranking surfaces, as in phase 1.
 
+## Phase 3 notes
+
+Phase 3 adds external adapters (see [context-assembler.md](../core/guides/context-assembler.md#external-sources-phase-3)).
+It is a no-regression row. The golden set's repository-history cases have no `.adlc5/context/adapters.json`, so no adapter
+is consulted, and the run reproduces phase 2 exactly: hit 42.3%, precision 20.2%, waste 68.0%, 1220 tokens. The added Linear
+profile entry applies only to specify and plan, and neither is in this eval's stages. Real gains from adapters need
+cases that have an external source, and none are in this set.
+
 ## Results
 
 | Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |
@@ -85,3 +93,4 @@ Read these gains with care:
 | phase-0 | assembler-p0 | 2026-12-01 | 30 | 35.9% | 33.1% | 17.7% | 79.3% | 3115 | n/a | 100.0% | 0 | hit +33.3 pp, waste -8.2 pp, tokens -18% |
 | phase-1 | assembler | 2026-12-01 | 30 | 35.9% | 33.1% | 17.4% | 69.3% | 1178 | 44.4% (20/30 cases) | 100.0% | 0 | hit +33.3 pp, waste -18.3 pp, tokens -69% |
 | phase-2 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |
+| phase-3 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |

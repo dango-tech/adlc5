@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import cards as cards_mod, learning as learning_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
+from context import cards as cards_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
 from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
@@ -46,8 +46,12 @@ class ScopeFilter:
             self._cache[rel] = self._reason(rel)
         return self._cache[rel]
 
-    def _reason(self, rel: str) -> str | None:
-        if rel.startswith("/") or ".." in rel.split("/") or not sources.safe_file(self.workspace, rel):
+    def external_reason(self, rel: str) -> str | None:
+        """Scope for an adapter's logical path: no workspace file check, the same secret, feature and persona walls."""
+        return self._reason(rel, external=True)
+
+    def _reason(self, rel: str, external: bool = False) -> str | None:
+        if rel.startswith("/") or ".." in rel.split("/") or (not external and not sources.safe_file(self.workspace, rel)):
             return "outside-workspace"
         if sources.is_secret(rel):
             return "secret"
@@ -197,7 +201,8 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
              paths: list[str] | None = None, budget: int | None = None, step: str | None = None,
              registry: dict[str, Any] | None = None, disable: tuple[str, ...] | list[str] = (),
              as_of: float | None = None, diff_base: str | None = None,
-             learning: "learning_mod.Runtime | None" = None, record: bool = False) -> dict:
+             learning: "learning_mod.Runtime | None" = None, record: bool = False,
+             linear_export: str | None = None) -> dict:
     """`disable` switches off memory sources (lessons, cochange, cards); `as_of` pins lesson fade for replays.
     `diff_base` adds the paths changed since that git ref as hints (pr-review). `learning` pins learned weights and priors
     (default: the workspace's current version, or its holdout version for 10% of keys); `record` adds candidates for the loops."""
@@ -226,6 +231,14 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
 
     required = required_items(workspace, stage, feature, story_id, scope, warnings)
     files, cands, index = build_candidates(workspace, profile, feature, scope, warnings)
+    adapters, adapter_warnings = external_mod.load_config(workspace, linear_export)
+    warnings.extend(adapter_warnings)
+    external_reports: list[dict[str, Any]] = []
+    if adapters:
+        query = {"schema_version": SCHEMA_VERSION, "stage": stage, "task": task[:external_mod.QUERY_TASK_CHARS], "feature": feature,
+                 "story_id": story_id, "paths": list(paths or [])[:external_mod.QUERY_PATHS]}
+        ext_cands, external_reports = external_mod.collect(workspace, profile["sources"], query, scope, adapters)
+        cands += ext_cands
     known = {c["rel"] for c in cands if c["kind"] == "file"} | {f["path"] for f in index["files"]}
     all_files = {rel for rel in files if scope.reason(rel) is None}
 
@@ -236,12 +249,17 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     top = max(raw.values()) if raw else 0.0
     for i, cand in enumerate(cands):
         cand["raw"] = (raw.get(i, 0.0) / top) if top else 0.0
-        cand["src"] = "bm25_docs" if cand["kind"] == "chunk" else "bm25_code"
-        cand["score"] = cand["raw"] * w[cand["src"]]
+        if cand["kind"] == "adapter":  # external items: the adapter's own weight, not a learned source factor
+            cand["src"] = "adapter"
+            cand["score"] = cand["raw"] * cand["weight"]
+        else:
+            cand["src"] = "bm25_docs" if cand["kind"] == "chunk" else "bm25_code"
+            cand["score"] = cand["raw"] * w[cand["src"]]
         cand["why"] = ("bm25: " + ", ".join(bm.matched_terms(i, query))) if raw.get(i) else ""
     by_rel: dict[str, list[dict]] = {}
     for cand in cands:
-        by_rel.setdefault(cand["rel"], []).append(cand)
+        if cand["kind"] != "adapter":
+            by_rel.setdefault(cand["rel"], []).append(cand)
 
     # explicit and mentioned path hints
     hint_score: dict[str, tuple[float, str]] = {}
@@ -352,7 +370,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             lesson_by_path.setdefault(les["path"], []).append(les)
     for c in cands:
         c["lesson"], c["pdev"] = 0.0, 0.0
-        if c["score"] <= 0 or c.get("src") == "hint":
+        if c["score"] <= 0 or c.get("src") in ("hint", "adapter"):
             continue
         group = lesson_by_path.get(c["rel"])
         if group:
@@ -369,6 +387,8 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
 
     def to_item(c: dict, compact: bool = False) -> dict:
         category_scope = "feature" if c["source"] == "feature" else "workspace"
+        if c["kind"] == "adapter":
+            return external_mod.to_item(c, compact)
         if c["kind"] == "chunk":
             chunk = c["chunk"]
             text, last = sources.clip_chunk(chunk)
@@ -398,7 +418,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         item = to_item(c, compact="cards" in memory and len(selected) >= FULL_TEXT_ITEMS)
         if len(selected) >= profile["k"] or used + item["tokens"] > limit:
             if len(omitted) < MAX_OMITTED:
-                omitted.append({k: item[k] for k in ("id", "path", "source", "card", "tokens", "score", "why")}
+                omitted.append({k: item[k] for k in ("id", "path", "url", "source", "card", "tokens", "score", "why") if k in item}
                                | ({"lines": item["lines"]} if "lines" in item else {}))
             continue
         per_path[c["rel"]] = per_path.get(c["rel"], 0) + 1
@@ -415,7 +435,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
             for rel in base:
                 near += sorted(set(outgoing.get(rel, [])) | set(incoming.get(rel, [])))
                 near += [p for p, _ in signals_mod.load_cochange(workspace).get(rel, [])[:COCHANGE_PER_SEED]] if "cochange" in memory else []
-            order = [r for r in dict.fromkeys(base + near + [i["path"] for i in selected]) if r in by_path]
+            order = [r for r in dict.fromkeys(base + near + [i["path"] for i in selected if "path" in i]) if r in by_path]
             order = [r for r in dict.fromkeys(diff_paths + order) if r in by_path] if diff_paths else order
             diff_set = set(diff_paths)
             # diff paths first, then by confidence weighted by the path's past outcomes (usefulness prior)
@@ -441,6 +461,9 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 lesson_items.append(item)
 
     items = required + selected + lesson_items
+    for report in external_reports:
+        report["used"] = sum(1 for i in selected if i.get("adapter") == report["name"])
+    external_block = {"adapters": external_reports} if external_reports else None
     learning_block: dict[str, Any] = rt.label()
     if record:
         seen_rel: set[str] = set()
@@ -485,6 +508,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "cochange_expanded": cochange_added},
         "learning": learning_block,
         **({"review": review} if review is not None else {}),
+        **({"external": external_block} if external_block is not None else {}),
     }
 
 
@@ -494,14 +518,16 @@ def render_markdown(bundle: dict) -> str:
     for w in bundle["warnings"]:
         lines.append(f"> warning: {w}")
     for item in bundle["items"]:
-        cite = item["path"] + (f":{item['lines'][0]}-{item['lines'][1]}" if "lines" in item else "")
+        cite = item.get("path") or item.get("url") or ""
+        cite += f":{item['lines'][0]}-{item['lines'][1]}" if "lines" in item and "path" in item else ""
         flag = " [required]" if item.get("required") else ""
         lines += [f"## {item['title']}{flag}", f"`{cite}` · {item['source']} · score {item['score']} · {item['why']}", ""]
         lines += [item["text"] if item.get("text") else item["card"], ""]
     if bundle["omitted"]:
         lines += ["## Omitted — retrieve by citation", ""]
         for o in bundle["omitted"]:
-            cite = o["path"] + (f":{o['lines'][0]}-{o['lines'][1]}" if "lines" in o else "")
+            cite = o.get("path") or o.get("url") or ""
+            cite += f":{o['lines'][0]}-{o['lines'][1]}" if "lines" in o and "path" in o else ""
             lines.append(f"- `{cite}` ({o['tokens']} tokens) — {o['card']}")
         lines.append("")
     return "\n".join(lines)
@@ -541,6 +567,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--diff-base", metavar="REF", help="pr-review: also use the paths changed since REF (git diff REF...HEAD) as hints")
     p.add_argument("--record-run", action="store_true", help="append this run (bundle and candidates) to .agent-cache/context/runs.jsonl for the learning loops")
     p.add_argument("--log-usage", action="store_true", help="append bundle tokens and item count to the feature usage ledger (needs --feature)")
+    p.add_argument("--linear-export", metavar="PATH", help="enable the built-in Linear adapter for this call with an exported issues JSON (no network)")
     args = p.parse_args(argv)
     workspace = Path(args.workspace).resolve()
     if not workspace.is_dir():
@@ -552,7 +579,8 @@ def main(argv: list[str] | None = None) -> int:
     try:
         bundle = assemble(workspace, args.stage, args.task, args.feature, args.story_id, args.path, args.budget, args.step,
                           disable=[d for d in args.disable.split(",") if d], as_of=args.as_of,
-                          diff_base=args.diff_base, record=args.record_run)
+                          diff_base=args.diff_base, record=args.record_run,
+                          linear_export=args.linear_export)
     except ValueError as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return 2
