@@ -110,8 +110,8 @@ How it picks items:
 1. **Search:** BM25 over the repository index, plus one hop along import edges.
 2. **Budget:** each stage has a token limit (for example 3,000 for tasks, 8,000 for implement).
 3. **Scope:** persona rules and secret filters decide what a stage may see; every item cites a path.
-4. **Learn:** reverts, fix-after-merge commits and co-change become lesson cards; past
-   outcomes slowly re-weight ranking (capped steps, versioned, with a holdout).
+4. **Learn:** reverts and fix-after-merge commits become lesson cards; co-change history
+   only boosts ranking. Past outcomes slowly re-weight ranking (capped steps, versioned, with a holdout).
 
 ### Measured result
 

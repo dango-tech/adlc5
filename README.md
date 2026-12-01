@@ -153,7 +153,7 @@ focused context packs equip agents, and evidence checks govern progression.
 - **Constrain:** retain reviewed architecture, boundaries, and runnable commands.
 - **Equip:** assemble bounded story context from requirements and repository guidance.
 - **Refresh and verify:** check map freshness and require current completion evidence.
-- **Learn:** rank context by honest signals (reverts, fix-after-merge, co-change) and past outcomes.
+- **Learn:** turn reverts and fix-after-merge commits into lesson cards; rank with co-change and past outcomes.
 
 ### Stage context bundles
 
