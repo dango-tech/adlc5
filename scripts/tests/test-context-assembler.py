@@ -218,6 +218,22 @@ class Profiles(unittest.TestCase):
         self.assertEqual(max(scores, key=scores.get), 0)
 
 
+class SnapshotLinks(unittest.TestCase):
+    def test_absolute_symlink_is_skipped_not_fatal(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo, dest = Path(tmp) / "repo", Path(tmp) / "out"
+            repo.mkdir()
+            git(repo, "init", "-q")
+            write(repo, "a.md", "# A\n")
+            (repo / "link").symlink_to("/etc/hostname")
+            git(repo, "add", "-A")
+            git(repo, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "init")
+            dest.mkdir()
+            ev.extract_snapshot(repo, "HEAD", dest)
+            self.assertTrue((dest / "a.md").is_file())
+            self.assertFalse((dest / "link").exists())
+
+
 class EvalMetrics(unittest.TestCase):
     def test_score_case_math(self):
         with tempfile.TemporaryDirectory() as tmp:

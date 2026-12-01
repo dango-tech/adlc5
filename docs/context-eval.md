@@ -85,6 +85,30 @@ is consulted, and the run reproduces phase 2 exactly: hit 42.3%, precision 20.2%
 profile entry applies only to specify and plan, and neither is in this eval's stages. Real gains from adapters need
 cases that have an external source, and none are in this set.
 
+## Held-out check: addna
+
+The phase-2 design was tuned while looking at the adlc5 golden set, so it was re-checked on a set it never saw:
+the 30 most recent merged PRs of the private `addna` consumer repository (snapshot `main` at 164d7f0), same rules
+(parent-commit snapshot, files modified as truth, temporal split for `learned`). addna is private, so only aggregate
+rows are published here; the case list and per-case results stay outside this repository.
+
+```bash
+./scripts/adlc5 context eval --repo /path/to/addna --cases /private/addna-cases.json --rebuild-cases --limit 30 \
+  --strategy learned --out-dir /private/out --report /private/report.md --append-report
+```
+
+| Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| baseline | baseline | 2026-12-01 | 30 | 0.1% | 0.3% | 0.0% | 99.6% | 13983 | n/a | 100.0% | 0 |
+| phase-0 | assembler-p0 | 2026-12-01 | 30 | 26.9% | 27.0% | 13.3% | 87.5% | 3420 | n/a | 100.0% | 0 |
+| phase-1 | assembler | 2026-12-01 | 30 | 26.9% | 27.0% | 13.3% | 79.6% | 1408 | 21.1% (24 cases) | 100.0% | 0 |
+| phase-2/3 | learned | 2026-12-01 | 30 | 31.8% | 31.7% | 14.9% | 78.5% | 1079 | 23.9% (24 cases) | 100.0% | 0 |
+
+The learning gain holds on unseen data: +4.9 pp hit rate over phase 1 (+6.4 pp on adlc5), with 23% fewer tokens.
+The previous-weights holdout arm scores 32.7%, so most of the gain comes from the first updates, as on adlc5.
+Absolute hit rates are lower than on adlc5, likely because addna is a larger product codebase (not verified per case).
+The baseline sends the always-read constitution (about 14k tokens on addna) and almost never contains a changed file.
+
 ## Results
 
 | Phase | Strategy | Date | Cases | Hit rate | Hit rate (later half) | Precision | Waste | Mean tokens | Lesson recall | Citations | Leaks | vs baseline |

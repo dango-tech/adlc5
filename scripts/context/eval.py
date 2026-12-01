@@ -112,10 +112,21 @@ def digest(cases: list[dict]) -> str:
 def extract_snapshot(repo: Path, commit: str, dest: Path) -> None:
     proc = subprocess.Popen(["git", "archive", "--format=tar", commit], cwd=repo, stdout=subprocess.PIPE)
     with tarfile.open(fileobj=proc.stdout, mode="r|") as tar:
-        try:
-            tar.extractall(dest, filter="data")
-        except TypeError:  # Python < 3.12
-            tar.extractall(dest)
+        if hasattr(tarfile, "data_filter"):
+            def keep_safe(member: tarfile.TarInfo, path: str) -> tarfile.TarInfo | None:
+                # Skip members the data filter rejects (e.g. a symlink to an absolute path such as
+                # `.agents/skills/adlc5` in consumer repos) instead of aborting the whole snapshot.
+                try:
+                    return tarfile.data_filter(member, path)
+                except tarfile.FilterError:
+                    return None
+            tar.extractall(dest, filter=keep_safe)
+        else:  # Python < 3.12: drop links and unsafe paths ourselves
+            for member in tar:
+                name = member.name
+                if member.issym() or member.islnk() or name.startswith("/") or ".." in Path(name).parts:
+                    continue
+                tar.extract(member, dest)
     proc.stdout.close()
     if proc.wait() != 0:
         raise RuntimeError(f"git archive {commit} failed")
