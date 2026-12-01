@@ -153,12 +153,36 @@ focused context packs equip agents, and evidence checks govern progression.
 - **Constrain:** retain reviewed architecture, boundaries, and runnable commands.
 - **Equip:** assemble bounded story context from requirements and repository guidance.
 - **Refresh and verify:** check map freshness and require current completion evidence.
+- **Learn:** rank context by honest signals (reverts, fix-after-merge, co-change) and past outcomes.
+
+### Stage context bundles
+
+`adlc5 context assemble` builds a small, cited context bundle for one stage
+(specify, plan, tasks, implement, verify, pr-review). It is deterministic (no model call):
+BM25 search plus a dependency-graph walk over the repository index, a per-stage token
+budget, persona scope rules, and lesson cards learned from the repository's history.
+
+```bash
+/path/to/adlc5/scripts/adlc5 context assemble --stage implement --task "Fix invoice rounding" --workspace . --format markdown
+```
+
+Replay eval on real merged PRs: does the bundle contain the files the change actually touched?
+
+| Set | Hit rate | Tokens per bundle |
+|---|---|---|
+| This repository, 30 PRs | 2.6% → **42.3%** | 3,802 → **1,220** |
+| Held-out private codebase, 30 PRs | 0.1% → **31.8%** | 13,983 → **1,079** |
+
+Baseline = the always-read context before this layer. Every item is cited and scope leaks
+stayed at 0. Method and per-phase rows: [docs/context-eval.md](docs/context-eval.md);
+mechanics: [context assembler guide](core/guides/context-assembler.md).
 
 Models supply reasoning; ADLC5 supplies structured knowledge, context, and checks.
 Generated maps remain navigation aids; source and reviewed guidance are authoritative.
 SOUL is the supporting reasoning discipline across all four stages.
 [Repository context and limits](core/guides/repository-context.md) explains the
-mechanics. Better code, fewer errors, or lower token costs require comparative measurements.
+mechanics. Context retrieval and token use are measured above; better code or fewer errors
+still require comparative measurements.
 
 ## Requirements readiness
 

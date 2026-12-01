@@ -25,6 +25,8 @@ and current evidence connect all four stages.
 | [Evidence-backed completion](https://github.com/dango-tech/adlc5/blob/main/docs/evidence-completion.md) | Checks, independent review, approvals, recovery |
 | [Skill map](https://github.com/dango-tech/adlc5/blob/main/shared/docs/SKILL-MAP.md) | Lifecycle and auxiliary invokes |
 | [Repository context](https://github.com/dango-tech/adlc5/blob/main/core/guides/repository-context.md) | Constitution and generated intelligence |
+| [Context assembler](https://github.com/dango-tech/adlc5/blob/main/core/guides/context-assembler.md) | `adlc5 context assemble`: stage bundles, budgets, lessons, learning loops |
+| [Context eval](https://github.com/dango-tech/adlc5/blob/main/docs/context-eval.md) | Replay eval: hit rate and tokens per phase |
 | [Model routing](https://github.com/dango-tech/adlc5/blob/main/core/guides/model-matrix.md) | Host tiers and execution policy |
 | [Agent governance](https://github.com/dango-tech/adlc5/blob/main/core/guides/agent-governance.md) | `product_type: agent`, the `agent_governance` Plan check, guardrail controls and agent red-team |
 | [Agent orchestration](https://github.com/dango-tech/adlc5/blob/main/core/guides/agent-orchestration.md) | Building AI agent products: patterns, evals, release and observability |
