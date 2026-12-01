@@ -36,13 +36,13 @@ git diff origin/{base_branch}...HEAD
 3. Read the context bundle for the diff (rules and lessons for the changed paths, weighted by past outcomes):
 
 ```bash
-./scripts/adlc5 context assemble --stage pr-review --diff-base "origin/{base_branch}" --task "{PR title}" --feature "{feature}" --workspace . --format markdown
+./scripts/adlc5 context assemble --stage pr-review --diff-base "origin/{base_branch}" --task "{PR title}" --feature "{feature}" --workspace . --format markdown --record-run
 ```
 
    Omit `--feature` when there is none. Use the bundle's lesson cards ("reverted ... / fixed after merge") and its `review.risk`
    list (lesson confidence, usefulness prior, files that usually change with each path) to aim the review; every item cites
-   a path, and omitted items can be fetched by citation. Optional: after merge, tell the learning loops what the diff touched with
-   `./scripts/adlc5 context outcome record --run-id ID --diff-base "origin/{base_branch}"` (run made with `--record-run`).
+   a path, and omitted items can be fetched by citation. Keep the bundle's run id (the `Run id:` line); after merge, tell the learning loops what the diff touched with
+   `./scripts/adlc5 context outcome record --run-id ID --diff-base "origin/{base_branch}"`.
 
 4. Scope review to ADLC5 feature artifacts when present:
    - `.adlc5/{feature}/spec-handoff.md`

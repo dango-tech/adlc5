@@ -518,6 +518,9 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
 def render_markdown(bundle: dict) -> str:
     lines = [f"# Context bundle — {bundle['stage']} ({bundle['persona']})", "",
              f"Budget: {bundle['budget']['used']}/{bundle['budget']['limit']} tokens (estimate = bytes/4)", ""]
+    run_id = (bundle.get("learning") or {}).get("run_id")
+    if run_id:
+        lines += [f"Run id: `{run_id}` (pass to `adlc5 context outcome record --run-id`)", ""]
     for w in bundle["warnings"]:
         lines.append(f"> warning: {w}")
     for item in bundle["items"]:

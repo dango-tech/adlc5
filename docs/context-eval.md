@@ -6,9 +6,8 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 
 ```bash
 ./scripts/adlc5 context eval --strategy baseline  --phase baseline --append-report
-./scripts/adlc5 context eval --strategy assembler --phase phase-0   --append-report
+./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --append-report   # memory off
 ./scripts/adlc5 context eval --strategy assembler --phase phase-1   --append-report   # lessons, co-change, cards
-./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --no-write          # reproduce phase 0
 ./scripts/adlc5 context eval --strategy learned --phase phase-2 --append-report         # learning loops, oldest case first
 ```
 

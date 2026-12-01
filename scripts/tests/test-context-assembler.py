@@ -197,6 +197,14 @@ class ScoreRange(unittest.TestCase):
         self.assertEqual(item["score"], 1.0)
 
 
+class MarkdownRunId(unittest.TestCase):
+    def test_recorded_run_id_is_printed(self) -> None:
+        from context.assemble import render_markdown
+        bundle = {"stage": "pr-review", "persona": "p", "budget": {"used": 0, "limit": 1}, "warnings": [], "items": [],
+                  "omitted": [], "learning": {"run_id": "rn-abc"}}
+        self.assertIn("Run id: `rn-abc`", render_markdown(bundle))
+
+
 class Profiles(unittest.TestCase):
     def test_personas_yaml_profiles_parse_with_both_loaders(self):
         text = (ROOT / "core" / "personas.yaml").read_text(encoding="utf-8")

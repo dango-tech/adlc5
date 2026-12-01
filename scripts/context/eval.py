@@ -371,7 +371,7 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 
 ```bash
 ./scripts/adlc5 context eval --strategy baseline  --phase baseline --append-report
-./scripts/adlc5 context eval --strategy assembler --phase phase-0   --append-report
+./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --append-report   # memory off
 ```
 
 ## Definitions
