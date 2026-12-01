@@ -115,13 +115,14 @@ How it picks items:
 
 ### Measured result
 
-A replay eval rebuilds each merged PR's parent snapshot, assembles a bundle from the
-PR's description, and checks whether the files the PR changed are in it.
+A replay eval rebuilds each merged PR's parent snapshot, assembles an implement-stage
+bundle from the PR's description, and checks whether the files the PR changed are in it.
+Rows compare the baseline with the `learned` eval strategy (learning loops replayed oldest case first).
 
 | Set | Hit rate | Tokens per bundle |
 | --- | --- | --- |
 | ADLC5 repository, 30 PRs | 2.6% → **42.3%** | 3,802 → **1,220** |
-| Held-out private codebase, 30 PRs | 0.1% → **31.8%** | 13,983 → **1,079** |
+| Held-out private codebase, 30 PRs (aggregate only) | 0.1% → **31.8%** | 13,983 → **1,079** |
 
 The baseline is the always-read context before this layer. Citations stayed at 100%
 and scope leaks at 0. See the [context eval](https://github.com/dango-tech/adlc5/blob/main/docs/context-eval.md) for the

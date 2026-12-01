@@ -166,12 +166,13 @@ budget, persona scope rules, and lesson cards learned from the repository's hist
 /path/to/adlc5/scripts/adlc5 context assemble --stage implement --task "Fix invoice rounding" --workspace . --format markdown
 ```
 
-Replay eval on real merged PRs: does the bundle contain the files the change actually touched?
+Replay eval on real merged PRs (implement-stage bundles, baseline vs. the `learned`
+eval strategy): does the bundle contain the files the change actually touched?
 
 | Set | Hit rate | Tokens per bundle |
 |---|---|---|
 | This repository, 30 PRs | 2.6% → **42.3%** | 3,802 → **1,220** |
-| Held-out private codebase, 30 PRs | 0.1% → **31.8%** | 13,983 → **1,079** |
+| Held-out private codebase, 30 PRs (aggregate only) | 0.1% → **31.8%** | 13,983 → **1,079** |
 
 Baseline = the always-read context before this layer. Every item is cited and scope leaks
 stayed at 0. Method and per-phase rows: [docs/context-eval.md](docs/context-eval.md);

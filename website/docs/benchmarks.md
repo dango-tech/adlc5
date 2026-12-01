@@ -17,7 +17,8 @@ artifact committed to `docs/benchmarks/` (results, not anecdotes).
    duplicate work avoided.
 5. **Cost efficiency**: same task across tiers; report $/accepted-feature.
 6. **Context retrieval replay** (measured): `adlc5 context eval` replays merged PRs
-   at their parent snapshot and scores the stage bundle against the files each PR changed.
+   at their parent snapshot and scores the implement-stage bundle against the files each PR changed.
+   Other stages are not scored yet.
 
 ## Results: context retrieval
 
@@ -28,7 +29,9 @@ artifact committed to `docs/benchmarks/` (results, not anecdotes).
 | Held-out private codebase, 30 PRs | baseline | 0.1% | 99.6% | 13,983 |
 | Held-out private codebase, 30 PRs | learned | **31.8%** | 78.5% | **1,079** |
 
-Raw results: `docs/benchmarks/context-eval/`. Per-phase table: [context eval](https://github.com/dango-tech/adlc5/blob/main/docs/context-eval.md).
+Raw results for the ADLC5 rows: `docs/benchmarks/context-eval/`. The held-out rows are
+aggregate only: that codebase is private, so its cases and per-case results are not published.
+Per-phase table: [context eval](https://github.com/dango-tech/adlc5/blob/main/docs/context-eval.md).
 
 ## Publication
 
