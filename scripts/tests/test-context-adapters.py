@@ -225,6 +225,12 @@ class LinearAdapter(ExternalFixture):
         self.assertEqual(proc.stdout, "")
         self.assertIn("over", proc.stderr)
 
+    def test_recorded_candidates_exclude_adapter_citations(self):
+        bundle = self.assemble(task="invoice rounding totals", linear_export=str(self.export()), registry=None, record=True)
+        self.assertTrue(self.adapter_items(bundle))
+        paths = [c["path"] for c in bundle["learning"]["candidates"]]
+        self.assertFalse([p for p in paths if "://" in p or p.startswith("linear")], paths)
+
     def test_linear_is_only_used_in_specify_and_plan(self):
         bundle = self.assemble(task="invoice rounding totals", stage="implement", linear_export=str(self.export()), registry=None)
         self.assertEqual(self.adapter_items(bundle), [])

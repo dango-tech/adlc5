@@ -472,7 +472,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         seen_rel: set[str] = set()
         rows = []
         for c in ranked:
-            if c["rel"] in seen_rel:
+            if c["kind"] == "adapter" or c["rel"] in seen_rel:  # adapter citations are not workspace files a diff can touch
                 continue
             seen_rel.add(c["rel"])
             rows.append({"path": c["rel"], "src": c.get("src", "hint"), "raw": round(c.get("raw", 0.0), 4),
