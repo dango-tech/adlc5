@@ -87,7 +87,7 @@ cases that have an external source, and none are in this set.
 
 ## Held-out check: addna
 
-The phase-2 design was tuned while looking at the adlc5 golden set, so it was re-checked on a set it never saw:
+The phase-2 design was tuned while looking at the golden set from this repo, so it was re-checked on a set it never saw:
 the 30 most recent merged PRs of the private `addna` consumer repository (snapshot `main` at 164d7f0), same rules
 (parent-commit snapshot, files modified as truth, temporal split for `learned`). addna is private, so only aggregate
 rows are published here; the case list and per-case results stay outside this repository.
