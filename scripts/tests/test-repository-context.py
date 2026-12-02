@@ -234,6 +234,9 @@ class RepositoryContextTest(unittest.TestCase):
         )
         self.assertTrue((self.workspace / ".agents" / "architecture.yaml").is_file())
         self.assertTrue((self.workspace / ".agent-cache" / "repo-index.json").is_file())
+        # cold start: context memory is built at setup, not on a later manual run
+        self.assertTrue((self.workspace / ".agent-cache" / "context" / "signals.jsonl").is_file())
+        self.assertTrue((self.workspace / ".agent-cache" / "context" / "cards.json").is_file())
 
         spec = subprocess.run(
             [sys.executable, str(FACADE), "repo-spec", "validate", "--workspace", str(self.workspace)],

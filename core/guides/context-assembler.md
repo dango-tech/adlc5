@@ -51,6 +51,10 @@ reproduces the Phase 0 bundle exactly.
 
 ## Signals, lessons and cards (Phase 1)
 
+`init-workspace.sh` runs `signals harvest`, `lessons rebuild` and `cards build` once at setup, so the
+first bundle in a repo with history already has lessons (cold start). In a repo with no history they
+produce empty stores. Re-run them after new history lands, or let the learning loops do it.
+
 ```bash
 ./scripts/adlc5 context signals harvest [--until REV] [--import pr-bot.jsonl]   # -> .agent-cache/context/signals.jsonl (gitignored)
 ./scripts/adlc5 context lessons rebuild [--half-life-days 90]                    # rule-built, versioned

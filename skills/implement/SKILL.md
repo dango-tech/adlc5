@@ -77,11 +77,19 @@ Before implementing against volatile versions, APIs, protocols, provider
 capabilities, or security guidance, recheck the official primary sources cited
 by Specify/Plan and follow [current-information.md](../../core/guides/current-information.md).
 
-Generate context pack before each `@build-implementer`:
+Before each `@build-implementer`, generate the story pack (required handoff) and the
+ranked context bundle (related code, tests, docs and lessons, each cited):
 
 ```bash
 ./scripts/adlc5 pack --feature "{feature}" --story-id "{id}" --persona coder
+./scripts/adlc5 context assemble --stage implement --step implement-1-build \
+  --feature "{feature}" --story-id "{id}" --format markdown --log-usage \
+  > ".adlc5/{feature}/memory/context-packs/story-{id}.context.md"
 ```
+
+Pass both paths to the subagent. It reads the bundle instead of searching the repo,
+and opens an `omitted` citation only when it needs it. See
+[context-assembler.md](../../core/guides/context-assembler.md).
 
 ## Anti-hallucination
 

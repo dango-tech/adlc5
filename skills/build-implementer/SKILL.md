@@ -32,7 +32,7 @@ Implement **one user story** from its code spec using strict TDD. This is a **su
 3. Read `memory/context-packs/story-{id}.md` from `memory.story_packs` if present; else read assigned story's code spec from `code_spec_path` only (not sibling specs or full design corpus).
 4. Read code spec file from path in pack or `code_spec_path`.
 5. Read coding guidelines and platform supplements listed in the context pack or project `AGENTS.md` / equivalent.
-6. Read codebase pattern references (similar modules in workspace).
+6. Read `memory/context-packs/story-{id}.context.md` (the ranked context bundle) if present and use its cited code, tests and lessons as the pattern references; open an `omitted` citation only when needed. Without a bundle, read similar modules in the workspace.
 7. If `platform_supplement_warnings` present — note in report; do not invent platform rules.
 
 ---
