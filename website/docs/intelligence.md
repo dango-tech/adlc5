@@ -17,6 +17,7 @@ delivery stages; Intelligence connects them to your codebase across all four.
 | Repository understanding | Generated module, symbol, dependency, and test maps in `.agent-cache/` | Navigate an existing codebase before choosing a change. |
 | Persistent guidance | Reviewed `AGENTS.md`, `.agents/` constitution, and architecture decisions | Carry constraints and commands across sessions. |
 | Focused context | Story context packs containing acceptance, specs, and repository guidance | Give an agent bounded work with explicit expectations. |
+| Stage context bundles | `adlc5 context assemble`: BM25 search, dependency walk, per-stage token budget, lesson cards from repo history | Hand each stage only the cited files and lessons it needs. |
 | Evidence-based progression | Freshness checks, acceptance locks, runnable checks, and recorded review | Require current evidence before advancing or claiming completion. |
 
 The differentiator is the connection: repository knowledge informs planning,
@@ -95,6 +96,38 @@ The pack command requires an initialized feature and a declared story/spec
 budget; it does not automatically discover all relevant source. Agents select
 matching index records and inspect source separately.
 
+## Assemble stage context
+
+`adlc5 context assemble` builds a small, cited bundle for one stage: specify,
+plan, tasks, implement, verify, or pr-review. It makes no model call.
+
+```bash
+/path/to/adlc5/scripts/adlc5 context assemble --stage implement --task "Fix invoice rounding" --workspace . --format markdown
+```
+
+How it picks items:
+
+1. **Search:** BM25 over the repository index, plus one hop along import edges.
+2. **Budget:** each stage has a token limit (for example 3,000 for tasks, 8,000 for implement).
+3. **Scope:** persona rules and secret filters decide what a stage may see; every item cites a path.
+4. **Learn:** reverts and fix-after-merge commits become lesson cards; co-change history
+   only boosts ranking. Past outcomes slowly re-weight ranking (capped steps, versioned, with a holdout).
+
+### Measured result
+
+A replay eval rebuilds each merged PR's parent snapshot, assembles an implement-stage
+bundle from the PR's description, and checks whether the files the PR changed are in it.
+Rows compare the baseline with the `learned` eval strategy (learning loops replayed oldest case first).
+
+| Set | Hit rate | Tokens per bundle |
+| --- | --- | --- |
+| ADLC5 repository, 30 PRs | 2.6% → **42.3%** | 3,802 → **1,220** |
+| Held-out private codebase, 30 PRs (aggregate only) | 0.1% → **31.8%** | 13,983 → **1,079** |
+
+The baseline is the always-read context before this layer. Citations stayed at 100%
+and scope leaks at 0. See the [context eval](https://github.com/dango-tech/adlc5/blob/main/docs/context-eval.md) for the
+per-phase rows and the [context assembler guide](https://github.com/dango-tech/adlc5/blob/main/core/guides/context-assembler.md).
+
 ## Optional reviewed project wiki
 
 For team-shared knowledge, initialize with `--with-project-wiki`, then ingest:
@@ -119,8 +152,9 @@ See the [project wiki guide](https://github.com/dango-tech/adlc5/blob/main/share
   reads remain unknown overhead.
 - Local records are writable. Gates enforce a workflow, not protection against
   an actor who can rewrite local evidence or Git refs.
-- Better code, fewer errors, and lower token costs need comparative measurements.
-  These capabilities alone do not establish those outcomes.
+- The context eval measures whether bundles contain the files a change touched,
+  and their size. It does not measure code quality; better code and fewer errors
+  still need comparative measurements.
 
 For implementation contracts, see [repository context](https://github.com/dango-tech/adlc5/blob/main/core/guides/repository-context.md)
 and [evidence-backed completion](https://github.com/dango-tech/adlc5/blob/main/docs/evidence-completion.md).

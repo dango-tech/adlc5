@@ -11,7 +11,7 @@ Workflow contracts are tested. Comparative coding-quality results and outside-co
 - [Quickstart](https://adlc5.dev/quickstart/): initialize a consumer repository and start a feature.
 - [Walkthrough](https://adlc5.dev/walkthrough/): an illustrative end-to-end feature example.
 - [Lifecycle](https://adlc5.dev/lifecycle/): Specify → Plan → Tasks → Implement and evidence-backed completion.
-- [Intelligence](https://adlc5.dev/intelligence/): repository maps, reviewed guidance, focused context, and freshness evidence.
+- [Intelligence](https://adlc5.dev/intelligence/): repository maps, reviewed guidance, cited stage context bundles (measured hit rate and tokens), and freshness evidence.
 - [Running agents](https://adlc5.dev/running/): supervised host execution modes and result handling.
 - [Troubleshooting](https://adlc5.dev/support/): common setup and gate issues, questions, and bug reports.
 - [Releases](https://adlc5.dev/releases/): release notes, upgrade path, and support boundaries.
