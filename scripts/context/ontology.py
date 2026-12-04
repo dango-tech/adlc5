@@ -166,14 +166,17 @@ def glob_match(path: str, pattern: str) -> bool:
     return re.fullmatch(regex, path) is not None
 
 
-def components(workspace: Path) -> list[dict[str, Any]]:
-    """components[] from .agents/architecture.yaml: each needs `id` (or `name`) and `paths` (globs) to own files."""
+def components(workspace: Path, problems: list[str] | None = None) -> list[dict[str, Any]]:
+    """components[] from .agents/architecture.yaml: each needs `id` (or `name`) and `paths` (globs) to own files.
+    A file that does not parse yields no components; the parse error is appended to `problems` when given."""
     path = workspace / ".agents" / "architecture.yaml"
     if not path.is_file() or path.is_symlink():
         return []
     try:
         data = load_yaml(path)
-    except OntologyError:
+    except OntologyError as exc:
+        if problems is not None:
+            problems.append(f"architecture.yaml: {exc}")
         return []
     out = []
     for comp in data.get("components") or []:
@@ -282,8 +285,8 @@ def check(workspace: Path, *, strict: bool = False, index: dict | None = None) -
     rel_alias = onto["aliases"].get("relations", {})
     ent_alias = onto["aliases"].get("entities", {})
     entities, relations = onto["entities"], onto["relations"]
-    comps = components(workspace)
     rule_list, problems = rules(workspace)
+    comps = components(workspace, problems)
     for rule in rule_list:
         name = rel_alias.get(rule["relation"], rule["relation"]) if authority != "off" else rule["relation"]
         if name not in relations:

@@ -159,6 +159,16 @@ class OntologyTest(unittest.TestCase):
         self.assertIn("needs `from` and `to`", text)
         self.assertEqual(report["status"], "warn")
 
+    def test_unparseable_architecture_is_reported_not_hidden(self) -> None:
+        write(self.ws / ".agents" / "architecture.yaml", 'schema_version: "1.0"\ncomponents: [unclosed\n')
+        write(self.ws / ".agents" / "boundaries.yaml", BOUNDARIES)
+        report = ontology.check(self.ws)
+        text = " ".join(report["warnings"])
+        self.assertIn("architecture.yaml:", text)  # the parse error itself is in the warnings
+        self.assertEqual(report["components"], 0)
+        self.assertEqual(report["status"], "warn")
+        self.assertEqual(self.run_cli("check").returncode, 0)  # a warning, like an unparseable boundaries.yaml
+
     def test_javascript_repo_works_with_glob_selectors(self) -> None:
         js = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))
