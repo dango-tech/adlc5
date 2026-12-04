@@ -160,8 +160,8 @@ context_profiles:
     k: 8
     budget_tokens: 4000
   plan:
-    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, linear]
-    k: 10
+    sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test, linear, lessons, cochange, cards]
+    k: 14
     budget_tokens: 6000
   tasks:
     sources: [constitution, feature, spec, adr, wiki, docs, doc, code, test]

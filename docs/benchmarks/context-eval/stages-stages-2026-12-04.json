@@ -35,8 +35,8 @@
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 973.8,
-          "median": 894.6
+          "mean": 1020.6,
+          "median": 926.8
         },
         "scope_leaks": 0,
         "lesson_recall": 0.0,
@@ -48,7 +48,7 @@
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 690.1,
+          "wall_ms": 767.1,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
@@ -86,7 +86,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 613.1,
+          "wall_ms": 725.4,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -128,7 +128,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 694.5,
+          "wall_ms": 761.6,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -168,7 +168,7 @@
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2204.5,
+          "wall_ms": 2366.0,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
@@ -213,7 +213,7 @@
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 957.0,
+          "wall_ms": 1064.5,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
@@ -256,7 +256,7 @@
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 929.2,
+          "wall_ms": 938.5,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
@@ -300,7 +300,7 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 993.8,
+          "wall_ms": 930.8,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
@@ -340,7 +340,7 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 1729.0,
+          "wall_ms": 1916.7,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
@@ -382,7 +382,7 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2371.4,
+          "wall_ms": 2298.1,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
@@ -422,7 +422,7 @@
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2426.4,
+          "wall_ms": 2404.7,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
@@ -464,7 +464,7 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1146.7,
+          "wall_ms": 1183.9,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
@@ -508,7 +508,7 @@
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 518.4,
+          "wall_ms": 544.2,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
@@ -550,7 +550,7 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 961.0,
+          "wall_ms": 981.6,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
@@ -593,7 +593,7 @@
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 637.1,
+          "wall_ms": 716.7,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
@@ -637,7 +637,7 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 643.5,
+          "wall_ms": 705.7,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
@@ -677,7 +677,7 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 649.1,
+          "wall_ms": 723.6,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
@@ -717,7 +717,7 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 599.5,
+          "wall_ms": 708.1,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
@@ -757,7 +757,7 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 626.8,
+          "wall_ms": 680.3,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
@@ -799,7 +799,7 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 529.3,
+          "wall_ms": 562.8,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
@@ -843,7 +843,7 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1103.4,
+          "wall_ms": 1167.8,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
@@ -886,7 +886,7 @@
         {
           "id": "c-9c64f85e",
           "subject": "Focus repository intelligence on affected paths (#50)",
-          "wall_ms": 716.3,
+          "wall_ms": 679.7,
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
@@ -928,7 +928,7 @@
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 572.6,
+          "wall_ms": 545.6,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
@@ -968,7 +968,7 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 887.6,
+          "wall_ms": 948.4,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
@@ -1010,7 +1010,7 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 901.6,
+          "wall_ms": 930.0,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
@@ -1050,7 +1050,7 @@
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 926.8,
+          "wall_ms": 923.6,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
@@ -1092,7 +1092,7 @@
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1075.6,
+          "wall_ms": 1088.2,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
@@ -1132,7 +1132,7 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1106.4,
+          "wall_ms": 1126.9,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
@@ -1174,7 +1174,7 @@
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 519.9,
+          "wall_ms": 526.7,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
@@ -1216,7 +1216,7 @@
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 559.6,
+          "wall_ms": 634.0,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
@@ -1258,7 +1258,7 @@
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 923.8,
+          "wall_ms": 1066.4,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {
@@ -1311,63 +1311,63 @@
       "aggregate": {
         "n": 30,
         "late_cases": 15,
-        "hit_rate_late": 0.3288,
+        "hit_rate_late": 0.4101,
         "hit_rate": {
-          "mean": 0.3408,
-          "median": 0.2321
+          "mean": 0.4234,
+          "median": 0.3333
         },
         "precision": {
-          "mean": 0.2295,
-          "median": 0.2111
+          "mean": 0.2022,
+          "median": 0.1909
         },
         "waste_rate": {
-          "mean": 0.7392,
-          "median": 0.7998
+          "mean": 0.6802,
+          "median": 0.7606
         },
         "tokens": {
-          "mean": 2100.1,
-          "median": 2037.0
+          "mean": 1220.2,
+          "median": 1193.5
         },
         "citation_rate": {
           "mean": 1.0,
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 1211.0,
-          "median": 1164.4
+          "mean": 1340.5,
+          "median": 1199.1
         },
         "scope_leaks": 0,
-        "lesson_recall": 0.0,
+        "lesson_recall": 0.4983,
         "lesson_cases": 20,
-        "hit_rate_reachable": 0.3408,
+        "hit_rate_reachable": 0.4234,
         "reachable_cases": 30
       },
       "per_case": [
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 850.4,
+          "wall_ms": 915.8,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
           "previous": {
             "hit_rate": 0.2143,
-            "precision": 0.375,
-            "waste_rate": 0.5524,
-            "tokens": 1870
+            "precision": 0.3,
+            "waste_rate": 0.4443,
+            "tokens": 1069
           },
           "default": {
             "hit_rate": 0.2143,
-            "precision": 0.375,
-            "waste_rate": 0.5524,
-            "tokens": 1870
+            "precision": 0.3,
+            "waste_rate": 0.4443,
+            "tokens": 1069
           },
           "hit_rate": 0.2143,
-          "precision": 0.375,
-          "waste_rate": 0.5524,
-          "tokens": 1870,
-          "items": 10,
-          "files": 8,
+          "precision": 0.3,
+          "waste_rate": 0.4443,
+          "tokens": 1069,
+          "items": 15,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -1384,7 +1384,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 791.3,
+          "wall_ms": 893.4,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -1396,22 +1396,22 @@
           },
           "previous": {
             "hit_rate": 0.25,
-            "precision": 0.1429,
-            "waste_rate": 0.7879,
-            "tokens": 2584
+            "precision": 0.0909,
+            "waste_rate": 0.5692,
+            "tokens": 1272
           },
           "default": {
             "hit_rate": 0.25,
-            "precision": 0.1429,
-            "waste_rate": 0.7879,
-            "tokens": 2584
+            "precision": 0.0909,
+            "waste_rate": 0.5692,
+            "tokens": 1272
           },
           "hit_rate": 0.25,
-          "precision": 0.1429,
-          "waste_rate": 0.8002,
-          "tokens": 2743,
-          "items": 10,
-          "files": 7,
+          "precision": 0.1,
+          "waste_rate": 0.6119,
+          "tokens": 1412,
+          "items": 15,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": 0.0,
@@ -1426,7 +1426,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 847.1,
+          "wall_ms": 954.6,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -1437,156 +1437,159 @@
             "lessons": 1.0
           },
           "previous": {
-            "hit_rate": 0.5,
-            "precision": 0.1429,
-            "waste_rate": 0.9957,
-            "tokens": 2581
+            "hit_rate": 1.0,
+            "precision": 0.2,
+            "waste_rate": 0.9851,
+            "tokens": 1408
           },
           "default": {
-            "hit_rate": 0.5,
-            "precision": 0.1429,
-            "waste_rate": 0.9955,
-            "tokens": 2462
+            "hit_rate": 1.0,
+            "precision": 0.1667,
+            "waste_rate": 0.9858,
+            "tokens": 1480
           },
-          "hit_rate": 0.5,
-          "precision": 0.1429,
-          "waste_rate": 0.9957,
-          "tokens": 2581,
-          "items": 10,
-          "files": 7,
+          "hit_rate": 1.0,
+          "precision": 0.1818,
+          "waste_rate": 0.9856,
+          "tokens": 1458,
+          "items": 16,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
           "strong_signals": 0,
           "truth_files": 2,
           "hit_files": [
+            "hooks/pulse-band.tsx",
             "scripts/tests/pulse-band.test.ts"
           ],
           "reachable_files": 2,
-          "hit_rate_reachable": 0.5
+          "hit_rate_reachable": 1.0
         },
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2319.0,
+          "wall_ms": 2443.7,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
             "bm25_docs": 0.9,
-            "bm25_code": 1.0,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
             "lessons": 1.0
           },
           "previous": {
-            "hit_rate": 0.2667,
-            "precision": 0.4,
-            "waste_rate": 0.594,
-            "tokens": 2372
+            "hit_rate": 0.3333,
+            "precision": 0.4545,
+            "waste_rate": 0.519,
+            "tokens": 1239
           },
           "default": {
-            "hit_rate": 0.2667,
+            "hit_rate": 0.4,
             "precision": 0.5,
-            "waste_rate": 0.4832,
-            "tokens": 2322
+            "waste_rate": 0.4277,
+            "tokens": 1176
           },
-          "hit_rate": 0.2667,
-          "precision": 0.4,
-          "waste_rate": 0.594,
-          "tokens": 2372,
-          "items": 10,
-          "files": 10,
+          "hit_rate": 0.3333,
+          "precision": 0.4545,
+          "waste_rate": 0.519,
+          "tokens": 1239,
+          "items": 14,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": 0.0,
           "strong_signals": 4,
           "truth_files": 15,
           "hit_files": [
+            "README.md",
             "core/gates.yaml",
             "core/guides/agent-orchestration.md",
             "core/skill-registry.yaml",
             "website/docs/reference.md"
           ],
           "reachable_files": 15,
-          "hit_rate_reachable": 0.2667
+          "hit_rate_reachable": 0.3333
         },
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 1256.5,
+          "wall_ms": 1225.2,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
-            "bm25_docs": 0.885,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.8892,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
             "lessons": 1.0
           },
           "previous": {
             "hit_rate": 0.3333,
-            "precision": 0.25,
-            "waste_rate": 0.8018,
-            "tokens": 1806
+            "precision": 0.1538,
+            "waste_rate": 0.7012,
+            "tokens": 830
           },
           "default": {
             "hit_rate": 0.3333,
-            "precision": 0.2222,
-            "waste_rate": 0.8035,
-            "tokens": 1822
+            "precision": 0.1667,
+            "waste_rate": 0.4182,
+            "tokens": 703
           },
-          "hit_rate": 0.3333,
+          "hit_rate": 0.5,
           "precision": 0.25,
-          "waste_rate": 0.8018,
-          "tokens": 1806,
-          "items": 10,
-          "files": 8,
+          "waste_rate": 0.5951,
+          "tokens": 904,
+          "items": 17,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.6667,
           "strong_signals": 3,
           "truth_files": 6,
           "hit_files": [
+            "CHANGELOG.md",
             "docs/claude-usage.md",
             "scripts/init-workspace.sh"
           ],
           "reachable_files": 6,
-          "hit_rate_reachable": 0.3333
+          "hit_rate_reachable": 0.5
         },
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 1166.5,
+          "wall_ms": 1172.9,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
-            "bm25_docs": 0.8555,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.871416,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.1
           },
           "previous": {
             "hit_rate": 0.1364,
-            "precision": 0.4286,
-            "waste_rate": 0.3948,
-            "tokens": 2789
+            "precision": 0.3,
+            "waste_rate": 0.282,
+            "tokens": 1259
           },
           "default": {
-            "hit_rate": 0.1364,
-            "precision": 0.4286,
-            "waste_rate": 0.383,
-            "tokens": 2736
+            "hit_rate": 0.1818,
+            "precision": 0.3636,
+            "waste_rate": 0.2451,
+            "tokens": 1236
           },
           "hit_rate": 0.1364,
-          "precision": 0.4286,
-          "waste_rate": 0.3948,
-          "tokens": 2789,
-          "items": 10,
-          "files": 7,
+          "precision": 0.3,
+          "waste_rate": 0.1458,
+          "tokens": 1406,
+          "items": 16,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 1,
           "truth_files": 22,
           "hit_files": [
@@ -1600,37 +1603,37 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 1197.7,
+          "wall_ms": 1288.7,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
-            "bm25_docs": 0.8555,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.881098,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.173333
           },
           "previous": {
             "hit_rate": 1.0,
-            "precision": 0.25,
-            "waste_rate": 0.9859,
-            "tokens": 1839
+            "precision": 0.2,
+            "waste_rate": 0.9096,
+            "tokens": 1183
           },
           "default": {
             "hit_rate": 1.0,
-            "precision": 0.2222,
-            "waste_rate": 0.9859,
-            "tokens": 1839
+            "precision": 0.1538,
+            "waste_rate": 0.8447,
+            "tokens": 689
           },
           "hit_rate": 1.0,
-          "precision": 0.25,
-          "waste_rate": 0.9859,
-          "tokens": 1839,
-          "items": 10,
-          "files": 8,
+          "precision": 0.1818,
+          "waste_rate": 0.9134,
+          "tokens": 1235,
+          "items": 17,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 2,
           "truth_files": 2,
           "hit_files": [
@@ -1643,34 +1646,34 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 1995.9,
+          "wall_ms": 2214.5,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
-            "bm25_docs": 0.76995,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.792989,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.056
           },
           "previous": {
             "hit_rate": 0.0526,
-            "precision": 0.125,
-            "waste_rate": 0.7827,
-            "tokens": 2623
+            "precision": 0.0833,
+            "waste_rate": 0.8164,
+            "tokens": 1552
           },
           "default": {
             "hit_rate": 0.0526,
-            "precision": 0.1429,
-            "waste_rate": 0.7908,
-            "tokens": 2725
+            "precision": 0.1,
+            "waste_rate": 0.9706,
+            "tokens": 1497
           },
           "hit_rate": 0.0526,
-          "precision": 0.125,
-          "waste_rate": 0.7827,
-          "tokens": 2623,
-          "items": 10,
-          "files": 8,
+          "precision": 0.0833,
+          "waste_rate": 0.8105,
+          "tokens": 1504,
+          "items": 16,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": 0.0,
@@ -1685,77 +1688,80 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2497.1,
+          "wall_ms": 2752.5,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
-            "bm25_docs": 0.76995,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.800198,
+            "bm25_code": 1.1,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 0.9504
           },
           "previous": {
-            "hit_rate": 0.1667,
-            "precision": 0.1429,
-            "waste_rate": 0.8895,
-            "tokens": 2770
+            "hit_rate": 0.5,
+            "precision": 0.2727,
+            "waste_rate": 0.9113,
+            "tokens": 1578
           },
           "default": {
             "hit_rate": 0.1667,
-            "precision": 0.125,
-            "waste_rate": 0.8893,
-            "tokens": 2765
+            "precision": 0.0833,
+            "waste_rate": 0.7668,
+            "tokens": 1312
           },
-          "hit_rate": 0.0,
-          "precision": 0.0,
-          "waste_rate": 1.0,
-          "tokens": 2494,
-          "items": 10,
-          "files": 7,
+          "hit_rate": 0.3333,
+          "precision": 0.1818,
+          "waste_rate": 0.9264,
+          "tokens": 1577,
+          "items": 17,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.3333,
           "strong_signals": 3,
           "truth_files": 6,
-          "hit_files": [],
+          "hit_files": [
+            "docs/evidence-completion.md",
+            "scripts/check-gates.py"
+          ],
           "reachable_files": 6,
-          "hit_rate_reachable": 0.0
+          "hit_rate_reachable": 0.3333
         },
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2445.4,
+          "wall_ms": 3107.0,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
-            "bm25_docs": 0.76995,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.770191,
+            "bm25_code": 1.21,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.04544
           },
           "previous": {
             "hit_rate": 0.6667,
-            "precision": 0.25,
-            "waste_rate": 0.6809,
-            "tokens": 2573
+            "precision": 0.1818,
+            "waste_rate": 0.5064,
+            "tokens": 1319
           },
           "default": {
             "hit_rate": 0.3333,
-            "precision": 0.125,
-            "waste_rate": 0.7994,
-            "tokens": 2697
+            "precision": 0.0833,
+            "waste_rate": 0.9111,
+            "tokens": 1316
           },
           "hit_rate": 0.6667,
-          "precision": 0.25,
-          "waste_rate": 0.6937,
-          "tokens": 2680,
-          "items": 10,
-          "files": 8,
+          "precision": 0.1667,
+          "waste_rate": 0.6927,
+          "tokens": 1406,
+          "items": 17,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 1,
           "truth_files": 3,
           "hit_files": [
@@ -1768,79 +1774,80 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1334.9,
+          "wall_ms": 1855.8,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
-            "bm25_docs": 0.780949,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.799073,
+            "bm25_code": 1.089,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.149984
           },
           "previous": {
-            "hit_rate": 0.5714,
-            "precision": 0.6667,
-            "waste_rate": 0.2771,
-            "tokens": 2075
+            "hit_rate": 0.8571,
+            "precision": 0.6,
+            "waste_rate": 0.1729,
+            "tokens": 1203
           },
           "default": {
             "hit_rate": 0.5714,
-            "precision": 0.5714,
-            "waste_rate": 0.3243,
-            "tokens": 2220
+            "precision": 0.3333,
+            "waste_rate": 0.4204,
+            "tokens": 1137
           },
-          "hit_rate": 0.5714,
-          "precision": 0.6667,
-          "waste_rate": 0.2771,
-          "tokens": 2075,
-          "items": 10,
-          "files": 6,
+          "hit_rate": 0.7143,
+          "precision": 0.5556,
+          "waste_rate": 0.2112,
+          "tokens": 1089,
+          "items": 17,
+          "files": 9,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.6,
           "strong_signals": 5,
           "truth_files": 7,
           "hit_files": [
             "CHANGELOG.md",
             "docs/evidence-completion.md",
+            "scripts/lib/completion_evidence.py",
             "scripts/tests/run-all.sh",
             "website/docs/lifecycle.md"
           ],
           "reachable_files": 7,
-          "hit_rate_reachable": 0.5714
+          "hit_rate_reachable": 0.7143
         },
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 758.6,
+          "wall_ms": 824.0,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
-            "bm25_docs": 0.77314,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.791082,
+            "bm25_code": 1.07811,
             "graph": 1.0,
             "cochange": 1.0,
-            "lessons": 1.0
+            "lessons": 1.138484
           },
           "previous": {
             "hit_rate": 1.0,
-            "precision": 0.125,
-            "waste_rate": 0.8255,
-            "tokens": 1857
+            "precision": 0.0769,
+            "waste_rate": 0.7747,
+            "tokens": 1438
           },
           "default": {
             "hit_rate": 1.0,
-            "precision": 0.125,
-            "waste_rate": 0.8438,
-            "tokens": 2074
+            "precision": 0.0714,
+            "waste_rate": 0.7756,
+            "tokens": 1444
           },
           "hit_rate": 1.0,
-          "precision": 0.125,
-          "waste_rate": 0.8255,
-          "tokens": 1857,
-          "items": 10,
-          "files": 8,
+          "precision": 0.0769,
+          "waste_rate": 0.7747,
+          "tokens": 1438,
+          "items": 17,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -1855,81 +1862,82 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 1219.5,
+          "wall_ms": 1353.2,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
-            "bm25_docs": 0.784185,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.820748,
+            "bm25_code": 1.07811,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
-            "hit_rate": 0.15,
-            "precision": 0.4286,
-            "waste_rate": 0.4413,
-            "tokens": 2309
+            "hit_rate": 0.2,
+            "precision": 0.3077,
+            "waste_rate": 0.4671,
+            "tokens": 1139
           },
           "default": {
-            "hit_rate": 0.1,
-            "precision": 0.2857,
-            "waste_rate": 0.6044,
-            "tokens": 2563
+            "hit_rate": 0.15,
+            "precision": 0.25,
+            "waste_rate": 0.5533,
+            "tokens": 1314
           },
-          "hit_rate": 0.15,
-          "precision": 0.4286,
-          "waste_rate": 0.4413,
-          "tokens": 2309,
-          "items": 10,
-          "files": 7,
+          "hit_rate": 0.2,
+          "precision": 0.3077,
+          "waste_rate": 0.4671,
+          "tokens": 1139,
+          "items": 17,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 1,
           "truth_files": 20,
           "hit_files": [
             "CHANGELOG.md",
             "docs/agent-plugins.md",
+            "skills/tasks/SKILL.md",
             "website/docs/downloads.md"
           ],
           "reachable_files": 20,
-          "hit_rate_reachable": 0.15
+          "hit_rate_reachable": 0.2
         },
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 892.4,
+          "wall_ms": 941.2,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
-            "bm25_docs": 0.797255,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.15,
-            "precision": 0.4286,
-            "waste_rate": 0.4181,
-            "tokens": 2722
+            "precision": 0.3,
+            "waste_rate": 0.1388,
+            "tokens": 1390
           },
           "default": {
             "hit_rate": 0.15,
-            "precision": 0.3333,
-            "waste_rate": 0.5606,
-            "tokens": 2474
+            "precision": 0.3,
+            "waste_rate": 0.3253,
+            "tokens": 1460
           },
           "hit_rate": 0.15,
-          "precision": 0.4286,
-          "waste_rate": 0.4181,
-          "tokens": 2722,
-          "items": 10,
-          "files": 7,
+          "precision": 0.3,
+          "waste_rate": 0.1547,
+          "tokens": 1416,
+          "items": 15,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 1,
           "truth_files": 20,
           "hit_files": [
@@ -1943,34 +1951,34 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 893.0,
+          "wall_ms": 1001.9,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
-            "bm25_docs": 0.797255,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 2284
+            "tokens": 1155
           },
           "default": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 1628
+            "tokens": 916
           },
           "hit_rate": 0.0,
           "precision": 0.0,
           "waste_rate": 1.0,
-          "tokens": 2035,
-          "items": 10,
-          "files": 7,
+          "tokens": 1156,
+          "items": 14,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -1983,34 +1991,34 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 902.3,
+          "wall_ms": 934.9,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
-            "bm25_docs": 0.797255,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 2039
+            "tokens": 1205
           },
           "default": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 1632
+            "tokens": 920
           },
           "hit_rate": 0.0,
           "precision": 0.0,
           "waste_rate": 1.0,
-          "tokens": 2039,
-          "items": 10,
-          "files": 8,
+          "tokens": 1205,
+          "items": 14,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": 0.0,
@@ -2023,34 +2031,34 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 848.0,
+          "wall_ms": 980.0,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
-            "bm25_docs": 0.797255,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 2035
+            "tokens": 1155
           },
           "default": {
             "hit_rate": 0.0,
             "precision": 0.0,
             "waste_rate": 1.0,
-            "tokens": 1628
+            "tokens": 846
           },
           "hit_rate": 0.0,
           "precision": 0.0,
           "waste_rate": 1.0,
-          "tokens": 2035,
-          "items": 10,
-          "files": 7,
+          "tokens": 1170,
+          "items": 14,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2063,34 +2071,34 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 880.2,
+          "wall_ms": 930.6,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
-            "bm25_docs": 0.797255,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.1429,
-            "precision": 0.125,
-            "waste_rate": 0.8834,
-            "tokens": 1741
+            "precision": 0.1,
+            "waste_rate": 0.9694,
+            "tokens": 1307
           },
           "default": {
-            "hit_rate": 0.1429,
-            "precision": 0.125,
-            "waste_rate": 0.9047,
-            "tokens": 2130
+            "hit_rate": 0.2857,
+            "precision": 0.1818,
+            "waste_rate": 0.8244,
+            "tokens": 1196
           },
           "hit_rate": 0.1429,
-          "precision": 0.125,
-          "waste_rate": 0.8834,
-          "tokens": 1741,
-          "items": 10,
-          "files": 8,
+          "precision": 0.1,
+          "waste_rate": 0.9694,
+          "tokens": 1307,
+          "items": 15,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2105,37 +2113,37 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 721.2,
+          "wall_ms": 800.6,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
-            "bm25_docs": 0.808644,
-            "bm25_code": 1.0,
+            "bm25_docs": 0.860987,
+            "bm25_code": 0.970299,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.15,
-            "precision": 0.4286,
-            "waste_rate": 0.0959,
-            "tokens": 1230
+            "precision": 0.2727,
+            "waste_rate": 0.1995,
+            "tokens": 787
           },
           "default": {
-            "hit_rate": 0.1,
-            "precision": 0.2857,
-            "waste_rate": 0.1706,
-            "tokens": 1008
+            "hit_rate": 0.15,
+            "precision": 0.2727,
+            "waste_rate": 0.3832,
+            "tokens": 381
           },
           "hit_rate": 0.15,
-          "precision": 0.4286,
-          "waste_rate": 0.0959,
-          "tokens": 1230,
-          "items": 10,
-          "files": 7,
+          "precision": 0.2727,
+          "waste_rate": 0.1786,
+          "tokens": 767,
+          "items": 15,
+          "files": 11,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 1.0,
           "strong_signals": 1,
           "truth_files": 20,
           "hit_files": [
@@ -2149,34 +2157,34 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1228.2,
+          "wall_ms": 1481.8,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
-            "bm25_docs": 0.869292,
-            "bm25_code": 0.9,
+            "bm25_docs": 0.910186,
+            "bm25_code": 0.87327,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 1.0,
-            "precision": 0.25,
-            "waste_rate": 0.4763,
-            "tokens": 1604
+            "precision": 0.2,
+            "waste_rate": 0.5022,
+            "tokens": 894
           },
           "default": {
             "hit_rate": 1.0,
-            "precision": 0.2222,
-            "waste_rate": 0.5818,
-            "tokens": 1425
+            "precision": 0.2,
+            "waste_rate": 0.5022,
+            "tokens": 894
           },
           "hit_rate": 1.0,
-          "precision": 0.25,
-          "waste_rate": 0.4763,
-          "tokens": 1604,
-          "items": 10,
-          "files": 8,
+          "precision": 0.2,
+          "waste_rate": 0.5022,
+          "tokens": 894,
+          "items": 15,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2196,72 +2204,74 @@
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
-            "bm25_docs": 0.869292,
-            "bm25_code": 0.9,
+            "bm25_docs": 0.910186,
+            "bm25_code": 0.87327,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
-            "hit_rate": 0.4,
-            "precision": 0.2857,
-            "waste_rate": 0.7601,
-            "tokens": 2318
+            "hit_rate": 0.6,
+            "precision": 0.3,
+            "waste_rate": 0.9084,
+            "tokens": 1518
           },
           "default": {
             "hit_rate": 0.4,
-            "precision": 0.2857,
-            "waste_rate": 0.7619,
-            "tokens": 2335
+            "precision": 0.2,
+            "waste_rate": 0.5559,
+            "tokens": 1252
           },
-          "hit_rate": 0.2,
-          "precision": 0.1667,
-          "waste_rate": 0.7994,
-          "tokens": 2617,
-          "items": 10,
-          "files": 6,
+          "hit_rate": 0.6,
+          "precision": 0.3333,
+          "waste_rate": 0.7464,
+          "tokens": 1475,
+          "items": 14,
+          "files": 9,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": 0.0,
           "strong_signals": 3,
           "truth_files": 5,
           "hit_files": [
-            "core/guides/repository-context.md"
+            "core/guides/repository-context.md",
+            "scripts/repository-context.py",
+            "skills/plan/SKILL.md"
           ],
           "reachable_files": 5,
-          "hit_rate_reachable": 0.2
+          "hit_rate_reachable": 0.6
         },
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 785.2,
+          "wall_ms": 841.5,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
-            "bm25_docs": 0.869292,
-            "bm25_code": 0.9,
+            "bm25_docs": 0.887431,
+            "bm25_code": 0.87327,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.5,
-            "precision": 0.1,
-            "waste_rate": 0.9801,
-            "tokens": 1306
+            "precision": 0.0833,
+            "waste_rate": 0.9772,
+            "tokens": 1142
           },
           "default": {
             "hit_rate": 0.5,
-            "precision": 0.1,
-            "waste_rate": 0.9812,
-            "tokens": 1385
+            "precision": 0.0769,
+            "waste_rate": 0.966,
+            "tokens": 764
           },
           "hit_rate": 0.5,
-          "precision": 0.1,
-          "waste_rate": 0.9801,
-          "tokens": 1306,
-          "items": 10,
-          "files": 10,
+          "precision": 0.0833,
+          "waste_rate": 0.9772,
+          "tokens": 1142,
+          "items": 15,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2276,34 +2286,34 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 1162.3,
+          "wall_ms": 1269.4,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
-            "bm25_docs": 0.782363,
-            "bm25_code": 0.99,
+            "bm25_docs": 0.798688,
+            "bm25_code": 0.960597,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.024636
           },
           "previous": {
             "hit_rate": 0.1667,
-            "precision": 0.125,
-            "waste_rate": 0.7802,
-            "tokens": 2848
+            "precision": 0.0833,
+            "waste_rate": 0.7774,
+            "tokens": 1532
           },
           "default": {
             "hit_rate": 0.1667,
-            "precision": 0.125,
-            "waste_rate": 0.7724,
-            "tokens": 2751
+            "precision": 0.0909,
+            "waste_rate": 0.7779,
+            "tokens": 1535
           },
           "hit_rate": 0.1667,
-          "precision": 0.125,
-          "waste_rate": 0.7802,
-          "tokens": 2848,
-          "items": 10,
-          "files": 8,
+          "precision": 0.0833,
+          "waste_rate": 0.7842,
+          "tokens": 1580,
+          "items": 17,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2318,122 +2328,124 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 1203.2,
+          "wall_ms": 1344.5,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
-            "bm25_docs": 0.782363,
-            "bm25_code": 0.99,
+            "bm25_docs": 0.805949,
+            "bm25_code": 0.960597,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 0.922173
           },
           "previous": {
-            "hit_rate": 0.0769,
-            "precision": 0.1667,
-            "waste_rate": 0.986,
-            "tokens": 2215
+            "hit_rate": 0.1538,
+            "precision": 0.2222,
+            "waste_rate": 0.9434,
+            "tokens": 1536
           },
           "default": {
             "hit_rate": 0.0769,
-            "precision": 0.1111,
-            "waste_rate": 0.8918,
-            "tokens": 2947
+            "precision": 0.0769,
+            "waste_rate": 0.9821,
+            "tokens": 1566
           },
-          "hit_rate": 0.0769,
-          "precision": 0.1667,
-          "waste_rate": 0.986,
-          "tokens": 2215,
-          "items": 10,
-          "files": 6,
+          "hit_rate": 0.1538,
+          "precision": 0.2,
+          "waste_rate": 0.9445,
+          "tokens": 1568,
+          "items": 17,
+          "files": 10,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.2,
           "strong_signals": 5,
           "truth_files": 13,
           "hit_files": [
-            "scripts/lib/completion_evidence.py"
+            "scripts/lib/completion_evidence.py",
+            "scripts/runner/run.py"
           ],
           "reachable_files": 13,
-          "hit_rate_reachable": 0.0769
+          "hit_rate_reachable": 0.1538
         },
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 1212.1,
+          "wall_ms": 1486.4,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
-            "bm25_docs": 0.704127,
-            "bm25_code": 1.089,
+            "bm25_docs": 0.725355,
+            "bm25_code": 1.056656,
             "graph": 1.0,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 0.983651
           },
           "previous": {
             "hit_rate": 0.4,
-            "precision": 0.25,
-            "waste_rate": 0.8358,
-            "tokens": 2034
+            "precision": 0.1538,
+            "waste_rate": 0.9204,
+            "tokens": 1319
           },
           "default": {
             "hit_rate": 0.4,
-            "precision": 0.2222,
-            "waste_rate": 0.8533,
-            "tokens": 2276
+            "precision": 0.1538,
+            "waste_rate": 0.7218,
+            "tokens": 1603
           },
-          "hit_rate": 0.4,
-          "precision": 0.2222,
-          "waste_rate": 0.8042,
-          "tokens": 1706,
-          "items": 10,
-          "files": 9,
+          "hit_rate": 0.6,
+          "precision": 0.2308,
+          "waste_rate": 0.8877,
+          "tokens": 1158,
+          "items": 17,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.2,
           "strong_signals": 5,
           "truth_files": 5,
           "hit_files": [
             "docs/running.md",
-            "scripts/runner/run.py"
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
           ],
           "reachable_files": 5,
-          "hit_rate_reachable": 0.4
+          "hit_rate_reachable": 0.6
         },
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1426.0,
+          "wall_ms": 1598.1,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
-            "bm25_docs": 0.697086,
-            "bm25_code": 1.1979,
+            "bm25_docs": 0.697722,
+            "bm25_code": 1.162321,
             "graph": 0.9,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "cochange": 0.9,
+            "lessons": 1.082016
           },
           "previous": {
             "hit_rate": 0.6667,
-            "precision": 0.2222,
-            "waste_rate": 0.9688,
-            "tokens": 1665
+            "precision": 0.1538,
+            "waste_rate": 0.9562,
+            "tokens": 1188
           },
           "default": {
             "hit_rate": 0.3333,
-            "precision": 0.125,
-            "waste_rate": 0.9919,
-            "tokens": 2602
+            "precision": 0.0769,
+            "waste_rate": 0.9429,
+            "tokens": 1349
           },
           "hit_rate": 0.6667,
-          "precision": 0.25,
-          "waste_rate": 0.9732,
-          "tokens": 1943,
-          "items": 10,
-          "files": 8,
+          "precision": 0.1667,
+          "waste_rate": 0.9086,
+          "tokens": 1182,
+          "items": 17,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.5,
           "strong_signals": 2,
           "truth_files": 3,
           "hit_files": [
@@ -2446,165 +2458,168 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1529.0,
+          "wall_ms": 1570.6,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
-            "bm25_docs": 0.627378,
-            "bm25_code": 1.31769,
-            "graph": 0.9,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "bm25_docs": 0.62795,
+            "bm25_code": 1.278553,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.172184
           },
           "previous": {
-            "hit_rate": 0.8,
-            "precision": 0.5,
-            "waste_rate": 0.6397,
-            "tokens": 1943
+            "hit_rate": 1.0,
+            "precision": 0.4167,
+            "waste_rate": 0.5842,
+            "tokens": 1164
           },
           "default": {
-            "hit_rate": 0.4,
+            "hit_rate": 0.6,
             "precision": 0.25,
-            "waste_rate": 0.754,
-            "tokens": 2602
+            "waste_rate": 0.5896,
+            "tokens": 1350
           },
-          "hit_rate": 0.8,
-          "precision": 0.4444,
-          "waste_rate": 0.588,
-          "tokens": 1699,
-          "items": 10,
-          "files": 9,
+          "hit_rate": 1.0,
+          "precision": 0.4167,
+          "waste_rate": 0.4352,
+          "tokens": 857,
+          "items": 17,
+          "files": 12,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.2,
           "strong_signals": 5,
           "truth_files": 5,
           "hit_files": [
             "docs/running.md",
             "scripts/runner/hosts.py",
             "scripts/runner/run.py",
-            "scripts/tests/test-runner-core.py"
+            "scripts/tests/test-runner-core.py",
+            "scripts/tests/test-runner-hosts.py"
           ],
           "reachable_files": 5,
-          "hit_rate_reachable": 0.8
+          "hit_rate_reachable": 1.0
         },
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 885.9,
+          "wall_ms": 869.5,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
-            "bm25_docs": 0.59993,
-            "bm25_code": 1.363809,
-            "graph": 0.9,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "bm25_docs": 0.599692,
+            "bm25_code": 1.291339,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.239166
           },
           "previous": {
-            "hit_rate": 0.4,
-            "precision": 0.2,
-            "waste_rate": 0.7349,
-            "tokens": 1271
+            "hit_rate": 0.8,
+            "precision": 0.3077,
+            "waste_rate": 0.6303,
+            "tokens": 733
           },
           "default": {
             "hit_rate": 0.2,
-            "precision": 0.1,
-            "waste_rate": 0.8775,
-            "tokens": 2579
+            "precision": 0.0714,
+            "waste_rate": 0.9318,
+            "tokens": 1202
           },
-          "hit_rate": 0.4,
-          "precision": 0.2,
-          "waste_rate": 0.7349,
-          "tokens": 1271,
-          "items": 10,
-          "files": 10,
+          "hit_rate": 0.6,
+          "precision": 0.2308,
+          "waste_rate": 0.4418,
+          "tokens": 1005,
+          "items": 17,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.6,
           "strong_signals": 5,
           "truth_files": 5,
           "hit_files": [
             "docs/running.md",
-            "scripts/runner/run.py"
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
           ],
           "reachable_files": 5,
-          "hit_rate_reachable": 0.4
+          "hit_rate_reachable": 0.6
         },
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 867.0,
+          "wall_ms": 858.0,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
-            "bm25_docs": 0.614928,
-            "bm25_code": 1.341079,
-            "graph": 0.9,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "bm25_docs": 0.583034,
+            "bm25_code": 1.255468,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.363082
           },
           "previous": {
-            "hit_rate": 0.2857,
-            "precision": 0.25,
-            "waste_rate": 0.6397,
-            "tokens": 1435
+            "hit_rate": 0.4286,
+            "precision": 0.2308,
+            "waste_rate": 0.412,
+            "tokens": 1017
           },
           "default": {
-            "hit_rate": 0.1429,
-            "precision": 0.1429,
-            "waste_rate": 0.7737,
-            "tokens": 2161
+            "hit_rate": 0.2857,
+            "precision": 0.2,
+            "waste_rate": 0.7654,
+            "tokens": 1091
           },
-          "hit_rate": 0.2857,
-          "precision": 0.25,
-          "waste_rate": 0.6397,
-          "tokens": 1435,
-          "items": 10,
-          "files": 8,
+          "hit_rate": 0.4286,
+          "precision": 0.2308,
+          "waste_rate": 0.412,
+          "tokens": 1017,
+          "items": 16,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
-          "lesson_recall": 0.0,
+          "lesson_recall": 0.6667,
           "strong_signals": 3,
           "truth_files": 7,
           "hit_files": [
             "docs/agent-plugins.md",
-            "scripts/package-plugin.py"
+            "scripts/package-plugin.py",
+            "scripts/tests/run-all.sh"
           ],
           "reachable_files": 7,
-          "hit_rate_reachable": 0.2857
+          "hit_rate_reachable": 0.4286
         },
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 1283.9,
+          "wall_ms": 1377.2,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {
-            "bm25_docs": 0.614928,
-            "bm25_code": 1.341079,
-            "graph": 0.9,
-            "cochange": 1.0,
-            "lessons": 1.0
+            "bm25_docs": 0.583034,
+            "bm25_code": 1.255468,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.363082
           },
           "previous": {
             "hit_rate": 0.1429,
-            "precision": 0.125,
-            "waste_rate": 0.8809,
-            "tokens": 2721
+            "precision": 0.0769,
+            "waste_rate": 0.9663,
+            "tokens": 830
           },
           "default": {
-            "hit_rate": 0.4286,
-            "precision": 0.375,
-            "waste_rate": 0.5113,
-            "tokens": 2820
+            "hit_rate": 0.5714,
+            "precision": 0.4,
+            "waste_rate": 0.1786,
+            "tokens": 1372
           },
           "hit_rate": 0.1429,
-          "precision": 0.1429,
-          "waste_rate": 0.8713,
-          "tokens": 2518,
-          "items": 10,
-          "files": 7,
+          "precision": 0.0769,
+          "waste_rate": 0.9663,
+          "tokens": 830,
+          "items": 17,
+          "files": 13,
           "citation_rate": 1.0,
           "scope_leaks": 0,
           "lesson_recall": null,
@@ -2652,8 +2667,8 @@
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 1201.7,
-          "median": 1095.5
+          "mean": 1376.3,
+          "median": 1304.9
         },
         "scope_leaks": 0,
         "lesson_recall": 0.0,
@@ -2665,7 +2680,7 @@
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 856.0,
+          "wall_ms": 1046.6,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
@@ -2703,7 +2718,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 804.0,
+          "wall_ms": 908.4,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -2745,7 +2760,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 922.8,
+          "wall_ms": 989.9,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -2787,7 +2802,7 @@
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2267.9,
+          "wall_ms": 2476.8,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
@@ -2831,7 +2846,7 @@
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 1202.7,
+          "wall_ms": 1292.6,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
@@ -2874,7 +2889,7 @@
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 1114.2,
+          "wall_ms": 1367.7,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
@@ -2918,7 +2933,7 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 1190.0,
+          "wall_ms": 1349.9,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
@@ -2961,7 +2976,7 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 2113.7,
+          "wall_ms": 2267.1,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
@@ -3003,7 +3018,7 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2392.9,
+          "wall_ms": 2773.0,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
@@ -3043,7 +3058,7 @@
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2437.8,
+          "wall_ms": 2784.7,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
@@ -3085,7 +3100,7 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1365.2,
+          "wall_ms": 1656.9,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
@@ -3130,7 +3145,7 @@
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 788.8,
+          "wall_ms": 989.0,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
@@ -3172,7 +3187,7 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 1204.7,
+          "wall_ms": 1505.6,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
@@ -3216,7 +3231,7 @@
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 906.2,
+          "wall_ms": 962.2,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
@@ -3260,7 +3275,7 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 885.9,
+          "wall_ms": 1112.4,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
@@ -3300,7 +3315,7 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 871.6,
+          "wall_ms": 1000.4,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
@@ -3340,7 +3355,7 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 817.5,
+          "wall_ms": 1012.5,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
@@ -3380,7 +3395,7 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 865.1,
+          "wall_ms": 1151.5,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
@@ -3422,7 +3437,7 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 751.2,
+          "wall_ms": 798.7,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
@@ -3466,7 +3481,7 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1282.5,
+          "wall_ms": 1444.0,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
@@ -3509,7 +3524,7 @@
         {
           "id": "c-9c64f85e",
           "subject": "Focus repository intelligence on affected paths (#50)",
-          "wall_ms": 883.2,
+          "wall_ms": 954.2,
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
@@ -3551,7 +3566,7 @@
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 733.4,
+          "wall_ms": 845.8,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
@@ -3593,7 +3608,7 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 1076.7,
+          "wall_ms": 1364.0,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
@@ -3635,7 +3650,7 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 1219.4,
+          "wall_ms": 1317.3,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
@@ -3675,7 +3690,7 @@
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 1317.1,
+          "wall_ms": 1343.7,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
@@ -3718,7 +3733,7 @@
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1410.9,
+          "wall_ms": 1619.3,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
@@ -3761,7 +3776,7 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1511.1,
+          "wall_ms": 1586.5,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
@@ -3805,7 +3820,7 @@
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 801.7,
+          "wall_ms": 878.5,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
@@ -3848,7 +3863,7 @@
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 769.7,
+          "wall_ms": 1073.4,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
@@ -3891,7 +3906,7 @@
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 1286.1,
+          "wall_ms": 1415.6,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {
@@ -3966,8 +3981,8 @@
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 1228.6,
-          "median": 1108.2
+          "mean": 1345.0,
+          "median": 1232.6
         },
         "scope_leaks": 0,
         "lesson_recall": 0.4983,
@@ -3979,7 +3994,7 @@
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 831.4,
+          "wall_ms": 1017.3,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
@@ -4017,7 +4032,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 829.1,
+          "wall_ms": 891.0,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -4059,7 +4074,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 797.9,
+          "wall_ms": 888.2,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -4102,7 +4117,7 @@
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2327.1,
+          "wall_ms": 2685.1,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
@@ -4148,7 +4163,7 @@
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 1209.3,
+          "wall_ms": 1255.2,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
@@ -4192,7 +4207,7 @@
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 1120.5,
+          "wall_ms": 1257.3,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
@@ -4236,7 +4251,7 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 1183.9,
+          "wall_ms": 1210.0,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
@@ -4279,7 +4294,7 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 2146.7,
+          "wall_ms": 2160.0,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
@@ -4321,7 +4336,7 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2665.1,
+          "wall_ms": 2672.0,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
@@ -4364,7 +4379,7 @@
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2565.9,
+          "wall_ms": 2633.1,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
@@ -4407,7 +4422,7 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1473.7,
+          "wall_ms": 1551.5,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
@@ -4453,7 +4468,7 @@
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 900.7,
+          "wall_ms": 830.8,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
@@ -4495,7 +4510,7 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 1248.6,
+          "wall_ms": 1388.0,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
@@ -4540,7 +4555,7 @@
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 869.4,
+          "wall_ms": 974.7,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
@@ -4584,7 +4599,7 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 907.1,
+          "wall_ms": 916.4,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
@@ -4624,7 +4639,7 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 900.5,
+          "wall_ms": 983.5,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
@@ -4664,7 +4679,7 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 821.6,
+          "wall_ms": 1068.4,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
@@ -4704,7 +4719,7 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 903.8,
+          "wall_ms": 1055.7,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
@@ -4746,7 +4761,7 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 792.7,
+          "wall_ms": 837.8,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
@@ -4790,7 +4805,7 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1207.6,
+          "wall_ms": 1454.7,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
@@ -4833,7 +4848,7 @@
         {
           "id": "c-9c64f85e",
           "subject": "Focus repository intelligence on affected paths (#50)",
-          "wall_ms": 901.9,
+          "wall_ms": 1019.6,
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
@@ -4877,7 +4892,7 @@
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 751.7,
+          "wall_ms": 944.6,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
@@ -4919,7 +4934,7 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 1095.9,
+          "wall_ms": 1354.7,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
@@ -4961,7 +4976,7 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 1180.1,
+          "wall_ms": 1447.2,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
@@ -5004,7 +5019,7 @@
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 1376.8,
+          "wall_ms": 1476.6,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
@@ -5048,7 +5063,7 @@
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1451.6,
+          "wall_ms": 1549.5,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
@@ -5091,7 +5106,7 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1437.3,
+          "wall_ms": 1592.7,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
@@ -5137,7 +5152,7 @@
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 837.5,
+          "wall_ms": 813.9,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
@@ -5181,7 +5196,7 @@
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 856.5,
+          "wall_ms": 955.4,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
@@ -5225,7 +5240,7 @@
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 1265.7,
+          "wall_ms": 1465.7,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {
@@ -5300,8 +5315,8 @@
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 1241.2,
-          "median": 1120.3
+          "mean": 1393.3,
+          "median": 1230.5
         },
         "scope_leaks": 0,
         "lesson_recall": 0.4767,
@@ -5313,7 +5328,7 @@
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 859.6,
+          "wall_ms": 983.9,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
@@ -5351,7 +5366,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 912.8,
+          "wall_ms": 1012.1,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -5393,7 +5408,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 845.4,
+          "wall_ms": 982.9,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -5435,7 +5450,7 @@
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2172.0,
+          "wall_ms": 2621.2,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
@@ -5480,7 +5495,7 @@
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 1143.4,
+          "wall_ms": 1366.2,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
@@ -5523,7 +5538,7 @@
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 1097.3,
+          "wall_ms": 1234.1,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
@@ -5567,7 +5582,7 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 1224.0,
+          "wall_ms": 1453.2,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
@@ -5610,7 +5625,7 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 2015.3,
+          "wall_ms": 2601.5,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
@@ -5652,7 +5667,7 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2503.2,
+          "wall_ms": 3068.7,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
@@ -5692,7 +5707,7 @@
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2595.3,
+          "wall_ms": 3157.7,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
@@ -5735,7 +5750,7 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1478.5,
+          "wall_ms": 1587.6,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
@@ -5780,7 +5795,7 @@
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 795.7,
+          "wall_ms": 920.8,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
@@ -5822,7 +5837,7 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 1277.1,
+          "wall_ms": 1299.9,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
@@ -5866,7 +5881,7 @@
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 845.1,
+          "wall_ms": 914.0,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
@@ -5910,7 +5925,7 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 863.2,
+          "wall_ms": 968.4,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
@@ -5950,7 +5965,7 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 969.6,
+          "wall_ms": 1006.0,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
@@ -5990,7 +6005,7 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 953.0,
+          "wall_ms": 974.3,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
@@ -6030,7 +6045,7 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 904.1,
+          "wall_ms": 1212.6,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
@@ -6072,7 +6087,7 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 839.6,
+          "wall_ms": 808.0,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
@@ -6116,7 +6131,7 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1333.5,
+          "wall_ms": 1461.8,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
@@ -6159,7 +6174,7 @@
         {
           "id": "c-9c64f85e",
           "subject": "Focus repository intelligence on affected paths (#50)",
-          "wall_ms": 1002.5,
+          "wall_ms": 1040.7,
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
@@ -6201,7 +6216,7 @@
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 796.1,
+          "wall_ms": 838.6,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
@@ -6243,7 +6258,7 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 1168.4,
+          "wall_ms": 1226.9,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
@@ -6285,7 +6300,7 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 1270.0,
+          "wall_ms": 1361.8,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
@@ -6328,7 +6343,7 @@
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 1297.0,
+          "wall_ms": 1457.0,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
@@ -6371,7 +6386,7 @@
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1461.9,
+          "wall_ms": 1565.0,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
@@ -6414,7 +6429,7 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1618.8,
+          "wall_ms": 1451.0,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
@@ -6460,7 +6475,7 @@
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 765.6,
+          "wall_ms": 842.9,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
@@ -6504,7 +6519,7 @@
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 847.6,
+          "wall_ms": 934.5,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
@@ -6547,7 +6562,7 @@
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 1380.8,
+          "wall_ms": 1446.0,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {
@@ -6622,8 +6637,8 @@
           "median": 1.0
         },
         "wall_ms": {
-          "mean": 1284.7,
-          "median": 1127.8
+          "mean": 1301.9,
+          "median": 1222.6
         },
         "scope_leaks": 0,
         "lesson_recall": 0.4767,
@@ -6635,7 +6650,7 @@
         {
           "id": "c-5783ecc9",
           "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
-          "wall_ms": 1019.2,
+          "wall_ms": 999.7,
           "ct": 1792780417,
           "version": "eval-00",
           "factors": {},
@@ -6673,7 +6688,7 @@
         {
           "id": "c-bd64a193",
           "subject": "Publish plugin archives to GitHub Packages (#28)",
-          "wall_ms": 873.0,
+          "wall_ms": 1037.4,
           "ct": 1792781556,
           "version": "eval-01",
           "factors": {
@@ -6715,7 +6730,7 @@
         {
           "id": "c-09ab6ec0",
           "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
-          "wall_ms": 903.9,
+          "wall_ms": 948.2,
           "ct": 1792900060,
           "version": "eval-02",
           "factors": {
@@ -6757,7 +6772,7 @@
         {
           "id": "c-bc075117",
           "subject": "Add agent-product governance gate and guardrail guidance (#30)",
-          "wall_ms": 2409.7,
+          "wall_ms": 2794.3,
           "ct": 1792906845,
           "version": "eval-03",
           "factors": {
@@ -6802,7 +6817,7 @@
         {
           "id": "c-1df2b923",
           "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
-          "wall_ms": 1180.4,
+          "wall_ms": 1263.1,
           "ct": 1792956670,
           "version": "eval-04",
           "factors": {
@@ -6845,7 +6860,7 @@
         {
           "id": "c-11528ee7",
           "subject": "Release 5.2.0 (#33)",
-          "wall_ms": 1075.3,
+          "wall_ms": 1250.9,
           "ct": 1792957279,
           "version": "eval-05",
           "factors": {
@@ -6889,7 +6904,7 @@
         {
           "id": "c-22f1a9f1",
           "subject": "Check release download docs against core/VERSION (#34)",
-          "wall_ms": 1263.4,
+          "wall_ms": 1234.9,
           "ct": 1792962026,
           "version": "eval-06",
           "factors": {
@@ -6932,7 +6947,7 @@
         {
           "id": "c-3096626a",
           "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
-          "wall_ms": 2221.7,
+          "wall_ms": 2175.6,
           "ct": 1793166019,
           "version": "eval-07",
           "factors": {
@@ -6974,7 +6989,7 @@
         {
           "id": "c-29e5ae13",
           "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
-          "wall_ms": 2666.5,
+          "wall_ms": 2672.9,
           "ct": 1793167406,
           "version": "eval-08",
           "factors": {
@@ -7014,7 +7029,7 @@
         {
           "id": "c-290a1468",
           "subject": "Document the high-risk file-anchor requirement (#38)",
-          "wall_ms": 2820.7,
+          "wall_ms": 2757.3,
           "ct": 1793168476,
           "version": "eval-09",
           "factors": {
@@ -7057,7 +7072,7 @@
         {
           "id": "c-6e9fec03",
           "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
-          "wall_ms": 1605.7,
+          "wall_ms": 1464.4,
           "ct": 1793168938,
           "version": "eval-10",
           "factors": {
@@ -7102,7 +7117,7 @@
         {
           "id": "c-dbccf59c",
           "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
-          "wall_ms": 859.3,
+          "wall_ms": 787.3,
           "ct": 1793169336,
           "version": "eval-11",
           "factors": {
@@ -7144,7 +7159,7 @@
         {
           "id": "c-c233e549",
           "subject": "Release 5.3.0 (#41)",
-          "wall_ms": 1264.7,
+          "wall_ms": 1254.9,
           "ct": 1793169514,
           "version": "eval-12",
           "factors": {
@@ -7188,7 +7203,7 @@
         {
           "id": "c-e8bc90ac",
           "subject": "Release 5.3.1: attach packages to a draft release (#42)",
-          "wall_ms": 916.4,
+          "wall_ms": 928.6,
           "ct": 1793196628,
           "version": "eval-13",
           "factors": {
@@ -7232,7 +7247,7 @@
         {
           "id": "c-ab6c22f7",
           "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
-          "wall_ms": 963.7,
+          "wall_ms": 883.0,
           "ct": 1793287117,
           "version": "eval-14",
           "factors": {
@@ -7272,7 +7287,7 @@
         {
           "id": "c-63aa2f85",
           "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
-          "wall_ms": 933.6,
+          "wall_ms": 890.0,
           "ct": 1793289424,
           "version": "eval-15",
           "factors": {
@@ -7312,7 +7327,7 @@
         {
           "id": "c-3dd63c13",
           "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
-          "wall_ms": 976.8,
+          "wall_ms": 962.2,
           "ct": 1793980085,
           "version": "eval-16",
           "factors": {
@@ -7352,7 +7367,7 @@
         {
           "id": "c-11ab80d9",
           "subject": "feat: add quality governance and qualification evidence (#46)",
-          "wall_ms": 963.5,
+          "wall_ms": 960.8,
           "ct": 1794111546,
           "version": "eval-17",
           "factors": {
@@ -7394,7 +7409,7 @@
         {
           "id": "c-d2daae6f",
           "subject": "chore: prepare 5.3.2 release (#47)",
-          "wall_ms": 793.7,
+          "wall_ms": 855.0,
           "ct": 1794237292,
           "version": "eval-18",
           "factors": {
@@ -7438,7 +7453,7 @@
         {
           "id": "c-e79b73ac",
           "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
-          "wall_ms": 1358.4,
+          "wall_ms": 1550.4,
           "ct": 1794749301,
           "version": "eval-19",
           "factors": {
@@ -7481,7 +7496,7 @@
         {
           "id": "c-9c64f85e",
           "subject": "Focus repository intelligence on affected paths (#50)",
-          "wall_ms": 932.2,
+          "wall_ms": 954.3,
           "ct": 1795017724,
           "version": "eval-20",
           "factors": {
@@ -7523,7 +7538,7 @@
         {
           "id": "c-08607b68",
           "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
-          "wall_ms": 806.8,
+          "wall_ms": 835.6,
           "ct": 1795018510,
           "version": "eval-21",
           "factors": {
@@ -7565,7 +7580,7 @@
         {
           "id": "c-73ed3aac",
           "subject": "Show runner attempts in ADLC5 Pulse (#49)",
-          "wall_ms": 1252.0,
+          "wall_ms": 1210.2,
           "ct": 1795019738,
           "version": "eval-22",
           "factors": {
@@ -7607,7 +7622,7 @@
         {
           "id": "c-57559b8b",
           "subject": "Run ADLC5 Git bootstrap without a model (#52)",
-          "wall_ms": 1267.9,
+          "wall_ms": 1238.7,
           "ct": 1795024210,
           "version": "eval-23",
           "factors": {
@@ -7650,7 +7665,7 @@
         {
           "id": "c-1748e45e",
           "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
-          "wall_ms": 1385.9,
+          "wall_ms": 1301.6,
           "ct": 1795038172,
           "version": "eval-24",
           "factors": {
@@ -7693,7 +7708,7 @@
         {
           "id": "c-cba4aea1",
           "subject": "Deduplicate shared ADLC5 verification context (#55)",
-          "wall_ms": 1405.8,
+          "wall_ms": 1406.7,
           "ct": 1795068572,
           "version": "eval-25",
           "factors": {
@@ -7736,7 +7751,7 @@
         {
           "id": "c-027ac230",
           "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
-          "wall_ms": 1529.9,
+          "wall_ms": 1492.4,
           "ct": 1795071006,
           "version": "eval-26",
           "factors": {
@@ -7782,7 +7797,7 @@
         {
           "id": "c-86024c54",
           "subject": "Support Claude's native worker spending limit (#57)",
-          "wall_ms": 814.1,
+          "wall_ms": 826.2,
           "ct": 1795080406,
           "version": "eval-27",
           "factors": {
@@ -7826,7 +7841,7 @@
         {
           "id": "c-f39e5cd2",
           "subject": "Prepare the Codex desktop plugin package for submission (#51)",
-          "wall_ms": 838.2,
+          "wall_ms": 833.2,
           "ct": 1795080894,
           "version": "eval-28",
           "factors": {
@@ -7869,7 +7884,7 @@
         {
           "id": "c-c76d7ac8",
           "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
-          "wall_ms": 1239.5,
+          "wall_ms": 1287.1,
           "ct": 1795081521,
           "version": "eval-29",
           "factors": {

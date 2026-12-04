@@ -214,6 +214,14 @@ class Profiles(unittest.TestCase):
         self.assertEqual(profiles.resolve_profile("implement")["budget_tokens"], 8000)
         self.assertEqual(profiles.resolve_profile("implement", registry={})["budget_tokens"], 8000)
 
+    def test_plan_uses_memory_sources_in_yaml_and_defaults(self):
+        for reg in (None, {}):
+            prof = profiles.resolve_profile("plan", registry=reg)
+            self.assertTrue(set(profiles.MEMORY) <= set(prof["sources"]), reg)
+            self.assertEqual(prof["k"], 14)
+        for stage in ("specify", "tasks"):
+            self.assertFalse(set(profiles.MEMORY) & set(profiles.resolve_profile(stage)["sources"]), stage)
+
     def test_step_override_and_unknown_stage(self):
         reg = {"context_profiles": {"implement-1-build": {"k": 3}}}
         self.assertEqual(profiles.resolve_profile("implement", "implement-1-build", reg)["k"], 3)
