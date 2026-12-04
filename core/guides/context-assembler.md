@@ -60,7 +60,7 @@ lines?, title, card (<=120 chars), text?, tokens, score, scope, why`. Every item
 key overrides its stage). Defaults: specify 4000, plan 6000, tasks 3000, implement 8000, verify 4000,
 pr-review 4000. `--budget` overrides the budget for one call.
 
-Memory sources (`lessons`, `cochange`, `cards`) are on for implement, verify and pr-review. `--disable lessons,cochange,cards`
+Memory sources (`lessons`, `cochange`, `cards`) are on for plan, implement, verify and pr-review (plan since the per-stage eval: 34.1% to 42.3% hit rate, 2100 to 1220 tokens). `--disable lessons,cochange,cards`
 reproduces the Phase 0 bundle exactly.
 
 ## Signals, lessons and cards (Phase 1)

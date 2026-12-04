@@ -21,7 +21,7 @@ STAGE_PERSONA = {"specify": "analyst", "plan": "architect", "tasks": "analyst",
 _ALL = list(CORPUS_SOURCES)
 DEFAULTS: dict[str, dict[str, Any]] = {
     "specify": {"sources": ["constitution", "feature", "spec", "adr", "wiki", "docs", "doc", "linear"], "k": 8, "budget_tokens": 4000},
-    "plan": {"sources": _ALL + ["linear"], "k": 10, "budget_tokens": 6000},
+    "plan": {"sources": _ALL + ["linear"] + MEMORY, "k": 14, "budget_tokens": 6000},
     "tasks": {"sources": _ALL, "k": 8, "budget_tokens": 3000},
     "implement": {"sources": _ALL + MEMORY, "k": 14, "budget_tokens": 8000},
     "verify": {"sources": _ALL + MEMORY, "k": 10, "budget_tokens": 4000},

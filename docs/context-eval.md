@@ -129,7 +129,7 @@ read markdown/YAML only), so a low plain hit rate for Specify is by design, not 
 | Stage | Budget | Hit rate | Reachable hit rate (cases) | Precision | Waste | Mean tokens | Leaks |
 |---|---|---|---|---|---|---|---|
 | specify | 4000 | 19.4% | 45.5% (26) | 21.2% | 72.4% | 1954 | 0 |
-| plan | 6000 | 34.1% | 34.1% (30) | 22.9% | 73.9% | 2100 | 0 |
+| plan | 6000 | 42.3% | 42.3% (30) | 20.2% | 68.0% | 1220 | 0 |
 | tasks | 3000 | 31.8% | 31.8% (30) | 26.8% | 70.2% | 1773 | 0 |
 | implement | 8000 | 42.3% | 42.3% (30) | 20.2% | 68.0% | 1220 | 0 |
 | verify | 4000 | 35.7% | 35.7% (30) | 23.1% | 64.7% | 1065 | 0 |
@@ -139,8 +139,11 @@ read markdown/YAML only), so a low plain hit rate for Specify is by design, not 
 ### Per-stage notes
 
 - Implement reproduces the phase-2 row exactly (42.3%), so the per-stage harness matches the main eval.
-- Plan and tasks read code but have no memory sources (lessons, co-change, cards), and they score 8-10 points below implement
-  while spending more tokens (2100 and 1773 vs 1220). Turning memory sources on for plan is the clearest next experiment.
+- Plan now uses the memory sources (lessons, co-change, cards) with k 14. Before (no memory, k 10): hit 34.1%, precision 22.9%,
+  waste 73.9%, 2100 tokens, lesson recall 0%. Memory alone (k 10): 35.7%, 1065 tokens. Memory and k 14: 42.3%, 1220 tokens, lesson
+  recall 49.8%. Cards are compact, so more items cost fewer tokens. Plan and implement now return the same bundle in this eval
+  because the cases have no feature state; with a feature, implement adds the story pack and a larger budget.
+- Tasks still has no memory sources and scores 31.8% at 1773 tokens. It is the remaining stage to try the same change on.
 - Specify reads docs only. Of the files PRs changed, it found 45.5% of the markdown/YAML ones (26 of 30 cases had any).
 - Verify and pr-review share one profile here, so their rows are identical. Their bundles are the smallest (1065 tokens).
 - Truth is code-change files for every stage. That is a fair target for implement and verify, a proxy for plan and tasks, and only
