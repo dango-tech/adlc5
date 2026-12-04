@@ -286,6 +286,17 @@ class TypedGraphTest(unittest.TestCase):
         self.assertEqual({(f["subject"], f["object"]) for f in hit}, {("web/cart.ts#render", "lib/price.ts#total")})
         self.assertTrue(all(f["evidence"] == "regex" for f in hit))
 
+    def test_javascript_default_import_resolves_to_default_export(self) -> None:
+        js = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))
+        write(js / "lib" / "price.ts", "export default function total(items) { return items.length; }\n")
+        write(js / "web" / "cart.ts",
+              "import money from '../lib/price';\nexport function render(items) {\n  return money(items);\n}\n")
+        subprocess.run(["git", "-C", str(js), "init", "-q"], check=True)
+        facts, _ = ontology.extract_facts(js)
+        hit = {(f["subject"], f["object"]) for f in facts if f["relation"] == "calls"}
+        self.assertEqual(hit, {("web/cart.ts#render", "lib/price.ts#total")})
+
     def test_tests_edges_from_imports_carry_evidence(self) -> None:
         facts, _ = ontology.extract_facts(self.ws)
         mine = [f for f in facts if f["relation"] == "tests" and f["subject"] == "tests/test_flow.py"]

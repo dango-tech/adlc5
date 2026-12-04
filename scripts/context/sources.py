@@ -182,13 +182,16 @@ def load_code_index(workspace: Path) -> dict[str, Any]:
         return {"files": [], "symbols": {}, "edges": [], "calls": [], "tests_by_source": {}, "tests": []}
     files = [{"path": f["path"], "kind": f.get("kind", "source")} for m in arts["module-map.json"]["modules"] for f in m["files"]]
     symbols: dict[str, list[str]] = {}
+    defaults: dict[str, str] = {}  # file -> name of its `export default` symbol (JS/TS)
     for s in arts["symbols.json"]["symbols"]:
         symbols.setdefault(s["file"], []).append(s["name"])
+        if s.get("default"):
+            defaults[s["file"]] = s["name"]
     all_edges = arts["dependency-graph.json"]["edges"]
     # `edges` stays import-only (the ranking graph walk reads it); typed call edges are exposed separately.
     return {"files": files, "symbols": symbols, "edges": [e for e in all_edges if e.get("type", "import") == "import"],
             "calls": [e for e in all_edges if e.get("type") == "call"],
-            "tests_by_source": arts["test-map.json"]["by_source"], "tests": arts["test-map.json"]["tests"]}
+            "defaults": defaults, "tests_by_source": arts["test-map.json"]["by_source"], "tests": arts["test-map.json"]["tests"]}
 
 
 def import_resolver(known: set[str]):

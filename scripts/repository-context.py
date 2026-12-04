@@ -606,6 +606,7 @@ def javascript_details(path: Path, rel: str) -> tuple[list[dict[str, object]], l
             "line": text.count("\n", 0, match.start()) + 1,
             "name": match.group(2),
             "public": True,
+            **({"default": True} if re.match(r"\s*export\s+default\b", match.group(0)) else {}),
         }
         for match in JS_SYMBOL.finditer(text)
     ]

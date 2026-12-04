@@ -243,6 +243,8 @@ def extract_facts(workspace: Path, index: dict | None = None) -> tuple[list[dict
             skipped_module += 1
             continue
         target = src if edge["target"] == "" else resolve(src, edge["target"])
+        if name == "default" and target:
+            name = (index.get("defaults") or {}).get(target, name)
         if not target or name not in symbol_sets.get(target, ()) or caller not in symbol_sets.get(src, ()):
             skipped_unresolved += 1
             continue
