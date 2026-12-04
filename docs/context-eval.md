@@ -9,6 +9,7 @@ the files the real change touched. Raw per-case results live in `docs/benchmarks
 ./scripts/adlc5 context eval --strategy assembler-p0 --phase phase-0 --append-report   # memory off
 ./scripts/adlc5 context eval --strategy assembler --phase phase-1   --append-report   # lessons, co-change, cards
 ./scripts/adlc5 context eval --strategy learned --phase phase-2 --append-report         # learning loops, oldest case first
+./scripts/adlc5 context eval --strategy learned --stages all --phase stages --append-report  # one row per stage, same cases
 ```
 
 ## Definitions
@@ -117,3 +118,30 @@ The baseline sends the always-read constitution (about 14k tokens on addna) and 
 | phase-1 | assembler | 2026-12-01 | 30 | 35.9% | 33.1% | 17.4% | 69.3% | 1178 | 44.4% (20/30 cases) | 100.0% | 0 | hit +33.3 pp, waste -18.3 pp, tokens -69% |
 | phase-2 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |
 | phase-3 | learned | 2026-12-01 | 30 | 42.3% | 41.0% | 20.2% | 68.0% | 1220 | 49.8% (20/30 cases) | 100.0% | 0 | hit +39.7 pp, waste -19.5 pp, tokens -68% |
+
+<!-- per-stage:start -->
+## Per-stage results
+
+Strategy `learned`, 30 cases, 2026-12-04. Truth is the same for every stage: the files each PR changed.
+*Reachable hit rate* counts only truth files the stage's profile can return (stages without `code`/`test` sources
+read markdown/YAML only), so a low plain hit rate for Specify is by design, not a ranking miss.
+
+| Stage | Budget | Hit rate | Reachable hit rate (cases) | Precision | Waste | Mean tokens | Leaks |
+|---|---|---|---|---|---|---|---|
+| specify | 4000 | 19.4% | 45.5% (26) | 21.2% | 72.4% | 1954 | 0 |
+| plan | 6000 | 34.1% | 34.1% (30) | 22.9% | 73.9% | 2100 | 0 |
+| tasks | 3000 | 31.8% | 31.8% (30) | 26.8% | 70.2% | 1773 | 0 |
+| implement | 8000 | 42.3% | 42.3% (30) | 20.2% | 68.0% | 1220 | 0 |
+| verify | 4000 | 35.7% | 35.7% (30) | 23.1% | 64.7% | 1065 | 0 |
+| pr-review | 4000 | 35.7% | 35.7% (30) | 23.1% | 64.7% | 1065 | 0 |
+<!-- per-stage:end -->
+
+### Per-stage notes
+
+- Implement reproduces the phase-2 row exactly (42.3%), so the per-stage harness matches the main eval.
+- Plan and tasks read code but have no memory sources (lessons, co-change, cards), and they score 8-10 points below implement
+  while spending more tokens (2100 and 1773 vs 1220). Turning memory sources on for plan is the clearest next experiment.
+- Specify reads docs only. Of the files PRs changed, it found 45.5% of the markdown/YAML ones (26 of 30 cases had any).
+- Verify and pr-review share one profile here, so their rows are identical. Their bundles are the smallest (1065 tokens).
+- Truth is code-change files for every stage. That is a fair target for implement and verify, a proxy for plan and tasks, and only
+  a rough one for specify, whose real output is requirements, not a diff.

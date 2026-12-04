@@ -23,6 +23,17 @@ When the affected paths are known, use `./scripts/adlc5 repo-index focus --path 
 to retrieve their structural records and candidate tests. Repeat `--path` for
 each repository-relative path.
 
+Assemble the ranked plan bundle (constitution, ADRs, specs, related code and tests,
+lessons) and read it before opening files one by one:
+
+```bash
+./scripts/adlc5 context assemble --stage plan --feature "{feature}" \
+  --format markdown --log-usage > ".adlc5/{feature}/memory/context-packs/plan.context.md"
+```
+
+Its citations are leads, not authority; constitution and source still win. See
+[context-assembler.md](../../core/guides/context-assembler.md).
+
 Read the current `requirements-readiness.json` alongside the handoff so reviewed
 decisions and assumptions reach design. Reassess changed intent before protected
 progression; see [requirements readiness](../../docs/requirements-readiness.md).

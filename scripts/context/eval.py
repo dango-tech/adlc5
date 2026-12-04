@@ -18,7 +18,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import assemble as asm, learning, lessons as lessons_mod, profiles, signals as signals_mod  # noqa: E402
+from context import assemble as asm, learning, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -213,9 +213,19 @@ def scope_leak(snapshot: Path, item: dict, persona: str, registry: dict) -> bool
     return any(d.startswith(".") and path_matches_pattern(path, d) for d in deny)
 
 
+def reachable_truth(truth: list[str], stage: str, registry: dict) -> set[str]:
+    """Truth files the stage's profile can return at all: every file when it reads code or tests, else only
+    markdown/YAML (the doc sources). Specify reads no code by design, so its code hits are not a miss of ranking."""
+    srcs = set(profiles.resolve_profile(stage, None, registry)["sources"])
+    if srcs & {"code", "test"}:
+        return set(truth)
+    return {t for t in truth if Path(t).suffix.lower() in sources.DOC_SUFFIXES}
+
+
 def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str, registry: dict,
-               found: list[dict] | None = None) -> dict:
+               found: list[dict] | None = None, reachable: set[str] | None = None) -> dict:
     truth_set = set(truth)
+    reach = truth_set if reachable is None else (reachable & truth_set)
     paths = {i["path"] for i in items if "path" in i}
     total = sum(i["tokens"] for i in items)
     waste = sum(i["tokens"] for i in items if i.get("path") not in truth_set)
@@ -234,6 +244,8 @@ def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str
         "strong_signals": n_strong,
         "truth_files": len(truth_set),
         "hit_files": sorted(paths & truth_set),
+        "reachable_files": len(reach),
+        "hit_rate_reachable": round(len(paths & reach) / len(reach), 4) if reach else None,
     }
 
 
@@ -243,6 +255,7 @@ def aggregate(rows: list[dict]) -> dict:
         return {"mean": round(statistics.fmean(vals), nd), "median": round(statistics.median(vals), nd)} if vals else {"mean": None, "median": None}
 
     recalls = [r["lesson_recall"] for r in rows if r.get("lesson_recall") is not None]
+    reach = [r["hit_rate_reachable"] for r in rows if r.get("hit_rate_reachable") is not None]
     # later half: the more recent half of the cases by commit time, where a learner has had history to learn from
     ordered = [r for _, r in sorted(enumerate(rows), key=lambda t: (t[1].get("ct", t[0]), t[0]))]
     late = ordered[len(ordered) // 2:]
@@ -251,7 +264,8 @@ def aggregate(rows: list[dict]) -> dict:
             "tokens": stat("tokens", 1), "citation_rate": stat("citation_rate"), "wall_ms": stat("wall_ms", 1),
             "scope_leaks": sum(r["scope_leaks"] for r in rows),
             "lesson_recall": round(statistics.fmean(recalls), 4) if recalls else None,
-            "lesson_cases": len(recalls)}
+            "lesson_cases": len(recalls),
+            "hit_rate_reachable": round(statistics.fmean(reach), 4) if reach else None, "reachable_cases": len(reach)}
 
 
 def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
@@ -278,7 +292,8 @@ def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
                 lessons_mod.rebuild(snapshot, now=as_of, signals=found)
                 items = assembler_items(snapshot, case["task"], stage, as_of=as_of)
             wall = (time.perf_counter() - start) * 1000
-            row = score_case(case["truth"], items, snapshot, persona, registry, found)
+            row = score_case(case["truth"], items, snapshot, persona, registry, found,
+                             reachable_truth(case["truth"], stage, registry))
         rows.append({"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case), **row})
     return rows
 
@@ -323,7 +338,8 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
             bundles = {name: asm.assemble(snapshot, stage, case["task"], registry=registry, as_of=as_of, learning=rt, record=name == "current")
                        for name, rt in arms.items()}
             wall = (time.perf_counter() - start) * 1000 / 3
-            scored = {name: score_case(case["truth"], b["items"], snapshot, persona, registry, found if name == "current" else None)
+            reach = reachable_truth(case["truth"], stage, registry)
+            scored = {name: score_case(case["truth"], b["items"], snapshot, persona, registry, found if name == "current" else None, reach)
                       for name, b in bundles.items()}
         # the case's truth was used above only to score; from here it becomes history for later cases
         row = {"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case),
@@ -418,6 +434,40 @@ def report_row(result: dict, baseline: dict | None) -> str:
             f"{pct(a['citation_rate']['mean'])} | {a['scope_leaks']} | {delta} |")
 
 
+STAGE_START = "<!-- per-stage:start -->"
+STAGE_END = "<!-- per-stage:end -->"
+
+
+def stage_section(results: list[dict], registry: dict) -> str:
+    """Markdown block: one row per stage, same cases and strategy, so stages can be compared side by side."""
+    first = results[0]
+    lines = [STAGE_START, "## Per-stage results", "",
+             f"Strategy `{first['strategy']}`, {first['n_cases']} cases, {first['date']}. Truth is the same for every stage: the files each PR changed.",
+             "*Reachable hit rate* counts only truth files the stage's profile can return (stages without `code`/`test` sources",
+             "read markdown/YAML only), so a low plain hit rate for Specify is by design, not a ranking miss.", "",
+             "| Stage | Budget | Hit rate | Reachable hit rate (cases) | Precision | Waste | Mean tokens | Leaks |",
+             "|---|---|---|---|---|---|---|---|"]
+    for r in results:
+        a = r["aggregate"]
+        budget = profiles.resolve_profile(r["stage"], None, registry)["budget_tokens"]
+        reach = f"{pct(a['hit_rate_reachable'])} ({a['reachable_cases']})" if a.get("hit_rate_reachable") is not None else "n/a (0)"
+        lines.append(f"| {r['stage']} | {budget} | {pct(a['hit_rate']['mean'])} | {reach} | {pct(a['precision']['mean'])} | "
+                     f"{pct(a['waste_rate']['mean'])} | {a['tokens']['mean']:.0f} | {a['scope_leaks']} |")
+    lines.append(STAGE_END)
+    return "\n".join(lines)
+
+
+def write_stage_section(report: Path, block: str) -> None:
+    text = report.read_text(encoding="utf-8") if report.is_file() else REPORT_HEAD.replace("__BASELINE__", BASELINE_DEFINITION).replace("__LESSON__", LESSON_DEFINITION)
+    if STAGE_START in text and STAGE_END in text:
+        head, rest = text.split(STAGE_START, 1)
+        text = head + block + rest.split(STAGE_END, 1)[1]
+    else:
+        text = text.rstrip("\n") + "\n\n" + block + "\n"
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(text, encoding="utf-8")
+
+
 def append_report(report: Path, result: dict, out_dir: Path) -> None:
     baseline = None
     for path in sorted(out_dir.glob("baseline-*.json")):
@@ -432,12 +482,32 @@ def append_report(report: Path, result: dict, out_dir: Path) -> None:
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
+def run_stages(args: argparse.Namespace, cases: list[dict], cases_path: Path, repo: Path, stages: list[str]) -> int:
+    registry = profiles.load_registry()
+    results = []
+    for stage in stages:
+        rows = run(cases, repo, args.strategy, stage)
+        results.append({"schema_version": SCHEMA_VERSION, "phase": args.phase or args.strategy, "strategy": args.strategy, "stage": stage,
+                        "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(cases), "n_cases": len(cases),
+                        "aggregate": aggregate(rows), "per_case": rows})
+    if not args.no_write:
+        out_dir = Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / f"stages-{args.phase or args.strategy}-{args.date}.json").write_text(
+            json.dumps({"schema_version": SCHEMA_VERSION, "stages": results}, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        if args.append_report:
+            write_stage_section(Path(args.report), stage_section(results, registry))
+    print(json.dumps({"status": "ok", "stages": {r["stage"]: r["aggregate"] for r in results}}, indent=2))
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--strategy", choices=("baseline", "assembler", "assembler-p0", "learned"), default="assembler",
                    help="assembler-p0 replays Phase 0 (memory sources disabled); learned replays the learning loops oldest case first")
     p.add_argument("--phase", help="label for this run (default: the strategy name)")
     p.add_argument("--stage", default="implement", choices=profiles.STAGES)
+    p.add_argument("--stages", help="comma-separated stages (or 'all'): score each on the same cases and write a per-stage table")
     p.add_argument("--cases", help="case file (default: dogfood/context-golden/cases.json)")
     p.add_argument("--repo", default=str(ROOT), help="git repository the cases are replayed from")
     p.add_argument("--rebuild-cases", action="store_true", help="rebuild the golden set from git history and save it")
@@ -462,6 +532,13 @@ def main(argv: list[str] | None = None) -> int:
         cases = doc["cases"][: args.limit]
         if not cases:
             raise ValueError("no cases")
+        stages = None
+        if args.stages:
+            stages = list(profiles.STAGES) if args.stages == "all" else [x.strip() for x in args.stages.split(",") if x.strip()]
+            bad = [x for x in stages if x not in profiles.STAGES]
+            if bad:
+                raise ValueError(f"unknown stage(s): {', '.join(bad)}")
+            return run_stages(args, cases, cases_path, repo, stages)
         rows = run(cases, repo, args.strategy, args.stage)
     except (ValueError, RuntimeError, OSError, KeyError) as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))

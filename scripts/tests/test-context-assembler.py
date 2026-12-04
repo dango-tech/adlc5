@@ -305,6 +305,47 @@ class EvalMetrics(unittest.TestCase):
             self.assertEqual(len(rows), 2)
             self.assertIn("vs baseline", report.read_text(encoding="utf-8"))
             self.assertIn("hit +", rows[1])
+            proc = subprocess.run([sys.executable, str(FACADE), "context", "eval", "--strategy", "assembler", "--phase", "stages",
+                                   "--stages", "specify,implement", *base], capture_output=True, text=True)
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            staged = json.loads((out / "stages-stages-2026-01-01.json").read_text(encoding="utf-8"))["stages"]
+            self.assertEqual([s["stage"] for s in staged], ["specify", "implement"])
+            self.assertIsNone(staged[0]["aggregate"]["hit_rate_reachable"])  # only truth is src/pay.py; specify reads no code
+            self.assertEqual(staged[1]["aggregate"]["hit_rate_reachable"], 1.0)
+            text = report.read_text(encoding="utf-8")
+            self.assertEqual(text.count(ev.STAGE_START), 1)
+            self.assertIn("| specify |", text)
+            bad = subprocess.run([sys.executable, str(FACADE), "context", "eval", "--stages", "nope", *base], capture_output=True, text=True)
+            self.assertNotEqual(bad.returncode, 0)
+
+    def test_reachable_truth_by_profile(self):
+        registry = profiles.load_registry()
+        truth = ["src/a.py", "docs/b.md", "core/c.yaml"]
+        self.assertEqual(ev.reachable_truth(truth, "specify", registry), {"docs/b.md", "core/c.yaml"})
+        self.assertEqual(ev.reachable_truth(truth, "implement", registry), set(truth))
+
+    def test_score_case_reachable_hit_rate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snap = Path(tmp)
+            (snap / "a.md").write_text("l1\n", encoding="utf-8")
+            items = [{"id": "ci-1", "path": "a.md", "tokens": 10, "why": "w"}]
+            row = ev.score_case(["a.md", "b.py"], items, snap, "coder", {}, reachable={"a.md"})
+            none = ev.score_case(["b.py"], items, snap, "coder", {}, reachable=set())
+        self.assertEqual(row["hit_rate"], 0.5)
+        self.assertEqual(row["hit_rate_reachable"], 1.0)
+        self.assertIsNone(none["hit_rate_reachable"])
+
+    def test_write_stage_section_replaces_block(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "r.md"
+            report.write_text("# R\n\nkeep\n", encoding="utf-8")
+            ev.write_stage_section(report, f"{ev.STAGE_START}\nold\n{ev.STAGE_END}")
+            ev.write_stage_section(report, f"{ev.STAGE_START}\nnew\n{ev.STAGE_END}")
+            text = report.read_text(encoding="utf-8")
+        self.assertIn("keep", text)
+        self.assertIn("new", text)
+        self.assertNotIn("old", text)
+        self.assertEqual(text.count(ev.STAGE_START), 1)
 
 
 if __name__ == "__main__":

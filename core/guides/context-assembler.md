@@ -13,6 +13,20 @@ Inputs: `--stage` (specify, plan, tasks, implement, verify, pr-review), `--task`
 and/or `--feature`/`--story-id`, repeatable `--path` hints, `--budget` (tokens),
 `--workspace`, `--format json|markdown`. MCP tool: `adlc5_context_assemble`.
 
+## Where each stage calls it
+
+| Stage skill | Command | Writes |
+|---|---|---|
+| `/adlc5-specify` (after reading the constitution) | `--stage specify --feature F` | `memory/context-packs/specify.context.md` |
+| `/adlc5-plan` (Repository context) | `--stage plan --feature F` | `plan.context.md` |
+| `/adlc5-tasks` (per story) | `--stage tasks --story-id ID --task TITLE` | stdout |
+| `/adlc5-implement` build | `--stage implement --step implement-1-build --story-id ID` | `story-{id}.context.md` |
+| `/adlc5-implement` verify (`@assure-verifier`) | `--stage verify --step implement-2-verify --story-id ID` | `verify-{id}.context.md` |
+| `@pr-reviewer` | `--stage pr-review --diff-base REF --record-run` | stdout |
+
+All use `--format markdown`; the feature-stage calls also pass `--log-usage`. Per-stage scores: `adlc5 context eval --stages all`
+(see [context-eval.md](../../docs/context-eval.md#per-stage-results)).
+
 ## What it retrieves
 
 - Markdown/YAML chunks (split by heading or 40-line window) from `AGENTS.md`, `.agents/`,

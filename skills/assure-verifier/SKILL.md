@@ -39,7 +39,7 @@ Operational evidence must match [profile routing](../../core/guides/profile-rout
    ./scripts/verify-story.py --feature "{feature}" --story-id "{id}" --workspace .
    ```
    This mechanically confirms file boundary, declared tests present + passing, lint clean, no obvious debug leftovers, and (best-effort) signature presence in `.agent-cache/symbols.json`. Read its JSON output (also written to `verify/deterministic-report-{id}.json`) before doing anything by hand — **do not re-derive by reading code what it already checked.** Your job is the residual: does the implementation match the design's *intent*, is the abstraction right, are the tests meaningful rather than merely present, does behavior match the acceptance criteria's spirit. A missing/legacy code spec (no frontmatter) means this step is unavailable — fall back to reading everything yourself as before.
-3. Read `memory/context-packs/verify-{id}.md` if present (template: [templates/memory/context-pack-verify.md](../../templates/memory/context-pack-verify.md)); else build minimal context from pack story file.
+3. Read `memory/context-packs/verify-{id}.context.md` (ranked bundle from `adlc5 context assemble --stage verify`) if present; open an `omitted` citation only when needed. Then read `memory/context-packs/verify-{id}.md` if present (template: [templates/memory/context-pack-verify.md](../../templates/memory/context-pack-verify.md)); else build minimal context from pack story file.
 4. Read `.adlc5/{feature}/tasks/code-spec/{id}.md` (do not load the full design corpus unless the pack requires it).
 5. Read implemented files from the matching `tasks.stories[]` entry's `files` list.
 6. Read acceptance criteria from the verify pack or `tasks.stories[].acceptance`.
