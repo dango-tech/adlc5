@@ -169,6 +169,34 @@ class OntologyTest(unittest.TestCase):
         self.assertEqual(report["status"], "warn")
         self.assertEqual(self.run_cli("check").returncode, 0)  # a warning, like an unparseable boundaries.yaml
 
+    def test_rules_match_through_aliases_even_when_authority_is_off(self) -> None:
+        write(self.ws / ".agents" / "architecture.yaml", ARCH)
+        write(self.ws / ".agents" / "boundaries.yaml", BOUNDARIES)
+        write(self.ws / ".agents" / "ontology.yaml", 'schema_version: "1.0"\nauthority: off\n')
+        report = ontology.check(self.ws)
+        self.assertEqual(report["authority"], "off")
+        self.assertEqual(report["violation_count"], 1)  # facts say `import`, the rule says `imports`
+        self.assertEqual(report["renamed"], {})  # off leaves names as extracted
+
+    def test_align_reports_type_problems_and_keeps_them_strict_drops_them(self) -> None:
+        # `tests` is declared Doc -> File here, so every Test -> File fact breaks its domain
+        overlay = 'schema_version: "1.0"\nauthority: {auth}\nrelations:\n  tests:\n    domain: Doc\n    range: File\n'
+        results = {}
+        for auth in ("off", "align", "strict"):
+            write(self.ws / ".agents" / "ontology.yaml", overlay.format(auth=auth))
+            results[auth] = ontology.check(self.ws)
+        self.assertEqual(results["off"]["nonconforming"], [])
+        self.assertEqual(results["off"]["status"], "ok")
+        align = results["align"]
+        self.assertEqual(align["status"], "warn")
+        self.assertTrue(align["nonconforming"] and align["nonconforming"][0]["kind"] == "domain_range")
+        self.assertEqual(align["dropped"], 0)  # kept
+        self.assertIn("tests", align["facts"])
+        strict = results["strict"]
+        self.assertEqual(strict["status"], "error")
+        self.assertGreater(strict["dropped"], 0)
+        self.assertNotIn("tests", strict["facts"])
+
     def test_javascript_repo_works_with_glob_selectors(self) -> None:
         js = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))

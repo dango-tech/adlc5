@@ -78,8 +78,11 @@ def merge(base: dict, overlay: dict, where: str) -> dict:
         "relations": dict(_section(base, "relations", "default")),
         "aliases": {k: dict(v or {}) for k, v in _section(base, "aliases", "default").items()},
     }
-    if "authority" in overlay and overlay["authority"] not in (None, ""):
-        out["authority"] = overlay["authority"]
+    authority = overlay.get("authority")
+    if authority is False:  # YAML 1.1 (PyYAML) reads an unquoted `off` as false
+        authority = "off"
+    if authority not in (None, ""):
+        out["authority"] = authority
     for key in ("entities", "relations"):
         for name, spec in _section(overlay, key, where).items():
             merged = dict(out[key].get(name) or {})
@@ -287,8 +290,9 @@ def check(workspace: Path, *, strict: bool = False, index: dict | None = None) -
     entities, relations = onto["entities"], onto["relations"]
     rule_list, problems = rules(workspace)
     comps = components(workspace, problems)
+    canon = lambda name: rel_alias.get(name, name)  # noqa: E731  rules match through aliases even at authority off
     for rule in rule_list:
-        name = rel_alias.get(rule["relation"], rule["relation"]) if authority != "off" else rule["relation"]
+        name = canon(rule["relation"])
         if name not in relations:
             problems.append(f"rule {rule['id']}: relation {rule['relation']!r} is not in the ontology")
         rule["relation"] = name
@@ -315,10 +319,11 @@ def check(workspace: Path, *, strict: bool = False, index: dict | None = None) -
             bad = "unknown_relation"
         elif not (_is_a(f["subject_type"], spec["domain"], entities) and _is_a(f["object_type"], spec["range"], entities)):
             bad = "domain_range"
-        if bad and authority == "strict":
+        if bad and authority != "off":
             issues.append({"kind": bad, **f})
-            continue
-        broke = [r for r in rule_list if r["relation"] == f["relation"]
+            if authority == "strict":
+                continue
+        broke = [r for r in rule_list if r["relation"] == canon(f["relation"])
                  and _selects(f["subject"], r["from"], comps, owners) and _selects(f["object"], r["to"], comps, owners)]
         for r in broke:
             issues.append({"kind": "rule", "rule": r["id"], "reason": r["reason"], **f})

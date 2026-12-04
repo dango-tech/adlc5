@@ -68,6 +68,10 @@ One setting, `authority`, borrowed from awslabs [graphrag-toolkit](https://githu
 | `align` (default) | folded through `aliases` (`import` becomes `imports`) | kept and reported |
 | `strict` | folded | **dropped, and `check` exits 2** |
 
+`off` still checks `dependency_rules`: rules match through aliases, so `import` facts meet an `imports` rule. It does not report type problems.
+
+Write `authority: off` plainly or quoted; YAML reads an unquoted `off` as false and the loader accepts that as `off`.
+
 Start at `align`. Use `strict` in CI once your rules describe the architecture you want. `--strict` forces it for one run.
 The ontology checks **shape, not meaning**: it knows `ui` may not import `db`, not whether the code is correct.
 
