@@ -91,6 +91,14 @@ Pass both paths to the subagent. It reads the bundle instead of searching the re
 and opens an `omitted` citation only when it needs it. See
 [context-assembler.md](../../core/guides/context-assembler.md).
 
+Before each `@assure-verifier` in `implement-2-verify`, assemble its bundle too:
+
+```bash
+./scripts/adlc5 context assemble --stage verify --step implement-2-verify \
+  --feature "{feature}" --story-id "{id}" --format markdown --log-usage \
+  > ".adlc5/{feature}/memory/context-packs/verify-{id}.context.md"
+```
+
 ## Anti-hallucination
 
 Stories reach `verified` only with verification report citing code-spec line refs. File-backed acceptance evidence must retain its locked SHA-256 through Verify and `pr-ready`; changed anchors are blockers. Command evidence locks the command definition in the acceptance manifest, not the command's runtime output; changing its text after locking is also a blocker.

@@ -22,6 +22,16 @@ Before requirements capture, read `AGENTS.md` and the tracked `.agents/` constit
 for existing constraints. Do not infer new architecture from `.agent-cache/`; it is
 generated navigation evidence, not human-approved intent.
 
+Then assemble the ranked doc bundle (constitution, feature artifacts, ADRs, specs and docs; no code)
+and read it instead of searching the repo:
+
+```bash
+./scripts/adlc5 context assemble --stage specify --feature "{feature}" \
+  --format markdown --log-usage > ".adlc5/{feature}/memory/context-packs/specify.context.md"
+```
+
+See [context-assembler.md](../../core/guides/context-assembler.md).
+
 ## Step ladder
 
 | Step | Doc | Purpose |
