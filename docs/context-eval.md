@@ -148,3 +148,17 @@ read markdown/YAML only), so a low plain hit rate for Specify is by design, not 
 - Verify and pr-review share one profile here, so their rows are identical. Their bundles are the smallest (1065 tokens).
 - Truth is code-change files for every stage. That is a fair target for implement and verify, a proxy for plan and tasks, and only
   a rough one for specify, whose real output is requirements, not a diff.
+
+## Ontology phase 1 (no-regression row)
+
+Phase 1 adds the ontology (`core/ontology.default.yaml`, `adlc5 context ontology ...`, a draft `.agents/ontology.yaml`) and moves the
+import resolver from `assemble.py` into `sources.py`. It does not change ranking, so it is a no-regression row. Raw results:
+`docs/benchmarks/context-eval/stages-ontology-p1-2026-12-04.json`.
+
+Same 30 cases, strategy `learned`, all stages. Hit rate and tokens match a clean checkout of the parent commit (936c1af) run on the
+same day, so phase 1 moves nothing: plan and implement 40.8% / 1148 tokens, verify and pr-review 34.1% / 998, specify 19.4% / 1954,
+tasks 31.8% / 1773, leaks 0 in every stage.
+
+These are lower than the 12-04 per-stage table above for plan, implement and verify (42.3% -> 40.8%, 35.7% -> 34.1%, about half a case).
+A clean parent checkout shows the same drop today, so the difference comes from the replay environment, not from this change. The cause was
+not investigated. Compare phase 2 and later rows against this row, not the table above.

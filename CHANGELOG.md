@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Repository ontology: a default entity/relation vocabulary (`core/ontology.default.yaml`), an optional `.agents/ontology.yaml` overlay written as a draft by `repo-spec init`, and `adlc5 context ontology show|facts|check [--strict]`, which types the index facts and reports `boundaries.yaml` rule violations. See `core/guides/ontology.md`.
+
 ## [5.3.2] — Quality governance and bounded context
 
 ### Added
