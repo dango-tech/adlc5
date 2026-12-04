@@ -152,6 +152,7 @@ components:
 
 ## Limits
 
-- Imports and calls into packages outside the workspace are not facts (`external_or_unresolved_imports`).
+- Imports into packages outside the workspace are not facts (`external_or_unresolved_imports`). Calls that cannot be resolved are
+  counted under `call_edges_skipped` (`module_level`, `unresolved`).
 - JS/TS call facts are a heuristic. Python call facts use the AST but do not follow `self.method()` or calls on objects.
 - `implements`, `documents` and `cochanges` are declared but not yet produced.

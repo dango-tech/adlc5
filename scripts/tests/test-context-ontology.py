@@ -286,6 +286,12 @@ class TypedGraphTest(unittest.TestCase):
         self.assertEqual({(f["subject"], f["object"]) for f in hit}, {("web/cart.ts#render", "lib/price.ts#total")})
         self.assertTrue(all(f["evidence"] == "regex" for f in hit))
 
+    def test_call_rules_match_file_globs_through_symbol_nodes(self) -> None:
+        sel = ontology._selects
+        self.assertTrue(sel("src/ui/cart.py#render", "src/ui/cart.py", [], {}))
+        self.assertTrue(sel("src/db/orders.py#load", "src/db/orders.py", [], {}))
+        self.assertFalse(sel("src/db/orders.py#load", "src/ui/cart.py", [], {}))
+
     def test_javascript_default_import_resolves_to_default_export(self) -> None:
         js = Path(tempfile.mkdtemp())
         self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))

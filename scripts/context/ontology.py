@@ -339,6 +339,7 @@ def rules(workspace: Path) -> tuple[list[dict[str, Any]], list[str]]:
 
 
 def _selects(node: str, selector: str, comps: list[dict[str, Any]], owners: dict[str, list[str]]) -> bool:
+    node = node.partition("#")[0]  # a symbol node is `file#name`; rules select files
     if selector.startswith("component:"):
         cid = selector.split(":", 1)[1]
         if node == selector:
