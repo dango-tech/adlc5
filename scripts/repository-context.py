@@ -177,6 +177,15 @@ def source_roots(files: list[Path]) -> list[str]:
     return sorted(roots)
 
 
+def draft_components(files: list[Path]) -> list[str]:
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from context import ontology  # noqa: E402
+
+    source = [rel.as_posix() for rel in files if rel.suffix.lower() in CODE_SUFFIXES and not is_test(rel)]
+    comps = ontology.suggest_components(source)
+    return ["components:", *ontology.components_yaml(comps)] if comps else []
+
+
 def package_scripts(workspace: Path) -> dict[str, str]:
     package = workspace / "package.json"
     if not package.is_file():
@@ -300,8 +309,9 @@ def repo_spec_init(workspace: Path) -> int:
         "  style: unknown",
         "source_roots:",
         *([f"  - {yaml_scalar(root)}" for root in roots] or ["  []"]),
-        "# components: [{id: api, paths: [src/api/**]}]  -- paths let the ontology map files to components",
-        "components: []",
+        "# Drafted from the top-level source directories. Rename, merge or add `paths` globs; the ontology",
+        "# maps files to components through them (adlc5 context ontology check).",
+        *(draft_components(files) or ["components: []"]),
         "data_stores: []",
         "integrations: []",
         'adr_directory: "docs/adr"',
@@ -470,6 +480,20 @@ def module_id(rel: Path) -> str:
     return rel.parts[0] if len(rel.parts) > 1 else "."
 
 
+CALL_CAP = 200  # call edges kept per file
+
+
+def _dotted(node: ast.AST) -> str | None:
+    parts: list[str] = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return ".".join(reversed(parts))
+    return None
+
+
 def python_details(path: Path, rel: str) -> tuple[list[dict[str, object]], list[dict[str, str]]]:
     symbols: list[dict[str, object]] = []
     edges: list[dict[str, str]] = []
@@ -477,6 +501,8 @@ def python_details(path: Path, rel: str) -> tuple[list[dict[str, object]], list[
         tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
     except (OSError, SyntaxError):
         return symbols, edges
+    imported: dict[str, tuple[str, str]] = {}  # local name -> (import target, original name)
+    modules: dict[str, str] = {}  # local module name -> import target
     for node in tree.body:
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             symbols.append(
@@ -490,9 +516,52 @@ def python_details(path: Path, rel: str) -> tuple[list[dict[str, object]], list[
             )
         elif isinstance(node, ast.Import):
             edges.extend({"source": rel, "target": alias.name, "type": "import"} for alias in node.names)
+            for alias in node.names:
+                modules[alias.asname or alias.name] = alias.name
         elif isinstance(node, ast.ImportFrom):
             target = "." * node.level + (node.module or "")
             edges.append({"source": rel, "target": target, "type": "import"})
+            for alias in node.names:
+                if alias.name == "*":
+                    continue
+                local = alias.asname or alias.name
+                imported[local] = (target, alias.name)
+                modules[local] = f"{target}.{alias.name}" if node.module else f"{target}{alias.name}"
+    local_defs = {str(symbol["name"]) for symbol in symbols}
+    seen: set[tuple[str, str, str]] = set()
+    calls: list[dict[str, str]] = []
+
+    def scan(owner: str, root: ast.AST) -> None:
+        for sub in ast.walk(root):
+            if len(calls) >= CALL_CAP:
+                return
+            if not isinstance(sub, ast.Call):
+                continue
+            dotted = _dotted(sub.func)
+            if not dotted:
+                continue
+            if "." not in dotted:
+                if dotted in imported:
+                    target, name = imported[dotted]
+                elif dotted in local_defs and dotted != owner:
+                    target, name = "", dotted
+                else:
+                    continue
+            else:
+                head, _, name = dotted.rpartition(".")
+                if head not in modules:
+                    continue
+                target = modules[head]
+            key = (owner, target, name)
+            if key not in seen:
+                seen.add(key)
+                calls.append({"source": rel, "target": target, "type": "call", "caller": owner, "name": name, "evidence": "ast"})
+
+    for node in tree.body:
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            continue
+        scan(node.name if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) else "<module>", node)
+    edges.extend(calls)
     return symbols, edges
 
 
@@ -501,6 +570,31 @@ JS_SYMBOL = re.compile(
     re.MULTILINE,
 )
 JS_IMPORT = re.compile(r"(?:from\s+|require\s*\(\s*)['\"]([^'\"]+)['\"]")
+
+
+JS_IMPORT_STMT = re.compile(
+    r"import\s+(?!type\b)(?:(\w+)\s*,?\s*)?(?:\{([^}]*)\}|\*\s+as\s+(\w+))?\s*from\s*['\"]([^'\"]+)['\"]"
+)
+JS_REQUIRE_DESTRUCT = re.compile(r"(?:const|let|var)\s*\{([^}]*)\}\s*=\s*require\s*\(\s*['\"]([^'\"]+)['\"]\s*\)")
+JS_REQUIRE_NAME = re.compile(r"(?:const|let|var)\s+(\w+)\s*=\s*require\s*\(\s*['\"]([^'\"]+)['\"]\s*\)")
+JS_DEFINITION_BEFORE = re.compile(r"(?:function|class|interface|type|enum)\s*\*?\s*$")
+
+
+def _js_names(block: str) -> list[tuple[str, str]]:
+    """`a, b as c, type D` / `a: b` -> [(original, local)]."""
+    out = []
+    for part in block.split(","):
+        part = part.strip()
+        if not part or part.startswith("type "):
+            continue
+        for sep in (" as ", ":"):
+            if sep in part:
+                orig, _, local = part.partition(sep)
+                out.append((orig.strip(), local.strip()))
+                break
+        else:
+            out.append((part, part))
+    return out
 
 
 def javascript_details(path: Path, rel: str) -> tuple[list[dict[str, object]], list[dict[str, str]]]:
@@ -519,6 +613,54 @@ def javascript_details(path: Path, rel: str) -> tuple[list[dict[str, object]], l
         {"source": rel, "target": match.group(1), "type": "import"}
         for match in JS_IMPORT.finditer(text)
     ]
+    imported: dict[str, tuple[str, str]] = {}
+    modules: dict[str, str] = {}
+    for m in JS_IMPORT_STMT.finditer(text):
+        default, named, namespace, target = m.groups()
+        if default:
+            imported[default] = (target, "default")
+        if namespace:
+            modules[namespace] = target
+        for orig, local in _js_names(named or ""):
+            imported[local] = (target, orig)
+    for m in JS_REQUIRE_DESTRUCT.finditer(text):
+        for orig, local in _js_names(m.group(1)):
+            imported[local] = (m.group(2), orig)
+    for m in JS_REQUIRE_NAME.finditer(text):
+        modules[m.group(1)] = m.group(2)
+    by_line = sorted(symbols, key=lambda item: int(item["line"]))
+    local_defs = {str(item["name"]) for item in symbols}
+
+    def owner_at(pos: int) -> str:
+        line = text.count("\n", 0, pos) + 1
+        owner = "<module>"
+        for item in by_line:
+            if int(item["line"]) > line:
+                break
+            owner = str(item["name"])
+        return owner
+
+    seen: set[tuple[str, str, str]] = set()
+    calls: list[dict[str, str]] = []
+
+    def add(pos: int, target: str, name: str) -> None:
+        owner = owner_at(pos)
+        key = (owner, target, name)
+        if len(calls) < CALL_CAP and key not in seen and not (owner == name and target == ""):
+            seen.add(key)
+            calls.append({"source": rel, "target": target, "type": "call", "caller": owner, "name": name, "evidence": "regex"})
+
+    for local, (target, orig) in imported.items():
+        for m in re.finditer(r"(?<![\w$.])" + re.escape(local) + r"\s*\(", text):
+            add(m.start(), target, orig)
+    for ns, target in modules.items():
+        for m in re.finditer(r"(?<![\w$.])" + re.escape(ns) + r"\.([A-Za-z_$][\w$]*)\s*\(", text):
+            add(m.start(), target, m.group(1))
+    for name in local_defs - set(imported):
+        for m in re.finditer(r"(?<![\w$.])" + re.escape(name) + r"\s*\(", text):
+            if not JS_DEFINITION_BEFORE.search(text[max(0, m.start() - 16): m.start()]):
+                add(m.start(), "", name)
+    edges.extend(calls)
     return symbols, edges
 
 
@@ -630,7 +772,11 @@ def build_index(workspace: Path, *, write: bool) -> tuple[dict[str, object], dic
         "dependency-graph.json": {
             "representation": "adjacency-list",
             "schema_version": SCHEMA_VERSION,
-            "edges": sorted(edges, key=lambda item: (item["source"], item["target"])),
+            "edge_types": ["call", "import"],
+            "edges": sorted(
+                edges,
+                key=lambda item: (item["source"], item["target"], item["type"], item.get("caller", ""), item.get("name", "")),
+            ),
         },
         "test-map.json": {
             "by_source": dict(sorted(by_source.items())),
@@ -727,10 +873,12 @@ def focus_records(artifacts: dict[str, Any], paths: list[str]) -> dict:
     ]
     indexed = {file["path"] for file in files}
     symbols = [symbol for symbol in artifacts["symbols.json"]["symbols"] if symbol["file"] in indexed]
-    imports = [edge for edge in artifacts["dependency-graph.json"]["edges"] if edge["source"] in indexed]
+    edges = [edge for edge in artifacts["dependency-graph.json"]["edges"] if edge["source"] in indexed]
+    imports = [edge for edge in edges if edge["type"] == "import"]
+    calls = [edge for edge in edges if edge["type"] == "call"]
     tests = artifacts["test-map.json"]["by_source"]
     matches = [{"source": path, "test": test} for path in sorted(indexed) for test in tests.get(path, [])]
-    result = {"files": files, "symbols": symbols, "imports": imports, "test_candidates": matches}
+    result = {"files": files, "symbols": symbols, "imports": imports, "calls": calls, "test_candidates": matches}
     counts = {key: len(values) for key, values in result.items()}
     return {
         **{key: values[:100] for key, values in result.items()},
