@@ -188,6 +188,51 @@ def load_code_index(workspace: Path) -> dict[str, Any]:
             "tests_by_source": arts["test-map.json"]["by_source"], "tests": arts["test-map.json"]["tests"]}
 
 
+def import_resolver(known: set[str]):
+    """Map an import target (dotted module or relative JS path) to a workspace file, when unambiguous."""
+    dotted: dict[str, list[str]] = {}
+    for rel in sorted(known):
+        if rel.endswith(".py"):
+            parts = rel[:-3].split("/")
+            if parts[-1] == "__init__":
+                parts = parts[:-1]
+            for i in range(len(parts)):
+                dotted.setdefault(".".join(parts[i:]), []).append(rel)
+
+    def resolve(source: str, target: str) -> str | None:
+        if target.startswith("."):
+            base = Path(source).parent
+            stripped = target.lstrip(".")
+            if "/" in target:
+                joined = (base / target).as_posix()
+                parts: list[str] = []
+                for seg in joined.split("/"):
+                    if seg == "..":
+                        if parts:
+                            parts.pop()
+                    elif seg != ".":
+                        parts.append(seg)
+                norm = "/".join(parts)
+                for ext in ("", ".ts", ".tsx", ".js", ".jsx", ".py", "/index.ts", "/index.js"):
+                    if norm + ext in known:
+                        return norm + ext
+                return None
+            # Python: one dot = the source's package, each extra dot = one parent up.
+            for _ in range(len(target) - len(stripped) - 1):
+                base = base.parent
+            hit = dotted.get(".".join(filter(None, [".".join(base.parts), stripped])))
+            return hit[0] if hit and len(hit) == 1 else None
+        hit = dotted.get(target)
+        if hit and len(hit) == 1:
+            return hit[0]
+        for ext in (".ts", ".tsx", ".js", ".jsx", ""):
+            if target + ext in known:
+                return target + ext
+        return None
+
+    return resolve
+
+
 _PATH_MENTION = re.compile(r"[A-Za-z0-9_.\-]+(?:/[A-Za-z0-9_.\-]+)+|[A-Za-z0-9_\-]+\.[A-Za-z]{1,5}")
 
 

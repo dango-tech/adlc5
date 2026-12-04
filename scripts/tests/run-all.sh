@@ -2168,6 +2168,10 @@ python3 ./scripts/tests/test-context-adapters.py >/tmp/context-adapters-test.out
   || { cat /tmp/context-adapters-test.out >&2; fail "Context external adapters tests"; }
 pass "Context external adapters tests"
 
+python3 ./scripts/tests/test-context-ontology.py >/tmp/context-ontology-test.out 2>&1 \
+  || { cat /tmp/context-ontology-test.out >&2; fail "Context ontology tests"; }
+pass "Context ontology tests"
+
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"
 pass "Cursor usage collector unit tests"

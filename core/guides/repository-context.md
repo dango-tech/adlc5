@@ -130,6 +130,12 @@ memory. Its current benefit is smaller agent input and targeted retrieval.
 The cache is local structural intelligence, not a privacy filter. Any context sent
 to a remote model still needs an allow-list, secret scan, and data-minimization step.
 
+## Ontology
+
+`core/ontology.default.yaml` declares the entity and relation types a repository holds (File, Test, Symbol, Component, imports,
+tests, part_of ...). `.agents/ontology.yaml` extends it, and `adlc5 context ontology check` reports facts that break
+`boundaries.yaml` rules. See [ontology.md](ontology.md).
+
 ## Focused context and evidence
 
 `adlc5 pack --feature NAME --story-id ID --persona coder --workspace .` assembles

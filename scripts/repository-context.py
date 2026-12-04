@@ -300,6 +300,7 @@ def repo_spec_init(workspace: Path) -> int:
         "  style: unknown",
         "source_roots:",
         *([f"  - {yaml_scalar(root)}" for root in roots] or ["  []"]),
+        "# components: [{id: api, paths: [src/api/**]}]  -- paths let the ontology map files to components",
         "components: []",
         "data_stores: []",
         "integrations: []",
@@ -309,6 +310,7 @@ def repo_spec_init(workspace: Path) -> int:
     boundaries = [
         f'schema_version: "{SCHEMA_VERSION}"',
         "status: draft",
+        "# dependency_rules: [{id: ui-no-db, from: component:ui, to: component:db, relation: imports, effect: forbid}]",
         "dependency_rules: []",
         "trust_boundaries: []",
         "data_classifications: []",
@@ -332,11 +334,25 @@ def repo_spec_init(workspace: Path) -> int:
     else:
         commands.append("  {}")
     commands.extend(["required_environment: []", "",])
+    ontology = [
+        f'schema_version: "{SCHEMA_VERSION}"',
+        "status: draft",
+        "# Extends core/ontology.default.yaml (File, Test, Symbol, Module, Component, Story, Doc, Lesson;",
+        "# imports, defines, tests, part_of, calls, ...). Add entities, relations or aliases below.",
+        "# authority: off | align | strict. Guide: core/guides/ontology.md",
+        "extends: adlc5-default",
+        "authority: align",
+        "entities: {}",
+        "relations: {}",
+        "aliases: {}",
+        "",
+    ]
 
     for path, content in (
         (agent / "architecture.yaml", "\n".join(architecture)),
         (agent / "boundaries.yaml", "\n".join(boundaries)),
         (agent / "commands.yaml", "\n".join(commands)),
+        (agent / "ontology.yaml", "\n".join(ontology)),
     ):
         if write_if_missing(path, content):
             created.append(path.relative_to(workspace).as_posix())
@@ -421,9 +437,24 @@ def repo_spec_validate(workspace: Path) -> int:
             json.loads(schema.read_text(encoding="utf-8"))
         except json.JSONDecodeError as exc:
             errors.append(f"invalid task spec schema: {exc}")
+    errors.extend(ontology_errors(workspace))
     status = "ok" if not errors else "error"
     print(json.dumps({"status": status, "errors": errors}))
     return 0 if not errors else 2
+
+
+def ontology_errors(workspace: Path) -> list[str]:
+    """`.agents/ontology.yaml` is optional; when present it must merge cleanly over the default ontology."""
+    if not (workspace / CONSTITUTION_DIR / "ontology.yaml").is_file():
+        return []
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from context import ontology  # noqa: E402
+
+    try:
+        ontology.load(workspace)
+    except ontology.OntologyError as exc:
+        return [f"{CONSTITUTION_DIR}/ontology.yaml: {exc}"]
+    return []
 
 
 def is_test(rel: Path) -> bool:

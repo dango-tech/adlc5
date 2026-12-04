@@ -1,0 +1,96 @@
+# ADLC5 default ontology: the kinds of things a repository holds and how they may relate.
+# Every workspace gets this with no setup. A repository extends it in .agents/ontology.yaml
+# (same shape; entities/relations/aliases are merged over these, `authority` overrides).
+#
+# Kept to block YAML (no flow maps) so scripts/lib/simple_yaml.py can read it without PyYAML.
+# Guide: core/guides/ontology.md
+schema_version: "1.0"
+id: adlc5-default
+# off: report facts as extracted | align: fold names through aliases, keep unknowns (default)
+# strict: fold names, drop and report facts whose relation, types or rules do not conform
+authority: align
+
+entities:
+  Module:
+    description: Top-level directory group of code files
+    from: module-map.json
+  File:
+    description: A tracked source file
+    from: module-map.json
+  Test:
+    description: A test file
+    is_a: File
+    from: test-map.json
+  Symbol:
+    description: A class, function or exported name defined in a file
+    from: symbols.json
+  Component:
+    description: An architectural component declared in .agents/architecture.yaml
+    from: .agents/architecture.yaml
+  Story:
+    description: A user story of a feature
+    from: .adlc5/*/tasks/stories.json
+  Doc:
+    description: A markdown or YAML document
+    from: workspace docs
+  Lesson:
+    description: A rule-built lesson from history signals
+    from: .agent-cache/context/lessons
+
+relations:
+  contains:
+    description: A module groups a file
+    domain: Module
+    range: File
+  defines:
+    description: A file declares a symbol
+    domain: File
+    range: Symbol
+  imports:
+    description: A file imports another workspace file
+    domain: File
+    range: File
+  tests:
+    description: A test file exercises a source file
+    domain: Test
+    range: File
+  part_of:
+    description: A file belongs to a component (components[].paths globs)
+    domain: File
+    range: Component
+  calls:
+    description: A symbol calls another symbol
+    domain: Symbol
+    range: Symbol
+  implements:
+    description: A file implements a story
+    domain: File
+    range: Story
+  documents:
+    description: A document describes a file or component
+    domain: Doc
+    range: File
+  cochanges:
+    description: Two files change together in history
+    domain: File
+    range: File
+
+# align/strict rewrite these spellings to the declared name before checking.
+aliases:
+  relations:
+    import: imports
+    depends_on: imports
+    uses: imports
+    requires: imports
+    covers: tests
+    belongs_to: part_of
+    in_component: part_of
+    declares: defines
+    invokes: calls
+  entities:
+    Source: File
+    SourceFile: File
+    TestFile: Test
+    Function: Symbol
+    Class: Symbol
+    Method: Symbol
