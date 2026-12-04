@@ -23,8 +23,8 @@ When the affected paths are known, use `./scripts/adlc5 repo-index focus --path 
 to retrieve their structural records and candidate tests. Repeat `--path` for
 each repository-relative path.
 
-Assemble the ranked plan bundle (constitution, ADRs, specs, related code and tests,
-lessons) and read it before opening files one by one:
+Assemble the ranked plan bundle (constitution, ADRs, specs, related code and tests)
+and read it before opening files one by one:
 
 ```bash
 ./scripts/adlc5 context assemble --stage plan --feature "{feature}" \

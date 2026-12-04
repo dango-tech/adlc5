@@ -22,7 +22,7 @@ Before requirements capture, read `AGENTS.md` and the tracked `.agents/` constit
 for existing constraints. Do not infer new architecture from `.agent-cache/`; it is
 generated navigation evidence, not human-approved intent.
 
-Then assemble the ranked doc bundle (constitution, ADRs, specs, prior lessons; no code)
+Then assemble the ranked doc bundle (constitution, feature artifacts, ADRs, specs and docs; no code)
 and read it instead of searching the repo:
 
 ```bash
