@@ -410,6 +410,24 @@ else
   echo "WARN: repository context tool missing: ${REPOSITORY_CONTEXT}" >&2
 fi
 
+# Context memory cold start: build signals, lessons and cards from git history so the
+# first `adlc5 context assemble` already has them. Deterministic (no model calls), writes
+# only gitignored files under .agent-cache/, and is a no-op on a repo with no history.
+# Best-effort: a failure here warns and never blocks setup.
+CONTEXT_DIR="${ADLC5_ROOT}/scripts/context"
+if [[ -f "${CONTEXT_DIR}/signals.py" ]]; then
+  CONTEXT_STEPS=("signals.py harvest" "lessons.py rebuild" "cards.py build")
+  for step in "${CONTEXT_STEPS[@]}"; do
+    read -r script action <<<"$step"
+    if [[ "$DRY_RUN" -eq 1 ]]; then
+      echo "[dry-run] context ${script%.py} ${action} --workspace ${PROJECT}"
+    elif ! python3 "${CONTEXT_DIR}/${script}" "$action" --workspace "$PROJECT" >/dev/null; then
+      echo "WARN: context ${script%.py} ${action} failed; run ./scripts/adlc5 context ${script%.py} ${action} later" >&2
+    fi
+  done
+  [[ "$DRY_RUN" -eq 1 ]] || echo "Context memory built from git history (.agent-cache/context/)"
+fi
+
 # Governance copies (tracked in consumer .adlc5/governance/)
 GOV_DST="${ADLC5_DIR}/governance"
 copy_governance() {

@@ -54,6 +54,14 @@ After story changes:
 ./scripts/tasks/render-board.sh --feature "{feature}"
 ```
 
+Before writing each code spec, get the ranked, cited context bundle and choose
+`files_to_modify` and tests from it (not from a free repo search):
+
+```bash
+./scripts/adlc5 context assemble --stage tasks --feature "{feature}" --story-id "{id}" \
+  --task "{story title}" --format markdown --log-usage
+```
+
 After writing each code spec's frontmatter:
 
 ```bash
