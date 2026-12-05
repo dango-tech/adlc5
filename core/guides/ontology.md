@@ -176,6 +176,11 @@ against the ledger" can match code whose name never says so.
 
 Nothing in the repo calls a model. A tool or agent writes tier 1 text and `stale` says which files need it again.
 
-`context assemble` adds the cached text (run `build` first; with no cache it adds nothing and parses nothing) to code-file search only when `ADLC5_SEMANTICS=1`. A description is checked against the file on disk, so an edit hides it until you `set` it again. It is **off by default** because with it on the replay
-eval lost hit rate on plan (40.8% to 38.1%) and verify (34.1% to 32.3%): see [context-eval.md](../../docs/context-eval.md). Phase 4 tries it as a separate, lighter signal.
+`context assemble` adds the cached text to code-file search only when `ADLC5_SEMANTICS=1` (run `build` first; with no cache it adds
+nothing and parses nothing). The docstring words are scored on their own and added at weight `semantics.WEIGHT` on the same BM25
+scale as the path and symbol words. A description is checked against the file on disk, so an edit hides it until you `set` it again.
 
+It is **off by default**: on the replay eval it is neutral (plan 40.8% to 41.3%, tasks 31.8% to 31.6%), and it needs a built cache.
+Merging the words straight into the search text lost 2 to 3 points, and scoring them on their own scale lost 9 or more: see
+[context-eval.md](../../docs/context-eval.md). The first line of a docstring is too generic to pick a file; model-written descriptions
+stored with `set` are untested.

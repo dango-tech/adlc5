@@ -107,5 +107,22 @@ class SemanticsTest(unittest.TestCase):
         self.assertEqual(run("set", "--path", "missing.py", "--text", "x").returncode, 1)
 
 
+class CallOrderTest(unittest.TestCase):
+    def test_called_files_win_the_neighbour_slots(self) -> None:
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        ws = Path(temp.name)
+        names = [f"a{n}" for n in range(8)]  # eight imports that sort before the one that is called
+        write(ws / "src" / "checkout.py",
+              "".join(f"import src.{n}\n" for n in names) + "from src.zeta import charge\n\n\ndef run(x):\n    return charge(x)\n")
+        for n in names + ["zeta"]:
+            write(ws / "src" / f"{n}.py", f"def {'charge' if n == 'zeta' else 'noop_' + n}(x):\n    return x\n")
+        subprocess.run(["git", "-C", str(ws), "init", "-q"], check=True)
+        bundle = asm.assemble(ws, "implement", "checkout run", budget=20000)
+        why = {i["path"]: i.get("why", "") for i in bundle["items"] if "path" in i}
+        self.assertIn("src/zeta.py", why)  # the file the seed really calls is kept among the six neighbours
+        self.assertIn("imported by seed", why["src/zeta.py"])
+
+
 if __name__ == "__main__":
     unittest.main()

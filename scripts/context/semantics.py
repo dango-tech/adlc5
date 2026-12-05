@@ -19,6 +19,7 @@ import argparse
 import ast
 import hashlib
 import json
+import os
 import re
 import sys
 from pathlib import Path
@@ -31,6 +32,8 @@ from context import sources  # noqa: E402
 SCHEMA_VERSION = "1.0"
 CACHE_REL = Path(".agent-cache") / "semantics.json"
 LINE_CHARS = 160
+WEIGHT = 0.5  # docstring BM25 is added to the path and symbol BM25 at this weight, before the common normalisation
+DEFAULT_ON = False
 SYMBOLS_PER_FILE = 40
 JSDOC = re.compile(r"/\*\*(.*?)\*/\s*\n?\s*(?:export\s+(?:default\s+)?(?:abstract\s+)?(?:async\s+)?(?:class|function|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*))?", re.DOTALL)
 PY_SUFFIX = (".py",)
@@ -43,6 +46,11 @@ def _first_line(text: str | None) -> str:
         if line and not line.startswith("@"):
             return line[:LINE_CHARS]
     return ""
+
+
+def enabled() -> bool:
+    """`ADLC5_SEMANTICS=1` or `0` overrides the default."""
+    return {"1": True, "0": False}.get(os.environ.get("ADLC5_SEMANTICS", ""), DEFAULT_ON)
 
 
 def digest(text: str) -> str:

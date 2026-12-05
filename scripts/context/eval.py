@@ -6,6 +6,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import os
 import re
 import statistics
 import subprocess
@@ -18,7 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import assemble as asm, learning, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
+from context import assemble as asm, learning, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -326,6 +327,8 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
         with tempfile.TemporaryDirectory(prefix="adlc5-ctx-eval-") as tmp:
             snapshot = Path(tmp)
             extract_snapshot(case_repo, case["parent"], snapshot)
+            if semantics.enabled():  # a snapshot has no cache; build it as `semantics build` would
+                semantics._write(snapshot / semantics.CACHE_REL, semantics.build(snapshot))
             start = time.perf_counter()
             found = snapshot_signals(case_repo, case["parent"])
             as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())
