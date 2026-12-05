@@ -226,3 +226,32 @@ really calls come before files it only imports, before the six-neighbour cap). R
 Leaks 0. Call ordering changes nothing on this set, because few seeds import more than six files. Semantics move plan by +0.5 and tasks by
 -0.2, which is noise. The flag stays off by default: it needs a built cache and shows no gain here.
 
+
+## Phase 5 notes: decision memory with end dates (pilot)
+
+A `decisions` source (`scripts/context/decisions.py`, off by default, `ADLC5_DECISIONS=1` to try it). A fact says what was decided the last
+time a file changed: `subject` (the file), `value` (the PR subject), `detail` (first body line), `valid_from`, `invalid_at`, `recorded_at`,
+`superseded_by`, `commit`. The ontology relation `decided` is marked `max: 1`, so a newer decision about a file ends the older one. A revert
+and a `Supersedes: #N` line end the facts they undo. Facts are never deleted. `assemble` reads only active facts (`invalid_at` unset or after
+the case date), adds at most 2 decision cards for files already in the bundle, and makes no model call. Plain JSON, standard library only,
+built from git history by `context decisions build`. Extraction is rule-based from PR commits; model-proposed facts can only be imported
+offline (`decisions import`).
+
+The eval builds the store in each snapshot from history up to the parent commit and aborts if a fact cites a later commit. Same 30 cases,
+`--strategy learned --stages plan,verify`. Raw results: `docs/benchmarks/context-eval/stages-decisions-{off,on}-2026-12-05.json`.
+
+| Gate | Off | On | Result |
+|------|-----|----|--------|
+| Stale decision items in bundles | n/a | 0 of 43 per stage | pass |
+| Lesson recall, plan (10 cases) | 25.0% | 25.0% (+0.0 pp, gate +5 pp) | **fail** |
+| Hit rate, plan | 40.8% | 40.8% | pass |
+| Hit rate, verify | 34.1% | 34.1% | pass |
+| Mean tokens, plan | 1148 | 1211 (+5.5%) | pass (max +10%) |
+| Mean tokens, verify | 998 | 1061 (+6.3%) | pass (max +10%) |
+| Leaks | 0 | 0 | pass |
+
+The store at HEAD holds 137 facts and 61 are ended, so supersession does fire. 43 decision cards appear per stage (30 cases). The default
+stays off because lesson recall did not move. Why: a decision card only annotates a file the bundle already holds, so it adds no new files
+(hit rate unchanged), and lesson recall counts cards that cite a fix or revert commit, which a "last decision about this file" card rarely
+does. This repository has about 50 commits, so only 10 of 30 cases have a strong signal to recall. Next try: let a decision card also carry
+the fix and revert commits for its file, or extract decisions from fix PR bodies with a cheap-tier model offline.

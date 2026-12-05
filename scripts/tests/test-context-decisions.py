@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Decision memory: a new value ends the old one, reverts and Supersedes end facts, retrieval returns active facts only, off by default."""
+from __future__ import annotations
+
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from context import assemble, decisions, ontology  # noqa: E402
+
+D1, D2, D3 = 1_700_000_000, 1_700_100_000, 1_700_200_000
+
+
+def commit(sha, ts, subject, files, body=""):
+    return {"sha": sha * 40, "ts": ts, "subject": subject, "body": body, "files": files}
+
+
+class DecisionTests(unittest.TestCase):
+    def test_new_value_ends_old_one_and_keeps_it(self):
+        facts = decisions.build([commit("b", D2, "Use k 14 (#2)", ["a.py"]), commit("a", D1, "Use k 10 (#1)", ["a.py"])])
+        old, new = sorted(facts, key=lambda f: f["valid_from"])
+        self.assertEqual(old["invalid_at"], new["valid_from"])
+        self.assertEqual(old["superseded_by"], new["id"])
+        self.assertIsNone(new["invalid_at"])
+        self.assertEqual(len(facts), 2)  # invalidated, not deleted
+
+    def test_active_is_as_of(self):
+        facts = decisions.build([commit("b", D2, "Use k 14 (#2)", ["a.py"]), commit("a", D1, "Use k 10 (#1)", ["a.py"])])
+        self.assertEqual([f["pr"] for f in decisions.active(facts, D1 + 5)], ["1"])
+        self.assertEqual([f["pr"] for f in decisions.active(facts, D2 + 5)], ["2"])
+        self.assertEqual(decisions.active(facts, D1 - 5), [])
+
+    def test_revert_and_supersedes_end_facts(self):
+        facts = decisions.build([
+            commit("d", D3, "Replace the cache (#3)", ["c.py"], "Supersedes: #2"),
+            commit("c", D3 - 10, 'Revert "Add x (#1)"', ["a.py"], "This reverts commit " + "a" * 40),
+            commit("b", D2, "Add y (#2)", ["b.py"]),
+            commit("a", D1, "Add x (#1)", ["a.py"])])
+        by_pr = {f["pr"]: f for f in facts if f["subject"] in ("a.py", "b.py")}
+        self.assertTrue(by_pr["1"]["invalid_at"] and by_pr["1"]["superseded_by"].startswith("revert:"))
+        self.assertEqual(by_pr["2"]["superseded_by"], "pr:3")
+        self.assertEqual([f["pr"] for f in decisions.active(facts, D3 + 5)], ["3"])
+
+    def test_sweeps_and_non_pr_commits_make_no_facts(self):
+        files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
+        self.assertEqual(decisions.build([commit("a", D1, "Big sweep (#1)", files), commit("b", D2, "no pr here", ["a.py"])]), [])
+
+    def test_max_flag_comes_from_ontology(self):
+        self.assertEqual(decisions.max_values(), {"decided": 1})
+        facts = decisions.build([commit("b", D2, "B (#2)", ["a.py"]), commit("a", D1, "A (#1)", ["a.py"])], limits={})
+        self.assertEqual(len(decisions.active(facts, D2 + 5)), 2)  # no max: both stay active
+
+    def test_ontology_rejects_bad_max(self):
+        onto = ontology.merge(ontology.load_yaml(ontology.DEFAULT_PATH), {}, "default")
+        self.assertEqual(ontology.validate(onto), [])
+        onto["relations"]["decided"]["max"] = 0
+        self.assertTrue(any("max must be" in e for e in ontology.validate(onto)))
+
+    def test_off_by_default_and_env_override(self):
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("ADLC5_DECISIONS", None)
+            self.assertFalse(decisions.enabled())
+            os.environ["ADLC5_DECISIONS"] = "1"
+            self.assertTrue(decisions.enabled())
+
+
+class AssembleTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.ws = Path(self.tmp.name)
+        (self.ws / "cache.md").write_text("# Cache\n\nthe cache policy for retrieval\n", encoding="utf-8")
+        subprocess.run(["git", "init", "-q"], cwd=self.ws, check=True)
+        facts = decisions.build([commit("b", D2, "Cache policy is LRU (#2)", ["cache.md"]),
+                                 commit("a", D1, "Cache policy is FIFO (#1)", ["cache.md"])])
+        decisions.write(self.ws, facts)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def bundle(self, on, as_of):
+        with mock.patch.dict(os.environ, {"ADLC5_DECISIONS": "1" if on else "0", "ADLC5_SEMANTICS": "0"}):
+            return assemble.assemble(self.ws, "plan", "cache policy", as_of=as_of)
+
+    def test_off_returns_no_decisions(self):
+        self.assertEqual([i for i in self.bundle(False, D3)["items"] if i["source"] == "decisions"], [])
+
+    def test_only_active_fact_is_returned(self):
+        got = [i for i in self.bundle(True, D3)["items"] if i["source"] == "decisions"]
+        self.assertEqual(len(got), 1)
+        self.assertIn("LRU", got[0]["card"])
+        self.assertNotIn("FIFO", got[0]["card"])
+        early = [i for i in self.bundle(True, D1 + 5)["items"] if i["source"] == "decisions"]
+        self.assertIn("FIFO", early[0]["card"])  # as of the earlier date the older fact was the active one
+
+
+if __name__ == "__main__":
+    unittest.main()

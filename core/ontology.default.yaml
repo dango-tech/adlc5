@@ -36,6 +36,9 @@ entities:
   Lesson:
     description: A rule-built lesson from history signals
     from: .agent-cache/context/lessons
+  Decision:
+    description: A decision taken in a merged change, with valid_from and invalid_at
+    from: .agent-cache/context/decisions.json
 
 relations:
   contains:
@@ -74,6 +77,11 @@ relations:
     description: Two files change together in history
     domain: File
     range: File
+  decided:
+    description: What was last decided about a file; a new value ends the old one (decisions source, off by default)
+    domain: File
+    range: Decision
+    max: 1
 
 # align/strict rewrite these spellings to the declared name before checking.
 aliases:
