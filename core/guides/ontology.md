@@ -176,6 +176,6 @@ against the ledger" can match code whose name never says so.
 
 Nothing in the repo calls a model. A tool or agent writes tier 1 text and `stale` says which files need it again.
 
-`context assemble` adds this text to code-file search only when `ADLC5_SEMANTICS=1`. It is **off by default** because the replay
-eval did not support it: see [context-eval.md](../../docs/context-eval.md). Phase 4 tries it as a separate, lighter signal.
+`context assemble` adds this text to code-file search only when `ADLC5_SEMANTICS=1`. It is **off by default** because with it on the replay
+eval lost hit rate on plan (40.8% to 38.1%) and verify (34.1% to 32.3%): see [context-eval.md](../../docs/context-eval.md). Phase 4 tries it as a separate, lighter signal.
 
