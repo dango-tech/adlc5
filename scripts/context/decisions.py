@@ -161,25 +161,42 @@ def by_subject(facts: list[dict], as_of: float) -> dict[str, list[dict]]:
     return out
 
 
+def add_model_facts(facts: list[dict], model: list[dict], limits: dict[str, int] | None = None) -> list[dict]:
+    """Add model-proposed facts (full fact dicts) to `facts`, oldest first. Under a `max: 1` relation a new fact ends the
+    older active one for its subject, and is itself ended by any later fact for that subject. Used by `import` and to keep
+    imported facts across `build`."""
+    limits = max_values() if limits is None else limits
+    have = {f["id"] for f in facts}
+    for mf in sorted(model, key=lambda f: f["valid_from"]):
+        if mf["id"] in have:
+            continue
+        mf = dict(mf, invalid_at=None, superseded_by=None)
+        if limits.get(RELATION):
+            for old in facts:
+                if old["subject"] == mf["subject"] and old["invalid_at"] is None and old["valid_from"] <= mf["valid_from"]:
+                    end(old, mf["valid_from"], mf["id"])
+            later = [f for f in facts if f["subject"] == mf["subject"] and f["valid_from"] > mf["valid_from"]]
+            if later:
+                nxt = min(later, key=lambda f: f["valid_from"])
+                end(mf, nxt["valid_from"], nxt["id"])
+        facts.append(mf)
+        have.add(mf["id"])
+    return facts
+
+
 def import_facts(workspace: Path, rows: list[dict]) -> int:
-    """Offline model proposals ({subject, value, detail?, valid_from, commit?}). Stored as origin `model`; a row for a
-    `max: 1` relation ends the active fact for that subject like any other new value. Never called from assemble."""
-    facts, limits, n = load(workspace), max_values(), 0
+    """Offline model proposals ({subject, value, detail?, valid_from, commit?}). Stored as origin `model`. Never called from assemble."""
+    facts = load(workspace)
+    new = []
     for r in rows:
-        if not (isinstance(r.get("subject"), str) and isinstance(r.get("value"), str) and sig.parse_ts(str(r.get("valid_from", "")))):
-            continue
-        fid = _fid(r["subject"], str(r.get("commit") or r["value"]))
-        if any(f["id"] == fid for f in facts):
-            continue
-        for old in facts:
-            if limits.get(RELATION) and old["subject"] == r["subject"] and old["invalid_at"] is None and old["valid_from"] <= r["valid_from"]:
-                end(old, r["valid_from"], fid)
-        facts.append({"id": fid, "subject": r["subject"], "relation": RELATION, "value": r["value"][:DETAIL_MAX],
-                      "detail": str(r.get("detail", ""))[:DETAIL_MAX], "valid_from": r["valid_from"], "invalid_at": None,
-                      "recorded_at": r["valid_from"], "superseded_by": None, "commit": r.get("commit"), "pr": r.get("pr"), "origin": "model", "fixes": []})
-        n += 1
-    write(workspace, facts)
-    return n
+        if isinstance(r.get("subject"), str) and isinstance(r.get("value"), str) and sig.parse_ts(str(r.get("valid_from", ""))):
+            new.append({"id": _fid(r["subject"], str(r.get("commit") or r["value"])), "subject": r["subject"], "relation": RELATION,
+                        "value": r["value"][:DETAIL_MAX], "detail": str(r.get("detail", ""))[:DETAIL_MAX], "valid_from": r["valid_from"],
+                        "invalid_at": None, "recorded_at": r["valid_from"], "superseded_by": None, "commit": r.get("commit"),
+                        "pr": r.get("pr"), "origin": "model", "fixes": []})
+    before = len(facts)
+    write(workspace, add_model_facts(facts, new))
+    return len(load(workspace)) - before
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -192,7 +209,8 @@ def main(argv: list[str] | None = None) -> int:
     args = p.parse_args(argv)
     ws = Path(args.workspace).resolve()
     if args.action == "build":
-        facts = build_from_git(ws)
+        kept = [f for f in load(ws) if f.get("origin") == "model"]  # a rebuild keeps imported model facts
+        facts = add_model_facts(build_from_git(ws), kept)
         write(ws, facts)
         print(json.dumps({"status": "ok", "facts": len(facts), "active": len(active(facts, 1e12))}))
     elif args.action == "import":

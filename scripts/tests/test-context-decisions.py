@@ -57,6 +57,19 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(newest["fixes"], ["a" * 40, "c" * 40])  # the fix and the revert, oldest first
         self.assertEqual(facts[0]["fixes"], ["a" * 40])  # a fix PR is its own first fix
 
+    def test_rebuild_keeps_imported_model_facts_and_end_dates_them(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = Path(tmp)
+            subprocess.run(["git", "init", "-q"], cwd=ws, check=True)
+            decisions.write(ws, decisions.build([commit("a", D1, "Old (#1)", ["a.py"])]))
+            self.assertEqual(decisions.import_facts(ws, [{"subject": "a.py", "value": "Model note", "valid_from": "2023-11-15T00:00:00Z", "commit": "m" * 40}]), 1)
+            kept = [f for f in decisions.load(ws) if f["origin"] == "model"]
+            self.assertEqual(len(kept), 1)
+            rebuilt = decisions.add_model_facts(decisions.build([commit("b", D2, "New (#2)", ["a.py"]), commit("a", D1, "Old (#1)", ["a.py"])]), kept)
+            model = next(f for f in rebuilt if f["origin"] == "model")
+            self.assertTrue(model["invalid_at"])  # the later rules fact ended it
+            self.assertEqual(len(decisions.active(rebuilt, D2 + 5)), 1)
+
     def test_sweeps_and_non_pr_commits_make_no_facts(self):
         files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
         self.assertEqual(decisions.build([commit("a", D1, "Big sweep (#1)", files), commit("b", D2, "no pr here", ["a.py"])]), [])
