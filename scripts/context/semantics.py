@@ -11,7 +11,7 @@ and `stale` lists what to describe again. Nothing here calls a model.
   ./scripts/adlc5 context semantics stale [--workspace DIR]            # files whose tier 1 description is out of date
   ./scripts/adlc5 context semantics set --path P --text "..."          # store a tier 1 description for the file as it is now
 
-`context assemble` adds this text to the search text of code files when `ADLC5_SEMANTICS=1` (off by default; see docs/context-eval.md). Guide: core/guides/ontology.md
+`context assemble` adds the cached text to the search text of code files when `ADLC5_SEMANTICS=1` (off by default; see docs/context-eval.md); run `build` first. Guide: core/guides/ontology.md
 """
 from __future__ import annotations
 
@@ -112,8 +112,8 @@ def build(workspace: Path, files: list[str] | None = None, previous: dict[str, A
     return {"schema_version": SCHEMA_VERSION, "tier": 0, "files": out}
 
 
-def load(workspace: Path) -> dict[str, Any]:
-    """The cached layer when present, else a fresh tier 0 build in memory. Never raises."""
+def load(workspace: Path, fallback: bool = False) -> dict[str, Any]:
+    """The cached layer. On a cache miss: empty, or a fresh tier 0 build in memory when `fallback`. Never raises."""
     path = workspace / CACHE_REL
     try:
         if path.is_file() and not path.is_symlink():
@@ -122,27 +122,39 @@ def load(workspace: Path) -> dict[str, Any]:
                 return data
     except (OSError, ValueError):
         pass
-    try:
-        return build(workspace)
-    except Exception:  # an unreadable repository must not break retrieval
-        return {"schema_version": SCHEMA_VERSION, "tier": 0, "files": {}}
+    if fallback:
+        try:
+            return build(workspace)
+        except Exception:  # an unreadable repository must not break the command
+            pass
+    return {"schema_version": SCHEMA_VERSION, "tier": 0, "files": {}}
 
 
-def search_text(record: dict[str, Any] | None) -> str:
-    """Words for the BM25 index: the file summary, its description when current, and its symbol docs."""
+def search_text(record: dict[str, Any] | None, live_hash: str | None = None) -> str:
+    """Words for the BM25 index: the file summary, its description when current, and its symbol docs.
+
+    `live_hash` is the digest of the file as it is now; a description written for other content is left out."""
     if not record:
         return ""
     parts = [record.get("summary", "")]
     desc = record.get("description")
-    if isinstance(desc, dict) and desc.get("hash") == record.get("hash"):
+    if isinstance(desc, dict) and desc.get("hash") == (live_hash or record.get("hash")):
         parts.append(str(desc.get("text", "")))
     parts.extend(record.get("symbols", {}).values())
     return " ".join(p for p in parts if p)
 
 
+def live_search_text(workspace: Path, rel: str, record: dict[str, Any] | None) -> str:
+    """search_text checked against the file on disk, so an edit hides its old description without a rebuild."""
+    if not record or not record.get("description"):
+        return search_text(record)
+    body = sources.read_text(workspace, rel)
+    return search_text(record, digest(body) if body is not None else "")
+
+
 def stale(workspace: Path, data: dict[str, Any] | None = None) -> list[str]:
     """Files whose tier 1 description was written for different content than the file holds now."""
-    data = data if data is not None else load(workspace)
+    data = data if data is not None else load(workspace, fallback=True)
     out = []
     for rel, rec in sorted(data.get("files", {}).items()):
         desc = rec.get("description")
@@ -195,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
             _write(cache, data)
             print(json.dumps({"files": len(data["files"]), "tier": data["tier"], "path": str(CACHE_REL)}, indent=2))
         elif args.action == "show":
-            data = load(workspace)
+            data = load(workspace, fallback=True)
             if args.path:
                 data = {"files": {args.path: data["files"].get(args.path)}}
             print(json.dumps(data, indent=2, sort_keys=True))

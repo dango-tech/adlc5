@@ -153,7 +153,7 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
             continue
         syms = index["symbols"].get(rel, [])
         cands.append({"kind": "file", "rel": rel, "source": source, "symbols": syms,
-                      "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)} {semantics.search_text(sem.get(rel))}"})
+                      "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)} {semantics.live_search_text(workspace, rel, sem.get(rel))}"})
     return files, cands, index
 
 

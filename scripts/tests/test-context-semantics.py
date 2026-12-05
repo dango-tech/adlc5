@@ -81,9 +81,20 @@ class SemanticsTest(unittest.TestCase):
             return [i["path"] for i in bundle["items"]]
 
         self.assertEqual(paths("1")[0], "src/ledger.py")
+        semantics._write(self.ws / semantics.CACHE_REL, semantics.build(self.ws))  # assemble reads the cache, it does not parse
         write(self.ws / "src" / "zz.py", '"""Reconcile customer refunds against the payment ledger."""\n\ndef z():\n    return 1\n')
+        semantics._write(self.ws / semantics.CACHE_REL, semantics.build(self.ws))
         self.assertIn("src/zz.py", paths("1"))
         self.assertNotIn("src/zz.py", paths("0"))  # off by default: nothing in its path or symbol names matches the task
+
+    def test_cache_miss_is_empty_and_edits_hide_old_descriptions(self) -> None:
+        self.assertEqual(semantics.load(self.ws)["files"], {})  # no cache: assemble does no parsing
+        self.assertIn("src/ledger.py", semantics.load(self.ws, fallback=True)["files"])
+        semantics.set_description(self.ws, "src/ledger.py", "Handles refunds.")
+        rec = semantics.load(self.ws)["files"]["src/ledger.py"]
+        self.assertIn("Handles refunds.", semantics.live_search_text(self.ws, "src/ledger.py", rec))
+        write(self.ws / "src" / "ledger.py", (self.ws / "src" / "ledger.py").read_text() + "\n# edited\n")
+        self.assertNotIn("Handles refunds.", semantics.live_search_text(self.ws, "src/ledger.py", rec))  # no rebuild needed
 
     def test_cli_build_show_stale_set(self) -> None:
         run = lambda *a: subprocess.run([sys.executable, str(TOOL), *a, "--workspace", str(self.ws)], capture_output=True, text=True)  # noqa: E731
