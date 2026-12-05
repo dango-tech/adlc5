@@ -18,7 +18,7 @@ Usage:
   ./scripts/adlc5 repo-index focus --path PATH [--path PATH ...] [--workspace DIR]
   ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] [--path PATH ...] [--budget N] [--workspace DIR] [--format json|markdown] [--log-usage] [--diff-base REF] [--record-run]
   ./scripts/adlc5 context eval [--strategy baseline|assembler|assembler-p0|learned] [--phase NAME] [--cases PATH] [--append-report]
-  ./scripts/adlc5 context signals|lessons|cards|learn|weights|outcome ...   (signals, rule-built lessons, librarian cards, learning loops)
+  ./scripts/adlc5 context signals|lessons|cards|learn|weights|outcome|decisions ...   (signals, rule-built lessons, librarian cards, learning loops, decision memory)
   ./scripts/adlc5 context ontology show|facts|check|suggest-components [--workspace DIR] [--strict]   (entity/relation types + boundary rule check)
   ./scripts/adlc5 context semantics build|show|stale|set [--workspace DIR]   (what files and symbols are for; searched by assemble)
   ./scripts/adlc5 resolve-model --tier TIER [--platform NAME] ...
@@ -115,7 +115,7 @@ Commands:
   anchors lock|check {COMMANDS['anchors']}
   repo-spec init|reconcile|validate {COMMANDS['repo-spec']}
   repo-index build|refresh|check|focus {COMMANDS['repo-index']}
-  context assemble|eval|signals|lessons|cards|learn|weights|outcome|ontology|semantics {COMMANDS['context']}
+  context assemble|eval|signals|lessons|cards|learn|weights|outcome|ontology|semantics|decisions {COMMANDS['context']}
   resolve-model  {COMMANDS['resolve-model']}
   setup models   {COMMANDS['setup']}
   setup storage  Stage the shared machine runtime under ~/.adlc5/runtimes/
@@ -582,7 +582,7 @@ def cmd_repository_context(area: str, args: list[str]) -> int:
 
 def cmd_context(args: list[str]) -> int:
     scripts = {"assemble": "assemble.py", "eval": "eval.py", "signals": "signals.py", "lessons": "lessons.py", "cards": "cards.py",
-               "learn": "learn.py", "weights": "weights.py", "outcome": "outcome.py", "ontology": "ontology.py", "semantics": "semantics.py"}
+               "learn": "learn.py", "weights": "weights.py", "outcome": "outcome.py", "ontology": "ontology.py", "semantics": "semantics.py", "decisions": "decisions.py"}
     if not args or args[0] in ("-h", "--help"):
         print("Usage: ./scripts/adlc5 context assemble --stage STAGE [--task TEXT] [--feature NAME] [--story-id ID] "
               "[--path PATH ...] [--diff-base REF] [--budget N] [--workspace DIR] [--format json|markdown] [--record-run]\n"

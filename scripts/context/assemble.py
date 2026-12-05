@@ -12,7 +12,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import cards as cards_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
+from context import cards as cards_mod, decisions as decisions_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
 from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
@@ -24,6 +24,7 @@ NEIGHBORS_PER_SEED = 6
 TESTS_PER_SEED = 3
 COCHANGE_PER_SEED = 5
 LESSON_CAP_REVIEW = 8  # lesson cards when a pr-review bundle is built from diff paths
+DECISION_CAP = 2  # decision cards per bundle (active facts only); like lessons they do not count toward k
 LESSON_CAP = 3  # lesson cards per bundle; they fit the token budget but do not count toward k
 FULL_TEXT_ITEMS = 4  # beyond this rank, non-required chunks are cards only (retrieve by citation)
 MAX_OMITTED = 10
@@ -439,7 +440,27 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 used += item["tokens"]
                 lesson_items.append(item)
 
-    items = required + selected + lesson_items
+    decision_items: list[dict] = []
+    if decisions_mod.enabled() and "decisions" not in set(disable):
+        facts = decisions_mod.by_subject(decisions_mod.load(workspace), now)  # ended facts never come back
+        taken = {i["path"] for i in lesson_items}
+        for rel in dict.fromkeys(i["path"] for i in selected if i.get("path") and i["source"] in ("code", "test", "doc")):
+            if len(decision_items) >= DECISION_CAP:
+                break
+            if rel not in facts or rel in taken or rel not in all_files or scope.reason(rel) is not None:
+                continue
+            fact = max(facts[rel], key=lambda f: f["valid_from"])
+            line = f"decided {fact['valid_from'][:10]}: {fact['value']}" + (f" (#{fact['pr']})" if fact.get("pr") else "")
+            item = make_item(source="decisions", path=rel, title=f"Decision: {rel}", detail=line, text=fact.get("detail") or None,
+                             score=0.5, scope="workspace", why=f"decision, active since {fact['valid_from'][:10]}")
+            item["id"] = item_id("decision:" + rel, None, None)
+            if fact.get("commit"):
+                item["commits"] = [fact["commit"]]
+            if used + item["tokens"] > limit:
+                continue
+            used += item["tokens"]
+            decision_items.append(item)
+    items = required + selected + lesson_items + decision_items
     for report in external_reports:
         report["used"] = sum(1 for i in selected if i.get("adapter") == report["name"])
     external_block = {"adapters": external_reports} if external_reports else None
@@ -484,7 +505,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         "omitted": omitted,
         "dropped_by_scope": dict(sorted(scope.dropped.items())),
         "warnings": warnings,
-        "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "cochange_expanded": cochange_added},
+        "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "decisions": len(decision_items), "cochange_expanded": cochange_added},
         "learning": learning_block,
         **({"review": review} if review is not None else {}),
         **({"external": external_block} if external_block is not None else {}),
