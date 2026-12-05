@@ -96,11 +96,13 @@ def build(commits: list[dict], limits: dict[str, int] | None = None) -> list[dic
             for path in c["files"]:
                 lineage.setdefault(path, []).append(c["sha"])
         pr = PR.search(subject)
-        if not pr or not c["files"] or len(c["files"]) > MAX_FILES:
+        if not pr:
             continue
-        for n in SUPERSEDES.findall(body):
+        for n in SUPERSEDES.findall(body):  # a sweep still ends what it says it replaces
             for f in by_pr.get(n, []):
                 end(f, when, "pr:" + pr.group(1))
+        if not c["files"] or len(c["files"]) > MAX_FILES:
+            continue
         new: list[dict] = []
         for path in c["files"]:
             fact = {"id": _fid(path, c["sha"]), "subject": path, "relation": RELATION, "value": PR.sub("", subject).strip(),

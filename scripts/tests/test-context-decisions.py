@@ -70,6 +70,12 @@ class DecisionTests(unittest.TestCase):
             self.assertTrue(model["invalid_at"])  # the later rules fact ended it
             self.assertEqual(len(decisions.active(rebuilt, D2 + 5)), 1)
 
+    def test_sweep_with_supersedes_still_ends_the_old_fact(self):
+        files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
+        facts = decisions.build([commit("b", D2, "Big sweep (#2)", files, "Supersedes: #1"), commit("a", D1, "Add x (#1)", ["a.py"])])
+        self.assertEqual(len(facts), 1)
+        self.assertEqual(facts[0]["superseded_by"], "pr:2")
+
     def test_sweeps_and_non_pr_commits_make_no_facts(self):
         files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
         self.assertEqual(decisions.build([commit("a", D1, "Big sweep (#1)", files), commit("b", D2, "no pr here", ["a.py"])]), [])
