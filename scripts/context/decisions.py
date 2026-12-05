@@ -29,6 +29,7 @@ CACHE_REL = Path(".agent-cache") / "context" / "decisions.json"
 SCHEMA = 1
 DEFAULT_ON = False  # flipped only when the replay eval passes every gate (docs/context-eval.md)
 RELATION = "decided"
+FIXES_KEPT = 5  # most recent fix/revert commits kept on a fact
 MAX_FILES = 12  # a commit touching more files is a sweep, not a decision about each file
 DETAIL_MAX = 160
 PR = re.compile(r"\(#(\d+)\)\s*$")
@@ -76,17 +77,24 @@ def build(commits: list[dict], limits: dict[str, int] | None = None) -> list[dic
     by_sha: dict[str, list[dict]] = {}
     by_pr: dict[str, list[dict]] = {}
     active: dict[tuple[str, str], list[dict]] = {}
+    lineage: dict[str, list[str]] = {}  # per file: fix and revert commits so far; a new fact inherits them
     for c in reversed(commits):
         when, body, subject = sig.iso(c["ts"]), c["body"], c["subject"]
         m = REVERTS_SHA.search(body)
         quoted = REVERT_QUOTED.match(subject)
         if m or quoted:  # a revert ends what it undoes; it is not a decision itself
+            for path in c["files"][: sig.FIX_MAX_FILES]:
+                lineage.setdefault(path, []).append(c["sha"])
             target = next((v for k, v in by_sha.items() if m and k.startswith(m.group(1).lower())), None)
             if target is None and quoted:
                 target = next((v for k, v in reversed(list(by_sha.items())) if v[0]["value"] == PR.sub("", quoted.group(1)).strip()), None)
             for f in target or []:
                 end(f, when, "revert:" + c["sha"][:7])
             continue
+        is_fix = bool(sig.FIX_SUBJECT.search(subject)) and 0 < len(c["files"]) <= sig.FIX_MAX_FILES
+        if is_fix:
+            for path in c["files"]:
+                lineage.setdefault(path, []).append(c["sha"])
         pr = PR.search(subject)
         if not pr or not c["files"] or len(c["files"]) > MAX_FILES:
             continue
@@ -97,7 +105,8 @@ def build(commits: list[dict], limits: dict[str, int] | None = None) -> list[dic
         for path in c["files"]:
             fact = {"id": _fid(path, c["sha"]), "subject": path, "relation": RELATION, "value": PR.sub("", subject).strip(),
                     "detail": _detail(body), "valid_from": when, "invalid_at": None, "recorded_at": when,
-                    "superseded_by": None, "commit": c["sha"], "pr": pr.group(1), "origin": "rules"}
+                    "superseded_by": None, "commit": c["sha"], "pr": pr.group(1), "origin": "rules",
+                    "fixes": lineage.get(path, [])[-FIXES_KEPT:]}
             slot = active.setdefault((path, RELATION), [])
             keep = limits.get(RELATION, 0)
             if keep:  # max: N -> a new value pushes the oldest active ones out
@@ -167,7 +176,7 @@ def import_facts(workspace: Path, rows: list[dict]) -> int:
                 end(old, r["valid_from"], fid)
         facts.append({"id": fid, "subject": r["subject"], "relation": RELATION, "value": r["value"][:DETAIL_MAX],
                       "detail": str(r.get("detail", ""))[:DETAIL_MAX], "valid_from": r["valid_from"], "invalid_at": None,
-                      "recorded_at": r["valid_from"], "superseded_by": None, "commit": r.get("commit"), "pr": r.get("pr"), "origin": "model"})
+                      "recorded_at": r["valid_from"], "superseded_by": None, "commit": r.get("commit"), "pr": r.get("pr"), "origin": "model", "fixes": []})
         n += 1
     write(workspace, facts)
     return n

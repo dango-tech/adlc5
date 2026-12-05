@@ -188,7 +188,7 @@ def stale_decisions(snapshot: Path, items: list[dict], as_of: float | None) -> i
     if as_of is None:
         return 0
     live = {(f["subject"], f["commit"]) for f in decisions_mod.active(decisions_mod.load(snapshot), as_of)}
-    return sum((i["path"], c) not in live for i in items if i.get("source") == "decisions" for c in i.get("commits", [None]))
+    return sum((i["path"], (i.get("commits") or [None])[0]) not in live for i in items if i.get("source") == "decisions")
 
 
 def lesson_recall(truth: list[str], found: list[dict], items: list[dict]) -> tuple[float | None, int]:

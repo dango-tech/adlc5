@@ -451,11 +451,13 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 continue
             fact = max(facts[rel], key=lambda f: f["valid_from"])
             line = f"decided {fact['valid_from'][:10]}: {fact['value']}" + (f" (#{fact['pr']})" if fact.get("pr") else "")
+            if fact.get("fixes"):
+                line += "; fixed or reverted in " + ", ".join(x[:7] for x in fact["fixes"][-3:])
             item = make_item(source="decisions", path=rel, title=f"Decision: {rel}", detail=line, text=fact.get("detail") or None,
                              score=0.5, scope="workspace", why=f"decision, active since {fact['valid_from'][:10]}")
             item["id"] = item_id("decision:" + rel, None, None)
-            if fact.get("commit"):
-                item["commits"] = [fact["commit"]]
+            if fact.get("commit"):  # the deciding commit first, then the fixes and reverts this file went through
+                item["commits"] = [fact["commit"]] + [x for x in fact.get("fixes", []) if x != fact["commit"]]
             if used + item["tokens"] > limit:
                 continue
             used += item["tokens"]

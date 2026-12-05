@@ -47,6 +47,16 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(by_pr["2"]["superseded_by"], "pr:3")
         self.assertEqual([f["pr"] for f in decisions.active(facts, D3 + 5)], ["3"])
 
+    def test_fix_and_revert_commits_carry_forward_on_the_file(self):
+        facts = decisions.build([
+            commit("d", D3, "Tune cache (#4)", ["a.py"]),
+            commit("c", D3 - 10, 'Revert "Add y (#2)"', ["a.py"], "This reverts commit " + "b" * 40),
+            commit("b", D2, "Add y (#2)", ["a.py"]),
+            commit("a", D1, "Fix crash in cache (#1)", ["a.py"])])
+        newest = max(facts, key=lambda f: f["valid_from"])
+        self.assertEqual(newest["fixes"], ["a" * 40, "c" * 40])  # the fix and the revert, oldest first
+        self.assertEqual(facts[0]["fixes"], [])
+
     def test_sweeps_and_non_pr_commits_make_no_facts(self):
         files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
         self.assertEqual(decisions.build([commit("a", D1, "Big sweep (#1)", files), commit("b", D2, "no pr here", ["a.py"])]), [])

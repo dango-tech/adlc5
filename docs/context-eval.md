@@ -255,3 +255,22 @@ stays off because lesson recall did not move. Why: a decision card only annotate
 (hit rate unchanged), and lesson recall counts cards that cite a fix or revert commit, which a "last decision about this file" card rarely
 does. This repository has about 50 commits, so only 10 of 30 cases have a strong signal to recall. Next try: let a decision card also carry
 the fix and revert commits for its file, or extract decisions from fix PR bodies with a cheap-tier model offline.
+
+### Second attempt: fix and revert commits on the decision card
+
+Each fact now keeps the most recent fix and revert commits that touched its file (`fixes`, carried forward when a new decision ends the
+old one), and the card cites them. Same 30 cases, raw results `stages-decisions-on-fixes-2026-12-05.json`.
+
+| Gate | Off | On | Result |
+|------|-----|----|--------|
+| Stale decision items | n/a | 0 | pass |
+| Lesson recall, plan | 25.0% | 25.0% (+0.0 pp, gate +5 pp) | **fail** |
+| Hit rate plan / verify | 40.8% / 34.1% | 40.8% / 34.1% | pass |
+| Tokens plan / verify | 1148 / 998 | 1211 / 1061 (+5.5% / +6.3%) | pass |
+| Leaks | 0 | 0 | pass |
+
+No change at all. The whole history holds 15 strong signals on 15 files; 23 of 137 facts carry a fix or revert commit, but a decision card
+is only added for a file the bundle already ranks, and lessons already cover those files. Recall is capped by which files ranking reaches,
+not by how they are described. Extracting decisions from fix-PR bodies would not change that, since it adds text for the same files, so it
+was not run. Reaching more strong-signal files means widening what the bundle selects, which is a ranking change and belongs to its own
+eval. Default stays off. A larger history (the addna held-out set) is the better place to test recall again.
