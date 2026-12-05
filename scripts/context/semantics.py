@@ -1,0 +1,227 @@
+#!/usr/bin/env python3
+"""Semantic layer: what each file and symbol is for, in words, so a task can find code by meaning and not only by name.
+
+Tier 0 is deterministic and free: the first line of each docstring (Python, through the AST) or JSDoc block (JS/TS) for
+the file and for the symbols it defines. Tier 1 is optional: a short description of a file written by any tool or model
+and stored with `set`. A description records the hash of the file it was written for, so a changed file marks it stale
+and `stale` lists what to describe again. Nothing here calls a model.
+
+  ./scripts/adlc5 context semantics build [--workspace DIR]            # write .agent-cache/semantics.json (tier 0, keeps tier 1)
+  ./scripts/adlc5 context semantics show  [--workspace DIR] [--path P] # what is recorded
+  ./scripts/adlc5 context semantics stale [--workspace DIR]            # files whose tier 1 description is out of date
+  ./scripts/adlc5 context semantics set --path P --text "..."          # store a tier 1 description for the file as it is now
+
+`context assemble` adds the cached text to the search text of code files when `ADLC5_SEMANTICS=1` (off by default; see docs/context-eval.md); run `build` first. Guide: core/guides/ontology.md
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from context import sources  # noqa: E402
+
+SCHEMA_VERSION = "1.0"
+CACHE_REL = Path(".agent-cache") / "semantics.json"
+LINE_CHARS = 160
+SYMBOLS_PER_FILE = 40
+JSDOC = re.compile(r"/\*\*(.*?)\*/\s*\n?\s*(?:export\s+(?:default\s+)?(?:abstract\s+)?(?:async\s+)?(?:class|function|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*))?", re.DOTALL)
+PY_SUFFIX = (".py",)
+JS_SUFFIX = (".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs")
+
+
+def _first_line(text: str | None) -> str:
+    for line in (text or "").splitlines():
+        line = line.strip().lstrip("*#/ ").strip()
+        if line and not line.startswith("@"):
+            return line[:LINE_CHARS]
+    return ""
+
+
+def digest(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def _python(text: str) -> tuple[str, dict[str, str]]:
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError):
+        return "", {}
+    summary = _first_line(ast.get_docstring(tree))
+    symbols: dict[str, str] = {}
+    for node in tree.body:
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
+            line = _first_line(ast.get_docstring(node))
+            if line:
+                symbols[node.name] = line
+    return summary, symbols
+
+
+def _javascript(text: str) -> tuple[str, dict[str, str]]:
+    summary, symbols = "", {}
+    for n, m in enumerate(JSDOC.finditer(text)):
+        line, name = _first_line(m.group(1)), m.group(2)
+        if not line:
+            continue
+        if name:
+            symbols.setdefault(name, line)
+        elif n == 0 and m.start() < 400 and not summary:
+            summary = line
+    return summary, symbols
+
+
+def describe_text(rel: str, text: str) -> dict[str, Any] | None:
+    """Tier 0 record for one file, or None when there is nothing to say."""
+    if rel.endswith(PY_SUFFIX):
+        summary, symbols = _python(text)
+    elif rel.endswith(JS_SUFFIX):
+        summary, symbols = _javascript(text)
+    else:
+        return None
+    if not summary and not symbols:
+        return None
+    kept = dict(sorted(symbols.items())[:SYMBOLS_PER_FILE])
+    return {"hash": digest(text), "summary": summary, "symbols": kept}
+
+
+def build(workspace: Path, files: list[str] | None = None, previous: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Tier 0 for every source file; tier 1 descriptions from `previous` are carried over."""
+    if files is None:
+        files = [f["path"] for f in sources.load_code_index(workspace)["files"]]
+    old = (previous or {}).get("files", {})
+    out: dict[str, Any] = {}
+    for rel in sorted(set(files)):
+        if not rel.endswith(PY_SUFFIX + JS_SUFFIX):
+            continue
+        text = sources.read_text(workspace, rel)
+        rec = describe_text(rel, text) if text else None
+        keep = old.get(rel, {}).get("description")
+        if rec is None and not keep:
+            continue
+        rec = rec or {"hash": digest(text or ""), "summary": "", "symbols": {}}
+        if keep:
+            rec["description"] = keep
+        out[rel] = rec
+    return {"schema_version": SCHEMA_VERSION, "tier": 0, "files": out}
+
+
+def load(workspace: Path, fallback: bool = False) -> dict[str, Any]:
+    """The cached layer. On a cache miss: empty, or a fresh tier 0 build in memory when `fallback`. Never raises."""
+    path = workspace / CACHE_REL
+    try:
+        if path.is_file() and not path.is_symlink():
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(data.get("files"), dict):
+                return data
+    except (OSError, ValueError):
+        pass
+    if fallback:
+        try:
+            return build(workspace)
+        except Exception:  # an unreadable repository must not break the command
+            pass
+    return {"schema_version": SCHEMA_VERSION, "tier": 0, "files": {}}
+
+
+def search_text(record: dict[str, Any] | None, live_hash: str | None = None) -> str:
+    """Words for the BM25 index: the file summary, its description when current, and its symbol docs.
+
+    `live_hash` is the digest of the file as it is now; a description written for other content is left out."""
+    if not record:
+        return ""
+    parts = [record.get("summary", "")]
+    desc = record.get("description")
+    if isinstance(desc, dict) and desc.get("hash") == (live_hash or record.get("hash")):
+        parts.append(str(desc.get("text", "")))
+    parts.extend(record.get("symbols", {}).values())
+    return " ".join(p for p in parts if p)
+
+
+def live_search_text(workspace: Path, rel: str, record: dict[str, Any] | None) -> str:
+    """search_text checked against the file on disk, so an edit hides its old description without a rebuild."""
+    if not record or not record.get("description"):
+        return search_text(record)
+    body = sources.read_text(workspace, rel)
+    return search_text(record, digest(body) if body is not None else "")
+
+
+def stale(workspace: Path, data: dict[str, Any] | None = None) -> list[str]:
+    """Files whose tier 1 description was written for different content than the file holds now."""
+    data = data if data is not None else load(workspace, fallback=True)
+    out = []
+    for rel, rec in sorted(data.get("files", {}).items()):
+        desc = rec.get("description")
+        text = sources.read_text(workspace, rel)
+        if desc and text is not None and desc.get("hash") != digest(text):
+            out.append(rel)
+    return out
+
+
+def set_description(workspace: Path, rel: str, text: str) -> dict[str, Any]:
+    body = sources.read_text(workspace, rel)
+    if body is None:
+        raise ValueError(f"cannot read {rel}")
+    path = workspace / CACHE_REL
+    data = build(workspace, previous=_cached(path))
+    rec = data["files"].setdefault(rel, {"hash": digest(body), "summary": "", "symbols": {}})
+    rec["hash"] = digest(body)
+    rec["description"] = {"text": text.strip()[:400], "hash": digest(body)}
+    data["tier"] = 1
+    _write(path, data)
+    return rec
+
+
+def _cached(path: Path) -> dict[str, Any] | None:
+    try:
+        return json.loads(path.read_text(encoding="utf-8")) if path.is_file() and not path.is_symlink() else None
+    except (OSError, ValueError):
+        return None
+
+
+def _write(path: Path, data: dict[str, Any]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("action", choices=["build", "show", "stale", "set"])
+    p.add_argument("--workspace", default=".")
+    p.add_argument("--path")
+    p.add_argument("--text")
+    args = p.parse_args(argv)
+    workspace = Path(args.workspace).resolve()
+    try:
+        if args.action == "build":
+            cache = workspace / CACHE_REL
+            prev = _cached(cache)
+            data = build(workspace, previous=prev)
+            data["tier"] = 1 if any("description" in r for r in data["files"].values()) else 0
+            _write(cache, data)
+            print(json.dumps({"files": len(data["files"]), "tier": data["tier"], "path": str(CACHE_REL)}, indent=2))
+        elif args.action == "show":
+            data = load(workspace, fallback=True)
+            if args.path:
+                data = {"files": {args.path: data["files"].get(args.path)}}
+            print(json.dumps(data, indent=2, sort_keys=True))
+        elif args.action == "stale":
+            print(json.dumps({"stale": stale(workspace)}, indent=2))
+        else:
+            if not args.path or not args.text:
+                p.error("set needs --path and --text")
+            print(json.dumps(set_description(workspace, args.path, args.text), indent=2, sort_keys=True))
+    except ValueError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

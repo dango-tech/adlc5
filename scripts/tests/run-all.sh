@@ -2171,6 +2171,9 @@ pass "Context external adapters tests"
 python3 ./scripts/tests/test-context-ontology.py >/tmp/context-ontology-test.out 2>&1 \
   || { cat /tmp/context-ontology-test.out >&2; fail "Context ontology tests"; }
 pass "Context ontology tests"
+python3 ./scripts/tests/test-context-semantics.py >/tmp/context-semantics-test.out 2>&1 \
+  || { cat /tmp/context-semantics-test.out >&2; fail "Context semantics tests"; }
+pass "Context semantics tests"
 
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"

@@ -6,6 +6,7 @@
 
 - Repository ontology: a default entity/relation vocabulary (`core/ontology.default.yaml`), an optional `.agents/ontology.yaml` overlay written as a draft by `repo-spec init`, and `adlc5 context ontology show|facts|check [--strict]`, which types the index facts and reports `boundaries.yaml` rule violations. See `core/guides/ontology.md`.
 - Typed graph: `dependency-graph.json` now carries `type: call` edges (Python AST, JS/TS heuristic) beside the imports; the ontology derives `calls` and import-based `tests` facts and reports component coverage. `adlc5 context ontology suggest-components` and `repo-spec init` draft `components:` with `paths` globs. Ranking is unchanged.
+- Semantic layer: `adlc5 context semantics build|show|stale|set` records what each file and symbol is for (docstrings and JSDoc, plus optional descriptions that go stale when the file changes). `context assemble` searches it only with `ADLC5_SEMANTICS=1`; with it on, the replay eval lost hit rate on plan (40.8% to 38.1%) and verify (34.1% to 32.3%), so it stays off by default.
 
 ## [5.3.2] — Quality governance and bounded context
 
