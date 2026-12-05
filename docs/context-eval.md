@@ -162,3 +162,12 @@ tasks 31.8% / 1773, leaks 0 in every stage.
 These are lower than the 12-04 per-stage table above for plan, implement and verify (42.3% -> 40.8%, 35.7% -> 34.1%, about half a case).
 A clean parent checkout shows the same drop today, so the difference comes from the replay environment, not from this change. The cause was
 not investigated. Compare phase 2 and later rows against this row, not the table above.
+
+## Ontology phase 2 (no-regression row)
+
+Phase 2 adds typed graph facts: `call` edges in `dependency-graph.json`, import-derived `tests` facts and `part_of` through component
+`paths`. The ranking graph walk reads `import` edges only, so ranking does not change. Raw results:
+`docs/benchmarks/context-eval/stages-ontology-p2-2026-12-04.json`.
+
+Same 30 cases, strategy `learned`, all stages. Every number equals the phase 1 row: plan and implement 40.8% / 1148 tokens, verify and
+pr-review 34.1% / 998, specify 19.4% / 1954, tasks 31.8% / 1773, leaks 0 in every stage.

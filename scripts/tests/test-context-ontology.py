@@ -237,5 +237,151 @@ class OntologyTest(unittest.TestCase):
         self.assertEqual(json.loads(done.stdout)["status"], "ok")
 
 
+class TypedGraphTest(unittest.TestCase):
+    """Phase 2: call and test edges, components mapped to files, old readers unchanged."""
+
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.ws = Path(self.temp.name)
+        write(self.ws / "src" / "db" / "orders.py",
+              "def load(order_id):\n    return helper(order_id)\n\ndef helper(x):\n    return x\n\nclass Orders:\n    pass\n")
+        write(self.ws / "src" / "db" / "__init__.py", "")
+        write(self.ws / "src" / "ui" / "cart.py",
+              "import src.db.orders as store\nfrom src.db.orders import load, Orders\n\n"
+              "def show(order_id):\n    Orders()\n    return load(order_id)\n\n"
+              "def other():\n    return store.helper(1)\n\n"
+              "def loop(n):\n    return loop(n - 1)\n\n"
+              "print(show(1))\n")
+        write(self.ws / "tests" / "test_flow.py", "from src.ui.cart import show\n\ndef test_show():\n    assert show(1) == 1\n")
+        subprocess.run(["git", "-C", str(self.ws), "init", "-q"], check=True)
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def facts(self, relation: str) -> set[tuple[str, str]]:
+        facts, _ = ontology.extract_facts(self.ws)
+        return {(f["subject"], f["object"]) for f in facts if f["relation"] == relation}
+
+    def test_python_calls_resolve_across_files_aliases_and_locally(self) -> None:
+        calls = self.facts("calls")
+        self.assertIn(("src/ui/cart.py#show", "src/db/orders.py#load"), calls)
+        self.assertIn(("src/ui/cart.py#show", "src/db/orders.py#Orders"), calls)  # class instantiation
+        self.assertIn(("src/ui/cart.py#other", "src/db/orders.py#helper"), calls)  # through `import ... as store`
+        self.assertIn(("src/db/orders.py#load", "src/db/orders.py#helper"), calls)  # inside one file
+        self.assertNotIn(("src/ui/cart.py#loop", "src/ui/cart.py#loop"), calls)  # recursion is not an edge
+        self.assertFalse(any(subject.endswith("#<module>") for subject, _ in calls))
+        _, stats = ontology.extract_facts(self.ws)
+        self.assertEqual(stats["call_edges_skipped"]["module_level"], 1)  # show(1) at module level; print is not tracked
+
+    def test_javascript_calls_are_heuristic_and_marked(self) -> None:
+        js = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))
+        write(js / "lib" / "price.ts", "export function total(items) { return items.length; }\n")
+        write(js / "web" / "cart.ts",
+              "import { total as sum } from '../lib/price';\nimport * as p from '../lib/price';\n"
+              "export function render(items) {\n  return sum(items) + p.total(items);\n}\n")
+        subprocess.run(["git", "-C", str(js), "init", "-q"], check=True)
+        facts, _ = ontology.extract_facts(js)
+        hit = [f for f in facts if f["relation"] == "calls"]
+        self.assertEqual({(f["subject"], f["object"]) for f in hit}, {("web/cart.ts#render", "lib/price.ts#total")})
+        self.assertTrue(all(f["evidence"] == "regex" for f in hit))
+
+    def test_call_rules_match_file_globs_through_symbol_nodes(self) -> None:
+        sel = ontology._selects
+        self.assertTrue(sel("src/ui/cart.py#render", "src/ui/cart.py", [], {}))
+        self.assertTrue(sel("src/db/orders.py#load", "src/db/orders.py", [], {}))
+        self.assertFalse(sel("src/db/orders.py#load", "src/ui/cart.py", [], {}))
+
+    def test_javascript_default_import_resolves_to_default_export(self) -> None:
+        js = Path(tempfile.mkdtemp())
+        self.addCleanup(lambda: __import__("shutil").rmtree(js, ignore_errors=True))
+        write(js / "lib" / "price.ts", "export default function total(items) { return items.length; }\n")
+        write(js / "web" / "cart.ts",
+              "import money from '../lib/price';\nexport function render(items) {\n  return money(items);\n}\n")
+        subprocess.run(["git", "-C", str(js), "init", "-q"], check=True)
+        facts, _ = ontology.extract_facts(js)
+        hit = {(f["subject"], f["object"]) for f in facts if f["relation"] == "calls"}
+        self.assertEqual(hit, {("web/cart.ts#render", "lib/price.ts#total")})
+
+    def test_tests_edges_from_imports_carry_evidence(self) -> None:
+        facts, _ = ontology.extract_facts(self.ws)
+        mine = [f for f in facts if f["relation"] == "tests" and f["subject"] == "tests/test_flow.py"]
+        self.assertEqual([(f["object"], f.get("evidence")) for f in mine], [("src/ui/cart.py", "import")])
+
+    def test_index_artifact_keeps_imports_and_old_readers_see_only_imports(self) -> None:
+        tool = [sys.executable, str(REPO_TOOL), "repo-index"]
+        run = lambda action: subprocess.run([*tool, action, "--workspace", str(self.ws)], capture_output=True, text=True)  # noqa: E731
+        self.assertEqual(run("build").returncode, 0)
+        self.assertEqual(run("check").returncode, 0)  # a fresh cache is not stale
+        graph = json.loads((self.ws / ".agent-cache" / "dependency-graph.json").read_text())
+        self.assertEqual(graph["edge_types"], ["call", "import"])
+        kinds = {e["type"] for e in graph["edges"]}
+        self.assertEqual(kinds, {"call", "import"})
+        from context import sources  # noqa: E402
+
+        index = sources.load_code_index(self.ws)
+        self.assertTrue(index["edges"] and all(e["type"] == "import" for e in index["edges"]))
+        self.assertTrue(index["calls"] and all(e["type"] == "call" for e in index["calls"]))
+        focus = subprocess.run([*tool, "focus", "--workspace", str(self.ws), "--path", "src/ui/cart.py"], capture_output=True, text=True)
+        body = json.loads(focus.stdout)
+        self.assertTrue(all(e["type"] == "import" for e in body["imports"]))
+        self.assertTrue(body["calls"])
+
+    def test_index_is_deterministic_with_calls(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location("repo_ctx", REPO_TOOL)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        first = mod.build_index(self.ws, write=False)[1]["dependency-graph.json"]
+        second = mod.build_index(self.ws, write=False)[1]["dependency-graph.json"]
+        self.assertEqual(first, second)
+
+    def test_component_coverage_warnings(self) -> None:
+        write(self.ws / ".agents" / "architecture.yaml",
+              'schema_version: "1.0"\nstatus: approved\ncomponents:\n'
+              "  - id: ui\n    paths:\n      - src/ui/**\n"
+              "  - id: all\n    paths:\n      - src/**\n"
+              "  - id: ghost\n    paths:\n      - nowhere/**\n"
+              "  - id: bare\n")
+        report = ontology.check(self.ws)
+        text = " ".join(report["warnings"])
+        self.assertIn("ghost: its paths match no indexed file", text)
+        self.assertIn("bare: no `paths`", text)
+        self.assertIn("belong to several components", text)
+        self.assertEqual(report["files_per_component"]["ui"], 1)
+        self.assertEqual(report["status"], "warn")
+
+    def test_suggest_components(self) -> None:
+        paths = ["src/api/a.py", "src/api/b.py", "src/web/c.ts", "tests/test_a.py", "tools/x.py", ".claude/h.py", "root.py", "packages/api/z.js"]
+        comps = ontology.suggest_components(paths)
+        self.assertEqual({tuple(c["paths"]) for c in comps},
+                         {("src/api/**",), ("src/web/**",), ("tools/**",), ("packages/api/**",)})
+        ids = [c["id"] for c in comps]
+        self.assertEqual(len(ids), len(set(ids)))  # `api` under src and packages gets a disambiguated id
+        done = subprocess.run([sys.executable, str(TOOL), "suggest-components", "--workspace", str(self.ws)], capture_output=True, text=True)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertIn('"src/db/**"', done.stdout)
+
+    def test_init_drafts_components_that_map_files_and_parse_without_pyyaml(self) -> None:
+        init = subprocess.run([sys.executable, str(REPO_TOOL), "repo-spec", "init", "--workspace", str(self.ws)], capture_output=True, text=True)
+        self.assertEqual(init.returncode, 0, init.stderr)
+        arch = self.ws / ".agents" / "architecture.yaml"
+        text = arch.read_text(encoding="utf-8")
+        self.assertIn('"src/ui/**"', text)
+        import simple_yaml  # noqa: E402
+
+        parsed = simple_yaml.parse(text)  # the stdlib fallback reads the drafted list-of-maps
+        self.assertEqual({c["id"] for c in parsed["components"]}, {"db", "ui"})
+        self.assertEqual(next(c for c in parsed["components"] if c["id"] == "ui")["paths"], ["src/ui/**"])
+        report = ontology.check(self.ws)
+        self.assertEqual(report["components"], 2)
+        self.assertEqual(report["hints"], [])
+        self.assertEqual(report["files_per_component"], {"db": 2, "ui": 1})
+        self.assertEqual(report["source_files_without_component"], 0)
+        done = subprocess.run([sys.executable, str(REPO_TOOL), "repo-spec", "validate", "--workspace", str(self.ws)], capture_output=True, text=True)
+        self.assertEqual(json.loads(done.stdout)["status"], "ok")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@
 ### Added
 
 - Repository ontology: a default entity/relation vocabulary (`core/ontology.default.yaml`), an optional `.agents/ontology.yaml` overlay written as a draft by `repo-spec init`, and `adlc5 context ontology show|facts|check [--strict]`, which types the index facts and reports `boundaries.yaml` rule violations. See `core/guides/ontology.md`.
+- Typed graph: `dependency-graph.json` now carries `type: call` edges (Python AST, JS/TS heuristic) beside the imports; the ontology derives `calls` and import-based `tests` facts and reports component coverage. `adlc5 context ontology suggest-components` and `repo-spec init` draft `components:` with `paths` globs. Ranking is unchanged.
 
 ## [5.3.2] — Quality governance and bounded context
 

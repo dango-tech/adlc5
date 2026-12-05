@@ -46,7 +46,8 @@ the typed fact `(src/ui/cart.py, imports, src/db/orders.py)` and breaks rule `ui
 |---------|----------------|
 | `adlc5 context ontology show` | The merged ontology and which files it came from |
 | `adlc5 context ontology facts` | Typed facts: subject, relation, object, with types |
-| `adlc5 context ontology check [--strict]` | Fact counts, renamed names, dropped facts, rule violations |
+| `adlc5 context ontology check [--strict]` | Fact counts, renamed names, dropped facts, rule violations, component coverage |
+| `adlc5 context ontology suggest-components` | A draft `components:` block with `paths` globs, from the top-level source directories |
 
 `adlc5 repo-spec init` writes a draft `.agents/ontology.yaml` (never overwrites). `adlc5 repo-spec validate` checks it when present.
 
@@ -54,8 +55,28 @@ the typed fact `(src/ui/cart.py, imports, src/db/orders.py)` and breaks rule `ui
 
 Entities: `Module`, `File`, `Test` (a `File`), `Symbol`, `Component`, `Story`, `Doc`, `Lesson`.
 Relations: `contains`, `defines`, `imports`, `tests`, `part_of`, `calls`, `implements`, `documents`, `cochanges`.
-Each relation declares a `domain` and `range`. Today the index produces `contains`, `defines`, `imports`, `tests` and
-(with `paths:` on components) `part_of`. The rest are declared so later phases and your own tooling share one vocabulary.
+Each relation declares a `domain` and `range`. The index and ontology produce `contains`, `defines`, `imports`, `tests`, `calls`
+and (with `paths:` on components) `part_of`. `implements`, `documents` and `cochanges` are declared so later phases and your own
+tooling share one vocabulary.
+
+## Where each relation comes from
+
+| Relation | Source | Evidence |
+|----------|--------|----------|
+| `contains`, `defines` | `module-map.json`, `symbols.json` | parse |
+| `imports` | `dependency-graph.json` (`type: import`) | parse |
+| `calls` | `dependency-graph.json` (`type: call`): Python through the AST, JS/TS through regex | `ast` or `regex` on each fact |
+| `tests` | test file name matches a source file (`name`), or the test imports it (`import`) | `name`, `import` |
+| `part_of` | `components[].paths` in `architecture.yaml` | glob |
+
+A `calls` fact is `file#caller -> file#callee`, both symbols the file really defines. Python resolves direct calls to imported
+names, `module.func()` through an import alias, and calls inside one file. JS/TS resolve named and namespace imports and take the
+nearest preceding exported symbol as the caller, so treat those as a heuristic (their facts carry `evidence: regex`). Calls at
+module level, calls through `self.method()` or an object, and calls into packages outside the workspace are not facts; `check`
+counts what it skipped under `call_edges_skipped`.
+
+`dependency-graph.json` keeps one `edges` list: `type: import` edges as before, plus `type: call` edges with `caller` and `name`.
+Readers that only want imports (the ranking graph walk, `repo-index focus` `imports`) filter on `type`, so ranking does not change.
 
 ## Authority
 
@@ -112,9 +133,26 @@ start with a letter; `is_a` has no cycle. `repo-spec validate` reports each prob
 A rule with a missing `from` or `to`, an unknown component, or an unsupported `effect` is skipped and listed under `warnings`.
 It never crashes the check.
 
+## Components
+
+`part_of` and component rules need `paths:` globs on each component in `.agents/architecture.yaml`:
+
+```yaml
+components:
+  - id: ui
+    paths:
+      - "src/ui/**"
+```
+
+- New repos: `repo-spec init` drafts this block from the top-level source directories (a conventional parent such as `src` or
+  `packages` is split one level further; test and dot directories are skipped). Review and rename it; it is `status: draft`.
+- Existing repos: `adlc5 context ontology suggest-components` prints the same draft. Paste what you want.
+- `check` warns about a component with no `paths`, a component whose paths match no indexed file, and files owned by several
+  components. It reports `files_per_component` and `source_files_without_component`.
+
 ## Limits
 
-- `part_of` and component rules need `paths:` globs on components in `architecture.yaml`. A component with none owns no files
-  (listed under `components_without_paths`).
-- Imports to packages outside the workspace are not facts (`external_or_unresolved_imports`).
-- `calls`, `implements`, `documents` and `cochanges` are declared but not yet produced by the index.
+- Imports into packages outside the workspace are not facts (`external_or_unresolved_imports`). Calls that cannot be resolved are
+  counted under `call_edges_skipped` (`module_level`, `unresolved`).
+- JS/TS call facts are a heuristic. Python call facts use the AST but do not follow `self.method()` or calls on objects.
+- `implements`, `documents` and `cochanges` are declared but not yet produced.

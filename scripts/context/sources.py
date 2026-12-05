@@ -167,7 +167,7 @@ def path_terms(rel: str) -> str:
 
 
 def load_code_index(workspace: Path) -> dict[str, Any]:
-    """Return {files, symbols, edges, tests_by_source}. Uses `.agent-cache/` when present, else builds in memory."""
+    """Return {files, symbols, edges (imports), calls, tests_by_source}. Uses `.agent-cache/` when present, else builds in memory."""
     cache = workspace / ".agent-cache"
     try:
         if (cache / "manifest.json").is_file() and not cache.is_symlink():
@@ -179,13 +179,19 @@ def load_code_index(workspace: Path) -> dict[str, Any]:
             spec.loader.exec_module(mod)  # type: ignore[union-attr]
             _, arts = mod.build_index(workspace, write=False)
     except Exception:
-        return {"files": [], "symbols": {}, "edges": [], "tests_by_source": {}, "tests": []}
+        return {"files": [], "symbols": {}, "edges": [], "calls": [], "tests_by_source": {}, "tests": []}
     files = [{"path": f["path"], "kind": f.get("kind", "source")} for m in arts["module-map.json"]["modules"] for f in m["files"]]
     symbols: dict[str, list[str]] = {}
+    defaults: dict[str, str] = {}  # file -> name of its `export default` symbol (JS/TS)
     for s in arts["symbols.json"]["symbols"]:
         symbols.setdefault(s["file"], []).append(s["name"])
-    return {"files": files, "symbols": symbols, "edges": arts["dependency-graph.json"]["edges"],
-            "tests_by_source": arts["test-map.json"]["by_source"], "tests": arts["test-map.json"]["tests"]}
+        if s.get("default"):
+            defaults[s["file"]] = s["name"]
+    all_edges = arts["dependency-graph.json"]["edges"]
+    # `edges` stays import-only (the ranking graph walk reads it); typed call edges are exposed separately.
+    return {"files": files, "symbols": symbols, "edges": [e for e in all_edges if e.get("type", "import") == "import"],
+            "calls": [e for e in all_edges if e.get("type") == "call"],
+            "defaults": defaults, "tests_by_source": arts["test-map.json"]["by_source"], "tests": arts["test-map.json"]["tests"]}
 
 
 def import_resolver(known: set[str]):

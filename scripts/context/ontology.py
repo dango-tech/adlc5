@@ -8,6 +8,7 @@ memory) and .agents/architecture.yaml; rules come from .agents/boundaries.yaml `
   ./scripts/adlc5 context ontology show  [--workspace DIR]            # merged ontology + where each part came from
   ./scripts/adlc5 context ontology facts [--workspace DIR]            # typed facts (subject, relation, object)
   ./scripts/adlc5 context ontology check [--workspace DIR] [--strict] # conformance + rule violations
+  ./scripts/adlc5 context ontology suggest-components [--workspace DIR]  # draft `components:` with paths for architecture.yaml
 
 `authority` (graphrag-toolkit's ontology_authority): off = facts as extracted; align = names folded through aliases,
 unknowns kept (default); strict = folded, and facts with an unknown relation, a domain/range mismatch or a rule
@@ -203,8 +204,11 @@ def extract_facts(workspace: Path, index: dict | None = None) -> tuple[list[dict
     index = index if index is not None else sources.load_code_index(workspace)
     facts: list[dict[str, str]] = []
 
-    def add(subject: str, stype: str, relation: str, obj: str, otype: str) -> None:
-        facts.append({"subject": subject, "subject_type": stype, "relation": relation, "object": obj, "object_type": otype})
+    def add(subject: str, stype: str, relation: str, obj: str, otype: str, evidence: str = "") -> None:
+        fact = {"subject": subject, "subject_type": stype, "relation": relation, "object": obj, "object_type": otype}
+        if evidence:
+            fact["evidence"] = evidence
+        facts.append(fact)
 
     tests = set(index.get("tests") or [])
     ftype = lambda rel: "Test" if rel in tests else "File"  # noqa: E731
@@ -217,22 +221,96 @@ def extract_facts(workspace: Path, index: dict | None = None) -> tuple[list[dict
             add(rel, ftype(rel), "defines", f"{rel}#{name}", "Symbol")
     resolve = sources.import_resolver(known)
     unresolved = 0
+    tested: set[tuple[str, str]] = set()
+    for src, test_files in sorted(index["tests_by_source"].items()):
+        for test in test_files:
+            tested.add((test, src))
+            add(test, "Test", "tests", src, ftype(src), "name")
     for edge in index["edges"]:
         target = resolve(edge["source"], edge["target"])
         if not target or target == edge["source"]:
             unresolved += 1
             continue
         add(edge["source"], ftype(edge["source"]), edge.get("type") or "import", target, ftype(target))
-    for src, test_files in sorted(index["tests_by_source"].items()):
-        for test in test_files:
-            add(test, "Test", "tests", src, ftype(src))
+        if edge["source"] in tests and target not in tests and (edge["source"], target) not in tested:
+            tested.add((edge["source"], target))
+            add(edge["source"], "Test", "tests", target, ftype(target), "import")
+    symbol_sets = {rel: set(names) for rel, names in index["symbols"].items()}
+    calls = skipped_module = skipped_unresolved = 0
+    for edge in index.get("calls") or []:
+        caller, name, src = edge.get("caller", ""), edge.get("name", ""), edge["source"]
+        if caller == "<module>":
+            skipped_module += 1
+            continue
+        target = src if edge["target"] == "" else resolve(src, edge["target"])
+        if name == "default" and target:
+            name = (index.get("defaults") or {}).get(target, name)
+        if not target or name not in symbol_sets.get(target, ()) or caller not in symbol_sets.get(src, ()):
+            skipped_unresolved += 1
+            continue
+        if (target, name) == (src, caller):
+            continue
+        calls += 1
+        add(f"{src}#{caller}", "Symbol", "calls", f"{target}#{name}", "Symbol", edge.get("evidence", ""))
     comps = components(workspace)
+    owners_by_file: dict[str, list[str]] = {}
     for rel in sorted(known):
-        for cid in owning_components(rel, comps):
+        owners = owning_components(rel, comps)
+        owners_by_file[rel] = owners
+        for cid in owners:
             add(rel, ftype(rel), "part_of", f"component:{cid}", "Component")
-    stats = {"external_or_unresolved_imports": unresolved, "components": len(comps),
-             "components_without_paths": sorted(c["id"] for c in comps if not c["paths"])}
+    per_component = {c["id"]: sum(1 for owners in owners_by_file.values() if c["id"] in owners) for c in comps}
+    source_files = [rel for rel in known if rel not in tests]
+    stats = {
+        "external_or_unresolved_imports": unresolved,
+        "call_edges": calls,
+        "call_edges_skipped": {"module_level": skipped_module, "unresolved": skipped_unresolved},
+        "components": len(comps),
+        "components_without_paths": sorted(c["id"] for c in comps if not c["paths"]),
+        "components_matching_no_files": sorted(cid for cid, n in per_component.items() if n == 0 and cid not in {
+            c["id"] for c in comps if not c["paths"]}),
+        "files_in_several_components": sorted(rel for rel, owners in owners_by_file.items() if len(owners) > 1)[:20],
+        "source_files_without_component": len([rel for rel in source_files if not owners_by_file[rel]]) if comps else None,
+        "files_per_component": dict(sorted(per_component.items())),
+    }
     return facts, stats
+
+
+SOURCE_PARENTS = {"src", "lib", "app", "apps", "packages", "services", "internal", "pkg", "cmd", "source"}
+TEST_DIRS = {"test", "tests", "spec", "specs", "__tests__"}
+
+
+def suggest_components(paths: list[str], limit: int = 25) -> list[dict[str, Any]]:
+    """Draft components from source paths: one per top-level directory; a conventional parent (src, packages ...)
+    is split one level further. Humans review the result; ids are the directory names."""
+    groups: dict[str, set[str]] = {}
+    for path in paths:
+        parts = path.split("/")
+        if len(parts) < 2 or parts[0].startswith(".") or parts[0] in TEST_DIRS or any(part in TEST_DIRS for part in parts[:-1]):
+            continue
+        if parts[0] in SOURCE_PARENTS and len(parts) >= 3:
+            groups.setdefault("/".join(parts[:2]), set()).add(parts[0])
+        else:
+            groups.setdefault(parts[0], set()).add(parts[0])
+    out = []
+    for key in sorted(groups)[:limit]:
+        out.append({"id": key.split("/")[-1] if "/" in key else key, "paths": [f"{key}/**"]})
+    seen: dict[str, int] = {}
+    for comp in out:  # an id shared by two parents (packages/api and services/api) gets the parent as a prefix
+        seen[comp["id"]] = seen.get(comp["id"], 0) + 1
+    for comp in out:
+        if seen[comp["id"]] > 1:
+            comp["id"] = comp["paths"][0][:-3].replace("/", "-")
+    return out
+
+
+def components_yaml(comps: list[dict[str, Any]]) -> list[str]:
+    lines = []
+    for comp in comps:
+        lines.append(f"  - id: {comp['id']}")
+        lines.append("    paths:")
+        lines.extend(f'      - "{p}"' for p in comp["paths"])
+    return lines
 
 
 # ---------- rules + check ----------
@@ -261,6 +339,7 @@ def rules(workspace: Path) -> tuple[list[dict[str, Any]], list[str]]:
 
 
 def _selects(node: str, selector: str, comps: list[dict[str, Any]], owners: dict[str, list[str]]) -> bool:
+    node = node.partition("#")[0]  # a symbol node is `file#name`; rules select files
     if selector.startswith("component:"):
         cid = selector.split(":", 1)[1]
         if node == selector:
@@ -331,6 +410,15 @@ def check(workspace: Path, *, strict: bool = False, index: dict | None = None) -
             continue
         kept.append(f)
     violations = [i for i in issues if i["kind"] == "rule"]
+    hints: list[str] = []
+    if stats["components"] == 0:
+        hints.append("no components in .agents/architecture.yaml; run `adlc5 context ontology suggest-components` for a draft")
+    for cid in stats["components_without_paths"]:
+        problems.append(f"component {cid}: no `paths` globs, so it owns no files")
+    for cid in stats["components_matching_no_files"]:
+        problems.append(f"component {cid}: its paths match no indexed file")
+    if stats["files_in_several_components"]:
+        problems.append(f"{len(stats['files_in_several_components'])}+ files belong to several components, e.g. {stats['files_in_several_components'][0]}")
     failed = authority == "strict" and bool(issues)
     return {
         "status": "error" if failed else ("warn" if issues or problems else "ok"),
@@ -345,13 +433,14 @@ def check(workspace: Path, *, strict: bool = False, index: dict | None = None) -
         "violation_count": len(violations),
         "nonconforming": [i for i in issues if i["kind"] != "rule"][:50],
         "warnings": problems,
+        "hints": hints,
         **stats,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=("show", "facts", "check"))
+    p.add_argument("action", choices=("show", "facts", "check", "suggest-components"))
     p.add_argument("--workspace", default=".")
     p.add_argument("--strict", action="store_true", help="check with authority strict (for CI), whatever the ontology says")
     args = p.parse_args(argv)
@@ -365,6 +454,12 @@ def main(argv: list[str] | None = None) -> int:
             load(workspace)
             facts, stats = extract_facts(workspace)
             print(json.dumps({"status": "ok", "facts": facts, **stats}, indent=2))
+            return 0
+        if args.action == "suggest-components":
+            paths = [f["path"] for f in sources.load_code_index(workspace)["files"] if f.get("kind") != "test"]
+            comps = suggest_components(paths)
+            print("components:" if comps else "components: []")
+            print("\n".join(components_yaml(comps)))
             return 0
         report = check(workspace, strict=args.strict)
     except OntologyError as exc:
