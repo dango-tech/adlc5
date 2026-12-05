@@ -55,7 +55,7 @@ class DecisionTests(unittest.TestCase):
             commit("a", D1, "Fix crash in cache (#1)", ["a.py"])])
         newest = max(facts, key=lambda f: f["valid_from"])
         self.assertEqual(newest["fixes"], ["a" * 40, "c" * 40])  # the fix and the revert, oldest first
-        self.assertEqual(facts[0]["fixes"], [])
+        self.assertEqual(facts[0]["fixes"], ["a" * 40])  # a fix PR is its own first fix
 
     def test_sweeps_and_non_pr_commits_make_no_facts(self):
         files = [f"f{i}.py" for i in range(decisions.MAX_FILES + 1)]
