@@ -116,6 +116,7 @@ sequenceDiagram
 | `adlc5 repo-spec init\|reconcile\|validate` | `scripts/repository-context.py` (tracked constitution under `.agents/`) |
 | `adlc5 repo-index build\|refresh\|check` | `scripts/repository-context.py` (gitignored intelligence) |
 | `adlc5 context ontology show\|facts\|check\|suggest-components` | `scripts/context/ontology.py` (entity/relation types, boundary rule check) |
+| `adlc5 context semantics build\|show\|stale\|set` | `scripts/context/semantics.py` (what files and symbols are for; opt-in search text) |
 | `adlc5 resolve-model` | `scripts/resolve-model.sh` |
 | `adlc5 patterns lookup` | `scripts/patterns/lookup.sh` (OKF ids/paths only) |
 | `adlc5 cleanup-features` | `scripts/cleanup-features.sh` (dry-run archive → `_archive/`; `--delete` permanent; archive writes OKF `FEATURE.md`) |

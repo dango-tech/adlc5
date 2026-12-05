@@ -156,3 +156,26 @@ components:
   counted under `call_edges_skipped` (`module_level`, `unresolved`).
 - JS/TS call facts are a heuristic. Python call facts use the AST but do not follow `self.method()` or calls on objects.
 - `implements`, `documents` and `cochanges` are declared but not yet produced.
+
+## Semantic layer
+
+The ontology says what kinds of things exist. The semantic layer says what each one is for, in words, so a task like "refunds
+against the ledger" can match code whose name never says so.
+
+```bash
+./scripts/adlc5 context semantics build        # writes .agent-cache/semantics.json
+./scripts/adlc5 context semantics show --path src/ledger.py
+./scripts/adlc5 context semantics stale        # descriptions written for an older version of the file
+./scripts/adlc5 context semantics set --path src/ledger.py --text "Matches refunds to the original charge"
+```
+
+| Tier | Source | Cost |
+|------|--------|------|
+| 0 | First line of each docstring (Python AST) or JSDoc block (JS/TS), for the file and its public symbols | none, deterministic |
+| 1 | A description you or a model store with `set`. It keeps the hash of the file it was written for, so a changed file makes it stale and it stops being searched | one short write per file |
+
+Nothing in the repo calls a model. A tool or agent writes tier 1 text and `stale` says which files need it again.
+
+`context assemble` adds this text to code-file search only when `ADLC5_SEMANTICS=1`. It is **off by default** because the replay
+eval did not support it: see [context-eval.md](../../docs/context-eval.md). Phase 4 tries it as a separate, lighter signal.
+

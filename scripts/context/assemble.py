@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -12,7 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import cards as cards_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, signals as signals_mod, sources  # noqa: E402
+from context import cards as cards_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
 from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
@@ -144,6 +145,7 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
         index = sources.load_code_index(workspace)
         if not index["files"]:
             warnings.append("repository index unavailable; code and test retrieval skipped")
+    sem = semantics.load(workspace)["files"] if index["files"] and os.environ.get("ADLC5_SEMANTICS", "0") == "1" else {}
     for f in index["files"]:
         rel = f["path"]
         source = "test" if f.get("kind") == "test" or rel in set(index["tests"]) else "code"
@@ -151,7 +153,7 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
             continue
         syms = index["symbols"].get(rel, [])
         cands.append({"kind": "file", "rel": rel, "source": source, "symbols": syms,
-                      "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)}"})
+                      "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)} {semantics.search_text(sem.get(rel))}"})
     return files, cands, index
 
 

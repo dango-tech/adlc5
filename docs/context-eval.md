@@ -171,3 +171,20 @@ Phase 2 adds typed graph facts: `call` edges in `dependency-graph.json`, import-
 
 Same 30 cases, strategy `learned`, all stages. Every number equals the phase 1 row: plan and implement 40.8% / 1148 tokens, verify and
 pr-review 34.1% / 998, specify 19.4% / 1954, tasks 31.8% / 1773, leaks 0 in every stage.
+
+## Semantic layer (opt-in, not enabled)
+
+Phase 3 adds `adlc5 context semantics ...` and, with `ADLC5_SEMANTICS=1`, appends each code file's docstring text to its BM25 search
+text. Raw results with it on: `docs/benchmarks/context-eval/stages-semantics-on-2026-12-05.json`. Same 30 cases, strategy `learned`.
+
+| Stage | Hit rate before | Hit rate with semantics | Tokens before | Tokens with semantics |
+|-------|-----------------|-------------------------|---------------|-----------------------|
+| specify | 19.4% | 19.4% | 1954 | 1954 |
+| plan, implement | 40.8% | 38.1% | 1148 | 1117 |
+| tasks | 31.8% | 32.6% | 1773 | 1645 |
+| verify, pr-review | 34.1% | 32.3% | 998 | 1032 |
+
+Leaks stay 0. Plan and verify lose 2 to 3 points, which breaks the rule of no hit-rate drop, so the flag stays off. The likely cause is
+that docstring words lengthen every file's search text and dilute the path and symbol matches that already work. Phase 4 tests
+semantics as its own score with a small weight instead of extra words in the same index. The default run is unchanged from the phase 2 row.
+
