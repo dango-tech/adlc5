@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import sys
 import time
@@ -145,15 +144,19 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
         index = sources.load_code_index(workspace)
         if not index["files"]:
             warnings.append("repository index unavailable; code and test retrieval skipped")
-    sem = semantics.load(workspace)["files"] if index["files"] and os.environ.get("ADLC5_SEMANTICS", "0") == "1" else {}
+    sem = semantics.load(workspace)["files"] if index["files"] and semantics.enabled() else {}
     for f in index["files"]:
         rel = f["path"]
         source = "test" if f.get("kind") == "test" or rel in set(index["tests"]) else "code"
         if source not in wanted or not scope.allow(rel):
             continue
         syms = index["symbols"].get(rel, [])
-        cands.append({"kind": "file", "rel": rel, "source": source, "symbols": syms,
-                      "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)} {semantics.live_search_text(workspace, rel, sem.get(rel))}"})
+        cand = {"kind": "file", "rel": rel, "source": source, "symbols": syms,
+                "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)}"}
+        words = semantics.live_search_text(workspace, rel, sem.get(rel))
+        if words:  # scored apart from the path and symbol words, then added on the same scale (see semantics.WEIGHT)
+            cand["sem_text"] = words
+        cands.append(cand)
     return files, cands, index
 
 
@@ -209,6 +212,10 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     query = tokenize(query_text)
     bm = BM25([tokenize(c["index_text"]) for c in cands])
     raw = bm.scores(query)
+    sem_idx = [i for i, c in enumerate(cands) if c.get("sem_text")]
+    if sem_idx and query:
+        for k, v in BM25([tokenize(cands[i]["sem_text"]) for i in sem_idx]).scores(query).items():
+            raw[sem_idx[k]] = raw.get(sem_idx[k], 0.0) + semantics.WEIGHT * v
     top = max(raw.values()) if raw else 0.0
     for i, cand in enumerate(cands):
         cand["raw"] = (raw.get(i, 0.0) / top) if top else 0.0
@@ -269,10 +276,19 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         if tgt and tgt != edge["source"]:
             outgoing.setdefault(edge["source"], []).append(tgt)
             incoming.setdefault(tgt, []).append(edge["source"])
+    # typed call edges do not add neighbours (a call needs an import); they say which imported files a seed really uses
+    called_by: dict[str, set[str]] = {}
+    calling: dict[str, set[str]] = {}
+    for edge in index.get("calls") or []:
+        tgt = resolve(edge["source"], edge["target"]) if edge["target"] else None
+        if tgt and tgt != edge["source"]:
+            called_by.setdefault(edge["source"], set()).add(tgt)
+            calling.setdefault(tgt, set()).add(edge["source"])
     for seed in seeds:
         rel = seed["rel"]
-        links = [(n, f"imported by seed {rel}") for n in sorted(set(outgoing.get(rel, [])))[:NEIGHBORS_PER_SEED]]
-        links += [(n, f"imports seed {rel}") for n in sorted(set(incoming.get(rel, [])))[:NEIGHBORS_PER_SEED]]
+        first = lambda used: (lambda n: (n not in used, n))  # noqa: E731  files with a call edge come first, then by name
+        links = [(n, f"imported by seed {rel}") for n in sorted(set(outgoing.get(rel, [])), key=first(called_by.get(rel, set())))[:NEIGHBORS_PER_SEED]]
+        links += [(n, f"imports seed {rel}") for n in sorted(set(incoming.get(rel, [])), key=first(calling.get(rel, set())))[:NEIGHBORS_PER_SEED]]
         links += [(n, f"test for seed {rel}") for n in sorted(index["tests_by_source"].get(rel, []))[:TESTS_PER_SEED]]
         for neighbor, why in links:
             cand = file_cands.get(neighbor)

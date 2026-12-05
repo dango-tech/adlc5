@@ -188,3 +188,41 @@ Leaks stay 0. Plan and verify lose 2 to 3 points, which breaks the rule of no hi
 that docstring words lengthen every file's search text and dilute the path and symbol matches that already work. Phase 4 tests
 semantics as its own score with a small weight instead of extra words in the same index. The default run is unchanged from the phase 2 row.
 
+## Phase 4: why phase 3 looked wrong, and what changed
+
+Phase 3 lost 2 to 3 points, against expectations. Findings:
+
+- **The signal helps ranking.** Truth code files had a median rank of 240 without docstring text, 96 merged into the search text, 20 with a separate score.
+- **The merge was the problem.** End-to-end replay, 30 cases, plan / verify hit rate:
+
+| Variant | Plan | Verify |
+|---------|------|--------|
+| Off | 40.8% | 34.1% |
+| Docstring words merged into the text (phase 3) | 38.1% | 32.3% |
+| Separate score on its own scale, weight 0.5 / 1.0 | 31.6% / 30.6% | 29.0% / 25.3% |
+| Separate score on the BM25 scale, weight 0.25 / 0.5 / 1.0 | 40.2 / 41.3 / 40.5% | 34.7 / 34.1 / 36.1% |
+
+  Scaling the docstring score by its own maximum makes the best docstring match look like a perfect match whatever it is, so wrong code
+  files push out right docs. Adding it on the same scale does not.
+- **Precision is the limit.** Taking the top 10 files per case by score alone, plain search picks 14 code files in 300 slots (64% right).
+  Docstrings raise that to 188 picks at weight 1.0, but only 15% are right. First docstring lines are too generic to choose a file.
+- **The eval caps the gain.** 62 of 234 truth files are code and 99 are docs, so a perfect code signal adds at most about 19 points. With 30
+  cases, one case moves the mean by up to 3 points.
+- **Eval bug fixed.** A replay snapshot has no `.agent-cache/`, so a cache-only flag would have done nothing. The eval now builds the
+  semantics cache in each snapshot when the flag is on.
+- **Not tested: model-written summaries.** Nothing in the repo calls a model. They are the likeliest lever, but this work does not show it.
+
+Phase 4 ships the calibrated weight (`semantics.WEIGHT = 0.5`) and makes `calls` edges order the graph walk's neighbours (files a seed
+really calls come before files it only imports, before the six-neighbour cap). Raw results:
+`docs/benchmarks/context-eval/stages-p4-calls-2026-12-05.json` (calls only) and `stages-p4-calls-sem-2026-12-05.json` (calls and semantics).
+
+| Stage | Phase 2 | Calls order | Calls order and semantics |
+|-------|---------|-------------|---------------------------|
+| specify | 19.4% / 1954 | 19.4% / 1954 | 19.4% / 1954 |
+| plan, implement | 40.8% / 1148 | 40.8% / 1148 | 41.3% / 1148 |
+| tasks | 31.8% / 1773 | 31.8% / 1773 | 31.6% / 1745 |
+| verify, pr-review | 34.1% / 998 | 34.1% / 998 | 34.1% / 1023 |
+
+Leaks 0. Call ordering changes nothing on this set, because few seeds import more than six files. Semantics move plan by +0.5 and tasks by
+-0.2, which is noise. The flag stays off by default: it needs a built cache and shows no gain here.
+
