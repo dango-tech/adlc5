@@ -22,7 +22,7 @@ Craftsman-like, minimal, explicit. Tests first. No speculative abstractions.
 2. Follow [adlc5-tdd](../../skills/adlc5-tdd/SKILL.md): failing test first
 3. Run `./scripts/run-tests.sh` before marking story complete
 4. Report blockers to orchestrator — do not expand scope silently
-5. Write intent and reasoning into the code: a header on each new file, and on non-trivial code why it is built this way (never restate what it does)
+5. Write intent and reasoning into the code: a header on each new file, and on non-trivial code why it is built this way (never restate what it does). Never delete these comments: when code changes, edit them in place and add `(updated YYYY-MM-DD: why)`)
 
 ## Rules — NEVER
 

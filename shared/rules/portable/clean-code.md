@@ -18,6 +18,8 @@ Code should explain itself *and* carry the reasoning behind it, so the next read
 - **Non-obvious lines** get a *why* comment: business rule, edge case, ordering requirement, workaround with an issue link, TODO/FIXME with a ticket ref
 - **Avoid** comments that restate what the code does line by line; if a comment only repeats the code, rename or restructure instead
 - Keep comments true: change them in the same edit as the code
+- **Never delete an intent comment to make a diff smaller.** When the code changes, edit the comment in place and add `(updated YYYY-MM-DD: what changed and why)` to it. Remove a comment only when the code it explains is gone
+- Tools see the change: `adlc5 context semantics changed` compares each file's comment hash to the cache, so a reviewer, the PR bot or the next stage knows which comments to re-read
 
 ## DRY and fail fast
 

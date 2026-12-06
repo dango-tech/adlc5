@@ -10,6 +10,7 @@ and `stale` lists what to describe again. Nothing here calls a model.
   ./scripts/adlc5 context semantics build [--workspace DIR]            # write .agent-cache/semantics.json (tier 0, keeps tier 1)
   ./scripts/adlc5 context semantics show  [--workspace DIR] [--path P] # what is recorded
   ./scripts/adlc5 context semantics stale [--workspace DIR]            # files whose tier 1 description is out of date
+  ./scripts/adlc5 context semantics changed [--workspace DIR]          # files whose comments or docstrings differ from the cache
   ./scripts/adlc5 context semantics set --path P --text "..."          # store a tier 1 description for the file as it is now
 
 `context assemble` adds the cached text to the search text of code files when `ADLC5_SEMANTICS=1` (off by default; see docs/context-eval.md); run `build` first. Guide: core/guides/ontology.md
@@ -157,7 +158,9 @@ def describe_text(rel: str, text: str) -> dict[str, Any] | None:
             summary = header
     if not summary and not symbols:
         return None
-    rec: dict[str, Any] = {"hash": digest(text), "summary": summary, "symbols": dict(sorted(symbols.items())[:SYMBOLS_PER_FILE])}
+    kept = dict(sorted(symbols.items())[:SYMBOLS_PER_FILE])
+    # `docs_hash` covers only the words a person wrote about the file, so a code edit that leaves them alone does not change it
+    rec: dict[str, Any] = {"hash": digest(text), "docs_hash": digest(json.dumps([summary, header, kept], sort_keys=True)), "summary": summary, "symbols": kept}
     if notes:
         rec["notes"] = notes
     return rec
@@ -236,6 +239,20 @@ def stale(workspace: Path, data: dict[str, Any] | None = None) -> list[str]:
     return out
 
 
+def changed(workspace: Path, data: dict[str, Any] | None = None) -> dict[str, list[str]]:
+    """Files whose comments or docstrings differ from the cache: `edited`, `added` (no record yet) and `removed` (all comments gone).
+
+    Lets a reviewer, the PR bot or a later stage re-read only the intent text that moved."""
+    data = data if data is not None else load(workspace)
+    old = data.get("files", {})
+    new = build(workspace)["files"]
+    return {
+        "edited": sorted(r for r in new if r in old and new[r].get("docs_hash") != old[r].get("docs_hash")),
+        "added": sorted(r for r in new if r not in old),
+        "removed": sorted(r for r in old if r not in new),
+    }
+
+
 def set_description(workspace: Path, rel: str, text: str) -> dict[str, Any]:
     body = sources.read_text(workspace, rel)
     if body is None:
@@ -281,7 +298,7 @@ def _write(path: Path, data: dict[str, Any]) -> None:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("action", choices=["build", "show", "stale", "set"])
+    p.add_argument("action", choices=["build", "show", "stale", "changed", "set"])
     p.add_argument("--workspace", default=".")
     p.add_argument("--path")
     p.add_argument("--text")
@@ -300,6 +317,8 @@ def main(argv: list[str] | None = None) -> int:
             if args.path:
                 data = {"files": {args.path: data["files"].get(args.path)}}
             print(json.dumps(data, indent=2, sort_keys=True))
+        elif args.action == "changed":
+            print(json.dumps(changed(workspace), indent=2))
         elif args.action == "stale":
             print(json.dumps({"stale": stale(workspace)}, indent=2))
         else:

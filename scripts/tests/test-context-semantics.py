@@ -64,6 +64,15 @@ class SemanticsTest(unittest.TestCase):
         self.assertEqual(rec["summary"], "Debounces saves so the editor does not flood the API.")
         self.assertEqual(rec["symbols"], {"save": "Wait 300ms: slower than typing, faster than a pause."})
 
+    def test_changed_reports_only_comment_edits(self) -> None:
+        semantics._write(self.ws / semantics.CACHE_REL, semantics.build(self.ws))
+        ledger = self.ws / "src" / "ledger.py"
+        ledger.write_text(ledger.read_text().replace("return x\n\ndef _private", "return x + 0\n\ndef _private"))  # code only
+        self.assertEqual(semantics.changed(self.ws), {"edited": [], "added": [], "removed": []})
+        ledger.write_text(ledger.read_text().replace("original charge.", "original charge (updated 2026-12-06: partial refunds)."))
+        write(self.ws / "src" / "new.py", "# Header: what this is for.\ndef f():\n    pass\n")
+        self.assertEqual(semantics.changed(self.ws), {"edited": ["src/ledger.py"], "added": ["src/new.py"], "removed": []})
+
     def test_files_with_nothing_to_say_are_left_out(self) -> None:
         data = semantics.build(self.ws)
         self.assertIn("src/ledger.py", data["files"])
