@@ -358,7 +358,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     # strong-signal ranking (pilot, off by default): files tied to fix/revert commits rank higher, and the files repaired
     # together with a strong seed are pulled in. Strong signals only come from git history and verifier failures.
     strong_added = 0
-    if strong_rank_enabled() and stage in STRONG_STAGES and "lessons" in memory:
+    if strong_rank_enabled() and stage in STRONG_STAGES:  # reads signals, not lesson cards, so `--disable lessons` leaves it on
         spaths = signals_mod.load_strong_paths(workspace)
         slinks = signals_mod.load_strong_links(workspace)
         rel_best = {}

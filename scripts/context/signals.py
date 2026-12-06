@@ -340,12 +340,13 @@ def load_strong_links(workspace: Path) -> dict[str, list[tuple[str, int]]]:
 
 
 def load_strong_paths(workspace: Path) -> dict[str, int]:
-    """path -> number of distinct strong commits (fix, revert, failure) that touched it."""
-    commits: dict[str, set[str]] = {}
+    """path -> number of distinct strong events (fix, revert, failure) that touched it. A strong signal with no commit
+    (a verifier failure) counts once per signal, so it raises rank too."""
+    events: dict[str, set[str]] = {}
     for s in load_store(workspace):
-        if is_strong(s) and s.get("commit"):
-            commits.setdefault(s["path"], set()).add(s["commit"])
-    return {p: len(c) for p, c in commits.items()}
+        if is_strong(s):
+            events.setdefault(s["path"], set()).add(s.get("commit") or s["id"])
+    return {p: len(c) for p, c in events.items()}
 
 
 def harvest(workspace: Path, until: str = "HEAD", telemetry: bool = True, imports: list[Path] | None = None,

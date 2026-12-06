@@ -34,6 +34,14 @@ class StrongRankTests(unittest.TestCase):
                 self.assertEqual(signals.load_strong_paths(ws), {"a.py": 2, "b.py": 1})
                 self.assertEqual(signals.load_strong_links(ws), {"a.py": [("b.py", 1)], "b.py": [("a.py", 1)]})
 
+    def test_verifier_failure_without_a_commit_counts(self):
+        with tempfile.TemporaryDirectory() as d:
+            row = signals.make_signal("verifier_fail", "a.py", "strong", "telemetry", "2026-01-01T00:00:00Z", stage="verify")
+            self.assertNotIn("commit", row)
+            with mock.patch.object(signals, "load_store", return_value=[row, sig("fix", "a.py", "c1")]):
+                self.assertTrue(signals.is_strong(row))
+                self.assertEqual(signals.load_strong_paths(Path(d)), {"a.py": 2})
+
     def _ws(self, tmp):
         ws = Path(tmp)
         body = "def render_widget(x):\n    return x\n"
@@ -43,10 +51,10 @@ class StrongRankTests(unittest.TestCase):
         signals.write_store(ws, [sig("fix", "src/beta.py", "c1"), sig("revert", "src/beta.py", "c2")])
         return ws
 
-    def _order(self, ws, stage, flag):
+    def _order(self, ws, stage, flag, disable=()):
         env = {"ADLC5_STRONG_RANK": "1" if flag else "0"}
         with mock.patch.dict(os.environ, env):
-            bundle = assemble.assemble(ws, stage, "render_widget", registry=None)
+            bundle = assemble.assemble(ws, stage, "render_widget", registry=None, disable=disable)
         return [i["path"] for i in bundle["items"] if i["path"].startswith("src/")]
 
     def test_boost_outranks_an_equal_file_on_plan_only(self):
@@ -55,6 +63,7 @@ class StrongRankTests(unittest.TestCase):
             self.assertEqual(self._order(ws, "plan", False)[:2], ["src/alpha.py", "src/beta.py"])  # tie: name order
             self.assertEqual(self._order(ws, "plan", True)[:2], ["src/beta.py", "src/alpha.py"])   # strong history wins
             self.assertEqual(self._order(ws, "verify", True)[:2], ["src/alpha.py", "src/beta.py"])  # verify is not boosted
+            self.assertEqual(self._order(ws, "plan", True, disable=("lessons",))[:2], ["src/beta.py", "src/alpha.py"])  # lesson cards off, flag on
 
 
 if __name__ == "__main__":
