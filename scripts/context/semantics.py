@@ -2,7 +2,8 @@
 """Semantic layer: what each file and symbol is for, in words, so a task can find code by meaning and not only by name.
 
 Tier 0 is deterministic and free: the first line of each docstring (Python, through the AST) or JSDoc block (JS/TS) for
-the file and for the symbols it defines. Tier 1 is optional: a short description of a file written by any tool or model
+the file and for the symbols it defines, with the comment block that opens a file and the comment directly above a
+function standing in where there is no docstring. Tier 1 is optional: a short description of a file written by any tool or model
 and stored with `set`. A description records the hash of the file it was written for, so a changed file marks it stale
 and `stale` lists what to describe again. Nothing here calls a model.
 
@@ -57,22 +58,68 @@ def digest(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
 
 
-def _python(text: str) -> tuple[str, dict[str, str]]:
+# Comment lines that carry no meaning for a reader: tool pragmas, encodings, licence headers.
+NOISE = re.compile(r"^(noqa|type:|pylint|pragma|fmt:|isort|mypy|eslint|prettier|@?ts-|copyright|spdx|-\*-|coding)", re.I)
+COMMENT_LINES = 2
+JS_EXPORT = re.compile(
+    r"^[ \t]*export\s+(?:default\s+)?(?:abstract\s+)?(?:async\s+)?(?:class|function|const|let|var|interface|type|enum)\s+([A-Za-z_$][\w$]*)",
+    re.MULTILINE,
+)
+
+
+def _comment_text(block: list[str]) -> str:
+    """The first meaningful lines of a comment block as one string; pragmas and licence lines are dropped."""
+    kept = []
+    for raw in block:
+        line = raw.strip().lstrip("#/ ").strip()
+        if line and not NOISE.match(line):
+            kept.append(line)
+    return " ".join(kept[:COMMENT_LINES])[: LINE_CHARS * 2]
+
+
+def _block_above(lines: list[str], idx: int, marker: str) -> list[str]:
+    """Contiguous comment lines directly above line `idx` (0-based): a comment on the code below it."""
+    block, i = [], idx - 1
+    while i >= 0 and lines[i].lstrip().startswith(marker):
+        block.append(lines[i])
+        i -= 1
+    return block[::-1]
+
+
+def _header_block(lines: list[str], marker: str) -> list[str]:
+    """The comment block that opens a file, after any shebang, encoding line or blank lines."""
+    i = 0
+    while i < len(lines) and (not lines[i].strip() or lines[i].startswith("#!")):
+        i += 1
+    block = []
+    while i < len(lines) and lines[i].lstrip().startswith(marker):
+        block.append(lines[i])
+        i += 1
+    return block
+
+
+def _python(text: str) -> tuple[str, str, dict[str, str]]:
+    """(summary, header comment, symbol docs): docstrings first, comments where there is no docstring."""
     try:
         tree = ast.parse(text)
     except (SyntaxError, ValueError):
-        return "", {}
+        return "", "", {}
+    lines = text.splitlines()
+    header = _comment_text(_header_block(lines, "#"))
     summary = _first_line(ast.get_docstring(tree))
     symbols: dict[str, str] = {}
     for node in tree.body:
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and not node.name.startswith("_"):
-            line = _first_line(ast.get_docstring(node))
+            first = min([node.lineno] + [d.lineno for d in node.decorator_list])
+            line = _first_line(ast.get_docstring(node)) or _comment_text(_block_above(lines, first - 1, "#"))
             if line:
                 symbols[node.name] = line
-    return summary, symbols
+    return summary, header, symbols
 
 
-def _javascript(text: str) -> tuple[str, dict[str, str]]:
+def _javascript(text: str) -> tuple[str, str, dict[str, str]]:
+    lines = text.splitlines()
+    header = _comment_text(_header_block(lines, "//"))
     summary, symbols = "", {}
     for n, m in enumerate(JSDOC.finditer(text)):
         line, name = _first_line(m.group(1)), m.group(2)
@@ -82,21 +129,38 @@ def _javascript(text: str) -> tuple[str, dict[str, str]]:
             symbols.setdefault(name, line)
         elif n == 0 and m.start() < 400 and not summary:
             summary = line
-    return summary, symbols
+    for m in JS_EXPORT.finditer(text):
+        name = m.group(1)
+        if name not in symbols:
+            line = _comment_text(_block_above(lines, text.count("\n", 0, m.start()), "//"))
+            if line:
+                symbols[name] = line
+    return summary, header, symbols
 
 
 def describe_text(rel: str, text: str) -> dict[str, Any] | None:
-    """Tier 0 record for one file, or None when there is nothing to say."""
+    """Tier 0 record for one file, or None when there is nothing to say.
+
+    `summary` is the docstring or JSDoc first line; with none, the opening comment block stands in for it. A header comment
+    that sits beside a docstring is kept as `notes`, since that is where the reason for a file tends to live."""
     if rel.endswith(PY_SUFFIX):
-        summary, symbols = _python(text)
+        summary, header, symbols = _python(text)
     elif rel.endswith(JS_SUFFIX):
-        summary, symbols = _javascript(text)
+        summary, header, symbols = _javascript(text)
     else:
         return None
+    notes = ""
+    if header:
+        if summary:
+            notes = header
+        else:
+            summary = header
     if not summary and not symbols:
         return None
-    kept = dict(sorted(symbols.items())[:SYMBOLS_PER_FILE])
-    return {"hash": digest(text), "summary": summary, "symbols": kept}
+    rec: dict[str, Any] = {"hash": digest(text), "summary": summary, "symbols": dict(sorted(symbols.items())[:SYMBOLS_PER_FILE])}
+    if notes:
+        rec["notes"] = notes
+    return rec
 
 
 def build(workspace: Path, files: list[str] | None = None, previous: dict[str, Any] | None = None) -> dict[str, Any]:
@@ -144,7 +208,7 @@ def search_text(record: dict[str, Any] | None, live_hash: str | None = None) -> 
     `live_hash` is the digest of the file as it is now; a description written for other content is left out."""
     if not record:
         return ""
-    parts = [record.get("summary", "")]
+    parts = [record.get("summary", ""), record.get("notes", "")]
     desc = record.get("description")
     if isinstance(desc, dict) and desc.get("hash") == (live_hash or record.get("hash")):
         parts.append(str(desc.get("text", "")))
@@ -184,6 +248,23 @@ def set_description(workspace: Path, rel: str, text: str) -> dict[str, Any]:
     data["tier"] = 1
     _write(path, data)
     return rec
+
+
+def attach_summaries(workspace: Path, data: dict[str, Any], summaries: dict[str, str]) -> int:
+    """Store `summaries` (path -> text) as tier 1 descriptions on `data`, hashed against the files as they are in `workspace`.
+
+    Used by the replay eval to test model-written summaries: each snapshot gets the text for the files it holds."""
+    n = 0
+    for rel, text in summaries.items():
+        body = sources.read_text(workspace, rel)
+        if body is None or not text:
+            continue
+        rec = data["files"].setdefault(rel, {"hash": digest(body), "summary": "", "symbols": {}})
+        rec["description"] = {"text": text.strip()[:400], "hash": digest(body)}
+        n += 1
+    if n:
+        data["tier"] = 1
+    return n
 
 
 def _cached(path: Path) -> dict[str, Any] | None:

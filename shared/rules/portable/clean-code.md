@@ -11,8 +11,13 @@ Tactical depth is in **R3** (`cc-functions-and-tests.mdc`) and `shared/docs/play
 
 ## Comment policy
 
-- **Avoid** comments that restate what the code does
-- **Use** comments for *why*, business rules, TODO/FIXME with ticket refs, workarounds with issue links
+Code should explain itself *and* carry the reasoning behind it, so the next reader does not need the PR to understand it.
+
+- **Every new file** opens with a short header (docstring, or `#` / `//` block): what the file is for and who calls it
+- **Every non-trivial function or class** says its intent and why it is built this way: the constraint it meets, the invariant it keeps, the alternative you rejected, the story or acceptance criterion it implements
+- **Non-obvious lines** get a *why* comment: business rule, edge case, ordering requirement, workaround with an issue link, TODO/FIXME with a ticket ref
+- **Avoid** comments that restate what the code does line by line; if a comment only repeats the code, rename or restructure instead
+- Keep comments true: change them in the same edit as the code
 
 ## DRY and fail fast
 
