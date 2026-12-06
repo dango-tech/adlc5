@@ -360,7 +360,7 @@ def annotate(rows: list[dict], cases: list[dict]) -> list[dict]:
         r["split"] = c.get("split")
         r["hit_rate_hidden"] = round(len(set(r["hit_files"]) & hidden) / len(hidden), 4) if hidden else None
         want = {f"{d['path']}@{d['commit']}" for d in labels.get("decisions", [])}
-        r["decision_recall"] = round(len(want & set(r.get("decision_cites", []))) / len(want), 4) if want and r.get("decision_items") else None
+        r["decision_recall"] = round(len(want & set(r.get("decision_cites", []))) / len(want), 4) if want and decisions_mod.enabled() else None
     return rows
 
 

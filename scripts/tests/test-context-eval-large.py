@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 import unittest
 from pathlib import Path
@@ -48,6 +49,8 @@ class LargeSet(unittest.TestCase):
             self.assertTrue(all(x["path"] in c["truth"] for x in lab["lessons"] + lab["decisions"]))
 
     def test_annotate_hidden_and_decision_recall(self):
+        os.environ["ADLC5_DECISIONS"] = "1"
+        self.addCleanup(os.environ.pop, "ADLC5_DECISIONS", None)
         case = {"id": "x", "task": "change a.py", "truth": ["src/a.py", "src/b.py"], "split": "tune",
                 "labels": {"mentioned": ["src/a.py"], "decisions": [{"path": "src/b.py", "commit": "abc"}], "lessons": []}}
         row = {"id": "x", "hit_files": ["src/a.py", "src/b.py"], "decision_items": 1, "decision_cites": ["src/b.py@abc"]}
@@ -57,7 +60,26 @@ class LargeSet(unittest.TestCase):
         row = {"id": "x", "hit_files": ["src/a.py"], "decision_items": 0}
         out = ev.annotate([row], [case])[0]
         self.assertEqual(out["hit_rate_hidden"], 0.0)
-        self.assertIsNone(out["decision_recall"])  # source off: not scored
+        self.assertEqual(out["decision_recall"], 0.0)  # source on, nothing surfaced: a miss, not n/a
+        os.environ.pop("ADLC5_DECISIONS")
+        self.assertIsNone(ev.annotate([dict(row)], [case])[0]["decision_recall"])  # source off: not scored
+
+    def test_heldout_truth_never_updates_learned_state(self):
+        chosen = self.cases[:4]
+        held = {chosen[1]["id"], chosen[2]["id"]}
+        cases = [dict(c, split="heldout" if c["id"] in held else "tune") for c in chosen]
+        seen = []
+        real = ev.learning.update_state
+
+        def spy(state, outcomes, *a, **k):
+            seen.extend(o["run_id"] for o in outcomes)
+            return real(state, outcomes, *a, **k)
+
+        ev.learning.update_state = spy
+        self.addCleanup(setattr, ev.learning, "update_state", real)
+        rows = ev.run_split(cases, ROOT, "learned", "plan", "heldout")
+        self.assertEqual(sorted(seen), sorted(c["id"] for c in cases if c["id"] not in held))
+        self.assertEqual({r["id"] for r in rows}, held)
 
     def test_select_cases(self):
         self.assertEqual(len(ev.select_cases(self.cases, "all")), len(self.cases))
