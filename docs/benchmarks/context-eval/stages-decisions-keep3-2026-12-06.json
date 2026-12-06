@@ -1,0 +1,2785 @@
+{
+  "schema_version": "1.0",
+  "stages": [
+    {
+      "schema_version": "1.0",
+      "phase": "C",
+      "strategy": "learned",
+      "stage": "plan",
+      "date": "2026-12-06",
+      "cases_file": "cases.json",
+      "cases_digest": "cc21a2de32f0",
+      "n_cases": 30,
+      "aggregate": {
+        "n": 30,
+        "late_cases": 15,
+        "hit_rate_late": 0.4101,
+        "hit_rate": {
+          "mean": 0.4234,
+          "median": 0.3333
+        },
+        "precision": {
+          "mean": 0.2022,
+          "median": 0.1909
+        },
+        "waste_rate": {
+          "mean": 0.6868,
+          "median": 0.7581
+        },
+        "tokens": {
+          "mean": 1292.3,
+          "median": 1279.0
+        },
+        "citation_rate": {
+          "mean": 1.0,
+          "median": 1.0
+        },
+        "wall_ms": {
+          "mean": 1619.7,
+          "median": 1521.7
+        },
+        "scope_leaks": 0,
+        "decision_items": 53,
+        "stale_decisions": 0,
+        "lesson_recall": 0.5433,
+        "lesson_cases": 20,
+        "hit_rate_reachable": 0.4234,
+        "reachable_cases": 30
+      },
+      "per_case": [
+        {
+          "id": "c-5783ecc9",
+          "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
+          "wall_ms": 1553.7,
+          "ct": 1792780417,
+          "version": "eval-00",
+          "factors": {},
+          "previous": {
+            "hit_rate": 0.2143,
+            "precision": 0.3,
+            "waste_rate": 0.4279,
+            "tokens": 1110
+          },
+          "default": {
+            "hit_rate": 0.2143,
+            "precision": 0.3,
+            "waste_rate": 0.4279,
+            "tokens": 1110
+          },
+          "hit_rate": 0.2143,
+          "precision": 0.3,
+          "waste_rate": 0.4279,
+          "tokens": 1110,
+          "items": 16,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 14,
+          "hit_files": [
+            "README.md",
+            "docs/agent-plugins.md",
+            "website/docs/releases.md"
+          ],
+          "reachable_files": 14,
+          "hit_rate_reachable": 0.2143
+        },
+        {
+          "id": "c-bd64a193",
+          "subject": "Publish plugin archives to GitHub Packages (#28)",
+          "wall_ms": 1293.0,
+          "ct": 1792781556,
+          "version": "eval-01",
+          "factors": {
+            "bm25_docs": 1.0,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.25,
+            "precision": 0.0909,
+            "waste_rate": 0.5941,
+            "tokens": 1350
+          },
+          "default": {
+            "hit_rate": 0.25,
+            "precision": 0.0909,
+            "waste_rate": 0.5941,
+            "tokens": 1350
+          },
+          "hit_rate": 0.25,
+          "precision": 0.1,
+          "waste_rate": 0.6322,
+          "tokens": 1490,
+          "items": 17,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 2,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 4,
+          "hit_files": [
+            "docs/agent-plugins.md"
+          ],
+          "reachable_files": 4,
+          "hit_rate_reachable": 0.25
+        },
+        {
+          "id": "c-09ab6ec0",
+          "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
+          "wall_ms": 1216.1,
+          "ct": 1792900060,
+          "version": "eval-02",
+          "factors": {
+            "bm25_docs": 1.0,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.2,
+            "waste_rate": 0.9855,
+            "tokens": 1449
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.1667,
+            "waste_rate": 0.9862,
+            "tokens": 1521
+          },
+          "hit_rate": 1.0,
+          "precision": 0.1818,
+          "waste_rate": 0.986,
+          "tokens": 1499,
+          "items": 17,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "hooks/pulse-band.tsx",
+            "scripts/tests/pulse-band.test.ts"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-bc075117",
+          "subject": "Add agent-product governance gate and guardrail guidance (#30)",
+          "wall_ms": 2600.1,
+          "ct": 1792906845,
+          "version": "eval-03",
+          "factors": {
+            "bm25_docs": 0.9,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.3333,
+            "precision": 0.4545,
+            "waste_rate": 0.5111,
+            "tokens": 1303
+          },
+          "default": {
+            "hit_rate": 0.4,
+            "precision": 0.5,
+            "waste_rate": 0.4277,
+            "tokens": 1176
+          },
+          "hit_rate": 0.3333,
+          "precision": 0.4545,
+          "waste_rate": 0.5111,
+          "tokens": 1303,
+          "items": 16,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 4,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 15,
+          "hit_files": [
+            "README.md",
+            "core/gates.yaml",
+            "core/guides/agent-orchestration.md",
+            "core/skill-registry.yaml",
+            "website/docs/reference.md"
+          ],
+          "reachable_files": 15,
+          "hit_rate_reachable": 0.3333
+        },
+        {
+          "id": "c-1df2b923",
+          "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
+          "wall_ms": 1522.7,
+          "ct": 1792956670,
+          "version": "eval-04",
+          "factors": {
+            "bm25_docs": 0.8892,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.3333,
+            "precision": 0.1538,
+            "waste_rate": 0.7269,
+            "tokens": 908
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.1667,
+            "waste_rate": 0.4473,
+            "tokens": 740
+          },
+          "hit_rate": 0.5,
+          "precision": 0.25,
+          "waste_rate": 0.6273,
+          "tokens": 982,
+          "items": 19,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6667,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/claude-usage.md",
+            "scripts/init-workspace.sh"
+          ],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.5
+        },
+        {
+          "id": "c-11528ee7",
+          "subject": "Release 5.2.0 (#33)",
+          "wall_ms": 1497.2,
+          "ct": 1792957279,
+          "version": "eval-05",
+          "factors": {
+            "bm25_docs": 0.871416,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.1
+          },
+          "previous": {
+            "hit_rate": 0.1364,
+            "precision": 0.3,
+            "waste_rate": 0.2724,
+            "tokens": 1303
+          },
+          "default": {
+            "hit_rate": 0.1818,
+            "precision": 0.3636,
+            "waste_rate": 0.249,
+            "tokens": 1301
+          },
+          "hit_rate": 0.1364,
+          "precision": 0.3,
+          "waste_rate": 0.1414,
+          "tokens": 1450,
+          "items": 17,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 22,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 22,
+          "hit_rate_reachable": 0.1364
+        },
+        {
+          "id": "c-22f1a9f1",
+          "subject": "Check release download docs against core/VERSION (#34)",
+          "wall_ms": 1701.2,
+          "ct": 1792962026,
+          "version": "eval-06",
+          "factors": {
+            "bm25_docs": 0.881098,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.173333
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.2,
+            "waste_rate": 0.9156,
+            "tokens": 1268
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.1538,
+            "waste_rate": 0.854,
+            "tokens": 733
+          },
+          "hit_rate": 1.0,
+          "precision": 0.1818,
+          "waste_rate": 0.9189,
+          "tokens": 1320,
+          "items": 19,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 2,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "scripts/tests/run-all.sh",
+            "scripts/tests/test-docs-site.py"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-3096626a",
+          "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
+          "wall_ms": 2537.0,
+          "ct": 1793166019,
+          "version": "eval-07",
+          "factors": {
+            "bm25_docs": 0.792989,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.056
+          },
+          "previous": {
+            "hit_rate": 0.0526,
+            "precision": 0.0833,
+            "waste_rate": 0.8211,
+            "tokens": 1593
+          },
+          "default": {
+            "hit_rate": 0.0526,
+            "precision": 0.1,
+            "waste_rate": 0.9714,
+            "tokens": 1538
+          },
+          "hit_rate": 0.0526,
+          "precision": 0.0833,
+          "waste_rate": 0.8155,
+          "tokens": 1545,
+          "items": 17,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 2,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 19,
+          "hit_files": [
+            "docs/pulse.md"
+          ],
+          "reachable_files": 19,
+          "hit_rate_reachable": 0.0526
+        },
+        {
+          "id": "c-29e5ae13",
+          "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
+          "wall_ms": 3300.9,
+          "ct": 1793167406,
+          "version": "eval-08",
+          "factors": {
+            "bm25_docs": 0.800198,
+            "bm25_code": 1.1,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 0.9504
+          },
+          "previous": {
+            "hit_rate": 0.5,
+            "precision": 0.2727,
+            "waste_rate": 0.9135,
+            "tokens": 1619
+          },
+          "default": {
+            "hit_rate": 0.1667,
+            "precision": 0.0833,
+            "waste_rate": 0.7738,
+            "tokens": 1353
+          },
+          "hit_rate": 0.3333,
+          "precision": 0.1818,
+          "waste_rate": 0.9283,
+          "tokens": 1618,
+          "items": 18,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.3333,
+          "strong_signals": 3,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [
+            "docs/evidence-completion.md",
+            "scripts/check-gates.py"
+          ],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.3333
+        },
+        {
+          "id": "c-290a1468",
+          "subject": "Document the high-risk file-anchor requirement (#38)",
+          "wall_ms": 3442.2,
+          "ct": 1793168476,
+          "version": "eval-09",
+          "factors": {
+            "bm25_docs": 0.770191,
+            "bm25_code": 1.21,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.04544
+          },
+          "previous": {
+            "hit_rate": 0.6667,
+            "precision": 0.1818,
+            "waste_rate": 0.5383,
+            "tokens": 1410
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.0833,
+            "waste_rate": 0.9138,
+            "tokens": 1357
+          },
+          "hit_rate": 0.6667,
+          "precision": 0.1667,
+          "waste_rate": 0.7131,
+          "tokens": 1506,
+          "items": 19,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 3,
+          "hit_files": [
+            "CHANGELOG.md",
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 3,
+          "hit_rate_reachable": 0.6667
+        },
+        {
+          "id": "c-6e9fec03",
+          "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
+          "wall_ms": 1712.1,
+          "ct": 1793168938,
+          "version": "eval-10",
+          "factors": {
+            "bm25_docs": 0.799073,
+            "bm25_code": 1.089,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.149984
+          },
+          "previous": {
+            "hit_rate": 0.8571,
+            "precision": 0.6,
+            "waste_rate": 0.1985,
+            "tokens": 1300
+          },
+          "default": {
+            "hit_rate": 0.5714,
+            "precision": 0.3333,
+            "waste_rate": 0.4279,
+            "tokens": 1234
+          },
+          "hit_rate": 0.7143,
+          "precision": 0.5556,
+          "waste_rate": 0.2361,
+          "tokens": 1186,
+          "items": 19,
+          "files": 9,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/evidence-completion.md",
+            "scripts/lib/completion_evidence.py",
+            "scripts/tests/run-all.sh",
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.7143
+        },
+        {
+          "id": "c-dbccf59c",
+          "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
+          "wall_ms": 1241.8,
+          "ct": 1793169336,
+          "version": "eval-11",
+          "factors": {
+            "bm25_docs": 0.791082,
+            "bm25_code": 1.07811,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.138484
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.0769,
+            "waste_rate": 0.7572,
+            "tokens": 1536
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.0714,
+            "waste_rate": 0.7581,
+            "tokens": 1542
+          },
+          "hit_rate": 1.0,
+          "precision": 0.0769,
+          "waste_rate": 0.7572,
+          "tokens": 1536,
+          "items": 19,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 1,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-c233e549",
+          "subject": "Release 5.3.0 (#41)",
+          "wall_ms": 1618.5,
+          "ct": 1793169514,
+          "version": "eval-12",
+          "factors": {
+            "bm25_docs": 0.820748,
+            "bm25_code": 1.07811,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.2,
+            "precision": 0.3077,
+            "waste_rate": 0.4638,
+            "tokens": 1214
+          },
+          "default": {
+            "hit_rate": 0.15,
+            "precision": 0.25,
+            "waste_rate": 0.5457,
+            "tokens": 1389
+          },
+          "hit_rate": 0.2,
+          "precision": 0.3077,
+          "waste_rate": 0.4638,
+          "tokens": 1214,
+          "items": 19,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "skills/tasks/SKILL.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.2
+        },
+        {
+          "id": "c-e8bc90ac",
+          "subject": "Release 5.3.1: attach packages to a draft release (#42)",
+          "wall_ms": 1047.8,
+          "ct": 1793196628,
+          "version": "eval-13",
+          "factors": {
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.15,
+            "precision": 0.3,
+            "waste_rate": 0.1564,
+            "tokens": 1471
+          },
+          "default": {
+            "hit_rate": 0.15,
+            "precision": 0.3,
+            "waste_rate": 0.3158,
+            "tokens": 1504
+          },
+          "hit_rate": 0.15,
+          "precision": 0.3,
+          "waste_rate": 0.171,
+          "tokens": 1497,
+          "items": 17,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.15
+        },
+        {
+          "id": "c-ab6c22f7",
+          "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
+          "wall_ms": 1260.1,
+          "ct": 1793287117,
+          "version": "eval-14",
+          "factors": {
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1222
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 960
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1241,
+          "items": 16,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [],
+          "reachable_files": 1,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-63aa2f85",
+          "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
+          "wall_ms": 1301.0,
+          "ct": 1793289424,
+          "version": "eval-15",
+          "factors": {
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1290
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 964
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1290,
+          "items": 16,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 4,
+          "hit_files": [],
+          "reachable_files": 4,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-3dd63c13",
+          "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
+          "wall_ms": 1420.0,
+          "ct": 1793980085,
+          "version": "eval-16",
+          "factors": {
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1222
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 913
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1237,
+          "items": 16,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [],
+          "reachable_files": 1,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-11ab80d9",
+          "subject": "feat: add quality governance and qualification evidence (#46)",
+          "wall_ms": 1323.3,
+          "ct": 1794111546,
+          "version": "eval-17",
+          "factors": {
+            "bm25_docs": 0.851526,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.1429,
+            "precision": 0.1,
+            "waste_rate": 0.9419,
+            "tokens": 1395
+          },
+          "default": {
+            "hit_rate": 0.2857,
+            "precision": 0.1818,
+            "waste_rate": 0.8011,
+            "tokens": 1262
+          },
+          "hit_rate": 0.1429,
+          "precision": 0.1,
+          "waste_rate": 0.9419,
+          "tokens": 1395,
+          "items": 17,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "README.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.1429
+        },
+        {
+          "id": "c-d2daae6f",
+          "subject": "chore: prepare 5.3.2 release (#47)",
+          "wall_ms": 980.5,
+          "ct": 1794237292,
+          "version": "eval-18",
+          "factors": {
+            "bm25_docs": 0.860987,
+            "bm25_code": 0.970299,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.15,
+            "precision": 0.2727,
+            "waste_rate": 0.2841,
+            "tokens": 880
+          },
+          "default": {
+            "hit_rate": 0.15,
+            "precision": 0.2727,
+            "waste_rate": 0.5042,
+            "tokens": 474
+          },
+          "hit_rate": 0.15,
+          "precision": 0.2727,
+          "waste_rate": 0.2674,
+          "tokens": 860,
+          "items": 17,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.15
+        },
+        {
+          "id": "c-e79b73ac",
+          "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
+          "wall_ms": 1635.6,
+          "ct": 1794749301,
+          "version": "eval-19",
+          "factors": {
+            "bm25_docs": 0.910186,
+            "bm25_code": 0.87327,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.2,
+            "waste_rate": 0.5011,
+            "tokens": 938
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.2,
+            "waste_rate": 0.5011,
+            "tokens": 938
+          },
+          "hit_rate": 1.0,
+          "precision": 0.2,
+          "waste_rate": 0.5011,
+          "tokens": 938,
+          "items": 17,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "README.md",
+            "website/docs/index.md"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-9c64f85e",
+          "subject": "Focus repository intelligence on affected paths (#50)",
+          "wall_ms": 1119.6,
+          "ct": 1795017724,
+          "version": "eval-20",
+          "factors": {
+            "bm25_docs": 0.910186,
+            "bm25_code": 0.87327,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.6,
+            "precision": 0.3,
+            "waste_rate": 0.9121,
+            "tokens": 1581
+          },
+          "default": {
+            "hit_rate": 0.4,
+            "precision": 0.2,
+            "waste_rate": 0.5772,
+            "tokens": 1315
+          },
+          "hit_rate": 0.6,
+          "precision": 0.3333,
+          "waste_rate": 0.7589,
+          "tokens": 1551,
+          "items": 16,
+          "files": 9,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "core/guides/repository-context.md",
+            "scripts/repository-context.py",
+            "skills/plan/SKILL.md"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.6
+        },
+        {
+          "id": "c-08607b68",
+          "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
+          "wall_ms": 980.9,
+          "ct": 1795018510,
+          "version": "eval-21",
+          "factors": {
+            "bm25_docs": 0.887431,
+            "bm25_code": 0.87327,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.5,
+            "precision": 0.0833,
+            "waste_rate": 0.9772,
+            "tokens": 1142
+          },
+          "default": {
+            "hit_rate": 0.5,
+            "precision": 0.0769,
+            "waste_rate": 0.966,
+            "tokens": 764
+          },
+          "hit_rate": 0.5,
+          "precision": 0.0833,
+          "waste_rate": 0.9772,
+          "tokens": 1142,
+          "items": 15,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 0,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "scripts/adlc5-mcp.py"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 0.5
+        },
+        {
+          "id": "c-73ed3aac",
+          "subject": "Show runner attempts in ADLC5 Pulse (#49)",
+          "wall_ms": 1520.6,
+          "ct": 1795019738,
+          "version": "eval-22",
+          "factors": {
+            "bm25_docs": 0.798688,
+            "bm25_code": 0.960597,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 1.024636
+          },
+          "previous": {
+            "hit_rate": 0.1667,
+            "precision": 0.0833,
+            "waste_rate": 0.787,
+            "tokens": 1601
+          },
+          "default": {
+            "hit_rate": 0.1667,
+            "precision": 0.0909,
+            "waste_rate": 0.7832,
+            "tokens": 1573
+          },
+          "hit_rate": 0.1667,
+          "precision": 0.0833,
+          "waste_rate": 0.7932,
+          "tokens": 1649,
+          "items": 19,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [
+            "docs/pulse.md"
+          ],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.1667
+        },
+        {
+          "id": "c-57559b8b",
+          "subject": "Run ADLC5 Git bootstrap without a model (#52)",
+          "wall_ms": 1636.3,
+          "ct": 1795024210,
+          "version": "eval-23",
+          "factors": {
+            "bm25_docs": 0.805949,
+            "bm25_code": 0.960597,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.922173
+          },
+          "previous": {
+            "hit_rate": 0.1538,
+            "precision": 0.2222,
+            "waste_rate": 0.9462,
+            "tokens": 1617
+          },
+          "default": {
+            "hit_rate": 0.0769,
+            "precision": 0.0769,
+            "waste_rate": 0.9821,
+            "tokens": 1566
+          },
+          "hit_rate": 0.1538,
+          "precision": 0.2,
+          "waste_rate": 0.9472,
+          "tokens": 1649,
+          "items": 19,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.2,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 13,
+          "hit_files": [
+            "scripts/lib/completion_evidence.py",
+            "scripts/runner/run.py"
+          ],
+          "reachable_files": 13,
+          "hit_rate_reachable": 0.1538
+        },
+        {
+          "id": "c-1748e45e",
+          "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
+          "wall_ms": 1623.4,
+          "ct": 1795038172,
+          "version": "eval-24",
+          "factors": {
+            "bm25_docs": 0.725355,
+            "bm25_code": 1.056656,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.983651
+          },
+          "previous": {
+            "hit_rate": 0.4,
+            "precision": 0.1538,
+            "waste_rate": 0.926,
+            "tokens": 1418
+          },
+          "default": {
+            "hit_rate": 0.4,
+            "precision": 0.1538,
+            "waste_rate": 0.7218,
+            "tokens": 1603
+          },
+          "hit_rate": 0.6,
+          "precision": 0.2308,
+          "waste_rate": 0.8966,
+          "tokens": 1257,
+          "items": 19,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.2,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.6
+        },
+        {
+          "id": "c-cba4aea1",
+          "subject": "Deduplicate shared ADLC5 verification context (#55)",
+          "wall_ms": 1861.8,
+          "ct": 1795068572,
+          "version": "eval-25",
+          "factors": {
+            "bm25_docs": 0.697722,
+            "bm25_code": 1.162321,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.082016
+          },
+          "previous": {
+            "hit_rate": 0.6667,
+            "precision": 0.1538,
+            "waste_rate": 0.9258,
+            "tokens": 1280
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.0769,
+            "waste_rate": 0.9449,
+            "tokens": 1398
+          },
+          "hit_rate": 0.6667,
+          "precision": 0.1667,
+          "waste_rate": 0.8809,
+          "tokens": 1268,
+          "items": 19,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 2,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 3,
+          "hit_files": [
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
+          ],
+          "reachable_files": 3,
+          "hit_rate_reachable": 0.6667
+        },
+        {
+          "id": "c-027ac230",
+          "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
+          "wall_ms": 1926.4,
+          "ct": 1795071006,
+          "version": "eval-26",
+          "factors": {
+            "bm25_docs": 0.62795,
+            "bm25_code": 1.278553,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.172184
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.4167,
+            "waste_rate": 0.5804,
+            "tokens": 1256
+          },
+          "default": {
+            "hit_rate": 0.6,
+            "precision": 0.25,
+            "waste_rate": 0.604,
+            "tokens": 1399
+          },
+          "hit_rate": 1.0,
+          "precision": 0.4167,
+          "waste_rate": 0.3955,
+          "tokens": 943,
+          "items": 19,
+          "files": 12,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/hosts.py",
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py",
+            "scripts/tests/test-runner-hosts.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-86024c54",
+          "subject": "Support Claude's native worker spending limit (#57)",
+          "wall_ms": 953.0,
+          "ct": 1795080406,
+          "version": "eval-27",
+          "factors": {
+            "bm25_docs": 0.599692,
+            "bm25_code": 1.291339,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.239166
+          },
+          "previous": {
+            "hit_rate": 0.8,
+            "precision": 0.3077,
+            "waste_rate": 0.6687,
+            "tokens": 818
+          },
+          "default": {
+            "hit_rate": 0.2,
+            "precision": 0.0714,
+            "waste_rate": 0.9358,
+            "tokens": 1277
+          },
+          "hit_rate": 0.6,
+          "precision": 0.2308,
+          "waste_rate": 0.4853,
+          "tokens": 1090,
+          "items": 19,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.6
+        },
+        {
+          "id": "c-f39e5cd2",
+          "subject": "Prepare the Codex desktop plugin package for submission (#51)",
+          "wall_ms": 1075.3,
+          "ct": 1795080894,
+          "version": "eval-28",
+          "factors": {
+            "bm25_docs": 0.583034,
+            "bm25_code": 1.255468,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.363082
+          },
+          "previous": {
+            "hit_rate": 0.4286,
+            "precision": 0.2308,
+            "waste_rate": 0.4613,
+            "tokens": 1110
+          },
+          "default": {
+            "hit_rate": 0.2857,
+            "precision": 0.2,
+            "waste_rate": 0.7733,
+            "tokens": 1129
+          },
+          "hit_rate": 0.4286,
+          "precision": 0.2308,
+          "waste_rate": 0.4613,
+          "tokens": 1110,
+          "items": 18,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6667,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "docs/agent-plugins.md",
+            "scripts/package-plugin.py",
+            "scripts/tests/run-all.sh"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.4286
+        },
+        {
+          "id": "c-c76d7ac8",
+          "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
+          "wall_ms": 1689.4,
+          "ct": 1795081521,
+          "version": "eval-29",
+          "factors": {
+            "bm25_docs": 0.583034,
+            "bm25_code": 1.255468,
+            "graph": 0.81,
+            "cochange": 0.9,
+            "lessons": 1.363082
+          },
+          "previous": {
+            "hit_rate": 0.1429,
+            "precision": 0.0769,
+            "waste_rate": 0.9686,
+            "tokens": 892
+          },
+          "default": {
+            "hit_rate": 0.5714,
+            "precision": 0.4,
+            "waste_rate": 0.2238,
+            "tokens": 1452
+          },
+          "hit_rate": 0.1429,
+          "precision": 0.0769,
+          "waste_rate": 0.9686,
+          "tokens": 892,
+          "items": 19,
+          "files": 13,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "docs/documentation-site.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.1429
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "phase": "C",
+      "strategy": "learned",
+      "stage": "verify",
+      "date": "2026-12-06",
+      "cases_file": "cases.json",
+      "cases_digest": "cc21a2de32f0",
+      "n_cases": 30,
+      "aggregate": {
+        "n": 30,
+        "late_cases": 15,
+        "hit_rate_late": 0.3606,
+        "hit_rate": {
+          "mean": 0.3567,
+          "median": 0.2321
+        },
+        "precision": {
+          "mean": 0.2312,
+          "median": 0.2222
+        },
+        "waste_rate": {
+          "mean": 0.6598,
+          "median": 0.7421
+        },
+        "tokens": {
+          "mean": 1130.3,
+          "median": 1124.5
+        },
+        "citation_rate": {
+          "mean": 1.0,
+          "median": 1.0
+        },
+        "wall_ms": {
+          "mean": 1671.2,
+          "median": 1508.2
+        },
+        "scope_leaks": 0,
+        "decision_items": 47,
+        "stale_decisions": 0,
+        "lesson_recall": 0.4867,
+        "lesson_cases": 20,
+        "hit_rate_reachable": 0.3567,
+        "reachable_cases": 30
+      },
+      "per_case": [
+        {
+          "id": "c-5783ecc9",
+          "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
+          "wall_ms": 1153.2,
+          "ct": 1792780417,
+          "version": "eval-00",
+          "factors": {},
+          "previous": {
+            "hit_rate": 0.2143,
+            "precision": 0.375,
+            "waste_rate": 0.3768,
+            "tokens": 1019
+          },
+          "default": {
+            "hit_rate": 0.2143,
+            "precision": 0.375,
+            "waste_rate": 0.3768,
+            "tokens": 1019
+          },
+          "hit_rate": 0.2143,
+          "precision": 0.375,
+          "waste_rate": 0.3768,
+          "tokens": 1019,
+          "items": 12,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 14,
+          "hit_files": [
+            "README.md",
+            "docs/agent-plugins.md",
+            "website/docs/releases.md"
+          ],
+          "reachable_files": 14,
+          "hit_rate_reachable": 0.2143
+        },
+        {
+          "id": "c-bd64a193",
+          "subject": "Publish plugin archives to GitHub Packages (#28)",
+          "wall_ms": 1130.4,
+          "ct": 1792781556,
+          "version": "eval-01",
+          "factors": {
+            "bm25_docs": 1.0,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.25,
+            "precision": 0.1429,
+            "waste_rate": 0.5471,
+            "tokens": 1210
+          },
+          "default": {
+            "hit_rate": 0.25,
+            "precision": 0.1429,
+            "waste_rate": 0.5471,
+            "tokens": 1210
+          },
+          "hit_rate": 0.25,
+          "precision": 0.1429,
+          "waste_rate": 0.6074,
+          "tokens": 1396,
+          "items": 13,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 2,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 4,
+          "hit_files": [
+            "docs/agent-plugins.md"
+          ],
+          "reachable_files": 4,
+          "hit_rate_reachable": 0.25
+        },
+        {
+          "id": "c-09ab6ec0",
+          "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
+          "wall_ms": 1024.2,
+          "ct": 1792900060,
+          "version": "eval-02",
+          "factors": {
+            "bm25_docs": 1.0,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.5,
+            "precision": 0.1429,
+            "waste_rate": 0.9915,
+            "tokens": 1293
+          },
+          "default": {
+            "hit_rate": 0.5,
+            "precision": 0.1429,
+            "waste_rate": 0.992,
+            "tokens": 1374
+          },
+          "hit_rate": 0.5,
+          "precision": 0.1429,
+          "waste_rate": 0.9915,
+          "tokens": 1293,
+          "items": 11,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "scripts/tests/pulse-band.test.ts"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 0.5
+        },
+        {
+          "id": "c-bc075117",
+          "subject": "Add agent-product governance gate and guardrail guidance (#30)",
+          "wall_ms": 3110.9,
+          "ct": 1792906845,
+          "version": "eval-03",
+          "factors": {
+            "bm25_docs": 0.9,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.2667,
+            "precision": 0.4,
+            "waste_rate": 0.5503,
+            "tokens": 1154
+          },
+          "default": {
+            "hit_rate": 0.2667,
+            "precision": 0.5,
+            "waste_rate": 0.4521,
+            "tokens": 1033
+          },
+          "hit_rate": 0.2667,
+          "precision": 0.4,
+          "waste_rate": 0.5503,
+          "tokens": 1154,
+          "items": 11,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 4,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 15,
+          "hit_files": [
+            "core/gates.yaml",
+            "core/guides/agent-orchestration.md",
+            "core/skill-registry.yaml",
+            "website/docs/reference.md"
+          ],
+          "reachable_files": 15,
+          "hit_rate_reachable": 0.2667
+        },
+        {
+          "id": "c-1df2b923",
+          "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
+          "wall_ms": 1540.3,
+          "ct": 1792956670,
+          "version": "eval-04",
+          "factors": {
+            "bm25_docs": 0.885,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.3333,
+            "precision": 0.2222,
+            "waste_rate": 0.6908,
+            "tokens": 802
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.2,
+            "waste_rate": 0.3172,
+            "tokens": 599
+          },
+          "hit_rate": 0.3333,
+          "precision": 0.2222,
+          "waste_rate": 0.6908,
+          "tokens": 802,
+          "items": 14,
+          "files": 9,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.3333,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [
+            "docs/claude-usage.md",
+            "scripts/init-workspace.sh"
+          ],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.3333
+        },
+        {
+          "id": "c-11528ee7",
+          "subject": "Release 5.2.0 (#33)",
+          "wall_ms": 1778.1,
+          "ct": 1792957279,
+          "version": "eval-05",
+          "factors": {
+            "bm25_docs": 0.853393,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.1364,
+            "precision": 0.4286,
+            "waste_rate": 0.1959,
+            "tokens": 1179
+          },
+          "default": {
+            "hit_rate": 0.1364,
+            "precision": 0.4286,
+            "waste_rate": 0.198,
+            "tokens": 1182
+          },
+          "hit_rate": 0.1364,
+          "precision": 0.4286,
+          "waste_rate": 0.1959,
+          "tokens": 1179,
+          "items": 12,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 22,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 22,
+          "hit_rate_reachable": 0.1364
+        },
+        {
+          "id": "c-22f1a9f1",
+          "subject": "Check release download docs against core/VERSION (#34)",
+          "wall_ms": 1584.0,
+          "ct": 1792962026,
+          "version": "eval-06",
+          "factors": {
+            "bm25_docs": 0.853393,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.25,
+            "waste_rate": 0.9056,
+            "tokens": 1134
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.2222,
+            "waste_rate": 0.8431,
+            "tokens": 682
+          },
+          "hit_rate": 1.0,
+          "precision": 0.25,
+          "waste_rate": 0.8913,
+          "tokens": 984,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 2,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "scripts/tests/run-all.sh",
+            "scripts/tests/test-docs-site.py"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-3096626a",
+          "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
+          "wall_ms": 2874.6,
+          "ct": 1793166019,
+          "version": "eval-07",
+          "factors": {
+            "bm25_docs": 0.768054,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.0526,
+            "precision": 0.125,
+            "waste_rate": 0.7914,
+            "tokens": 1366
+          },
+          "default": {
+            "hit_rate": 0.0526,
+            "precision": 0.1429,
+            "waste_rate": 0.9682,
+            "tokens": 1383
+          },
+          "hit_rate": 0.0526,
+          "precision": 0.125,
+          "waste_rate": 0.7914,
+          "tokens": 1366,
+          "items": 12,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 2,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 19,
+          "hit_files": [
+            "docs/pulse.md"
+          ],
+          "reachable_files": 19,
+          "hit_rate_reachable": 0.0526
+        },
+        {
+          "id": "c-29e5ae13",
+          "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
+          "wall_ms": 3381.2,
+          "ct": 1793167406,
+          "version": "eval-08",
+          "factors": {
+            "bm25_docs": 0.768054,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.1667,
+            "precision": 0.1429,
+            "waste_rate": 0.9821,
+            "tokens": 1399
+          },
+          "default": {
+            "hit_rate": 0.1667,
+            "precision": 0.125,
+            "waste_rate": 0.7471,
+            "tokens": 1210
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1448,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 3,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-290a1468",
+          "subject": "Document the high-risk file-anchor requirement (#38)",
+          "wall_ms": 3350.6,
+          "ct": 1793168476,
+          "version": "eval-09",
+          "factors": {
+            "bm25_docs": 0.768054,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.6667,
+            "precision": 0.2222,
+            "waste_rate": 0.5841,
+            "tokens": 1498
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.125,
+            "waste_rate": 0.9029,
+            "tokens": 1205
+          },
+          "hit_rate": 0.6667,
+          "precision": 0.2222,
+          "waste_rate": 0.5813,
+          "tokens": 1488,
+          "items": 14,
+          "files": 9,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 3,
+          "hit_files": [
+            "CHANGELOG.md",
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 3,
+          "hit_rate_reachable": 0.6667
+        },
+        {
+          "id": "c-6e9fec03",
+          "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
+          "wall_ms": 2021.7,
+          "ct": 1793168938,
+          "version": "eval-10",
+          "factors": {
+            "bm25_docs": 0.779026,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 1.0
+          },
+          "previous": {
+            "hit_rate": 0.5714,
+            "precision": 0.5714,
+            "waste_rate": 0.1667,
+            "tokens": 1176
+          },
+          "default": {
+            "hit_rate": 0.5714,
+            "precision": 0.5,
+            "waste_rate": 0.3823,
+            "tokens": 1143
+          },
+          "hit_rate": 0.5714,
+          "precision": 0.5714,
+          "waste_rate": 0.1667,
+          "tokens": 1176,
+          "items": 15,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/evidence-completion.md",
+            "scripts/tests/run-all.sh",
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.5714
+        },
+        {
+          "id": "c-dbccf59c",
+          "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
+          "wall_ms": 1103.8,
+          "ct": 1793169336,
+          "version": "eval-11",
+          "factors": {
+            "bm25_docs": 0.782921,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 1.0,
+            "lessons": 0.9875
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.0909,
+            "waste_rate": 0.7373,
+            "tokens": 1420
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.125,
+            "waste_rate": 0.7049,
+            "tokens": 1264
+          },
+          "hit_rate": 1.0,
+          "precision": 0.0909,
+          "waste_rate": 0.7373,
+          "tokens": 1420,
+          "items": 15,
+          "files": 11,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [
+            "website/docs/lifecycle.md"
+          ],
+          "reachable_files": 1,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-c233e549",
+          "subject": "Release 5.3.0 (#41)",
+          "wall_ms": 1678.1,
+          "ct": 1793169514,
+          "version": "eval-12",
+          "factors": {
+            "bm25_docs": 0.80529,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.15,
+            "precision": 0.375,
+            "waste_rate": 0.2037,
+            "tokens": 1070
+          },
+          "default": {
+            "hit_rate": 0.1,
+            "precision": 0.2857,
+            "waste_rate": 0.5278,
+            "tokens": 1186
+          },
+          "hit_rate": 0.15,
+          "precision": 0.375,
+          "waste_rate": 0.2037,
+          "tokens": 1070,
+          "items": 14,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.15
+        },
+        {
+          "id": "c-e8bc90ac",
+          "subject": "Release 5.3.1: attach packages to a draft release (#42)",
+          "wall_ms": 1312.3,
+          "ct": 1793196628,
+          "version": "eval-13",
+          "factors": {
+            "bm25_docs": 0.818711,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.15,
+            "precision": 0.4286,
+            "waste_rate": 0.0794,
+            "tokens": 1348
+          },
+          "default": {
+            "hit_rate": 0.15,
+            "precision": 0.3333,
+            "waste_rate": 0.3056,
+            "tokens": 1404
+          },
+          "hit_rate": 0.15,
+          "precision": 0.4286,
+          "waste_rate": 0.0794,
+          "tokens": 1348,
+          "items": 12,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.15
+        },
+        {
+          "id": "c-ab6c22f7",
+          "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
+          "wall_ms": 1248.6,
+          "ct": 1793287117,
+          "version": "eval-14",
+          "factors": {
+            "bm25_docs": 0.818711,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1119
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 904
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1105,
+          "items": 11,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [],
+          "reachable_files": 1,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-63aa2f85",
+          "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
+          "wall_ms": 1144.6,
+          "ct": 1793289424,
+          "version": "eval-15",
+          "factors": {
+            "bm25_docs": 0.818711,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1204
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 877
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1223,
+          "items": 12,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 4,
+          "hit_files": [],
+          "reachable_files": 4,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-3dd63c13",
+          "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
+          "wall_ms": 1390.2,
+          "ct": 1793980085,
+          "version": "eval-16",
+          "factors": {
+            "bm25_docs": 0.818711,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 1104
+          },
+          "default": {
+            "hit_rate": 0.0,
+            "precision": 0.0,
+            "waste_rate": 1.0,
+            "tokens": 817
+          },
+          "hit_rate": 0.0,
+          "precision": 0.0,
+          "waste_rate": 1.0,
+          "tokens": 1104,
+          "items": 11,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 1,
+          "hit_files": [],
+          "reachable_files": 1,
+          "hit_rate_reachable": 0.0
+        },
+        {
+          "id": "c-11ab80d9",
+          "subject": "feat: add quality governance and qualification evidence (#46)",
+          "wall_ms": 1159.3,
+          "ct": 1794111546,
+          "version": "eval-17",
+          "factors": {
+            "bm25_docs": 0.818711,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.1429,
+            "precision": 0.125,
+            "waste_rate": 0.9481,
+            "tokens": 1021
+          },
+          "default": {
+            "hit_rate": 0.1429,
+            "precision": 0.125,
+            "waste_rate": 0.7837,
+            "tokens": 1128
+          },
+          "hit_rate": 0.1429,
+          "precision": 0.125,
+          "waste_rate": 0.9481,
+          "tokens": 1021,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "README.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.1429
+        },
+        {
+          "id": "c-d2daae6f",
+          "subject": "chore: prepare 5.3.2 release (#47)",
+          "wall_ms": 1153.8,
+          "ct": 1794237292,
+          "version": "eval-18",
+          "factors": {
+            "bm25_docs": 0.830407,
+            "bm25_code": 1.0,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.15,
+            "precision": 0.4286,
+            "waste_rate": 0.2464,
+            "tokens": 686
+          },
+          "default": {
+            "hit_rate": 0.1,
+            "precision": 0.2857,
+            "waste_rate": 0.4747,
+            "tokens": 396
+          },
+          "hit_rate": 0.15,
+          "precision": 0.4286,
+          "waste_rate": 0.2464,
+          "tokens": 686,
+          "items": 13,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 1,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 20,
+          "hit_files": [
+            "CHANGELOG.md",
+            "docs/agent-plugins.md",
+            "website/docs/downloads.md"
+          ],
+          "reachable_files": 20,
+          "hit_rate_reachable": 0.15
+        },
+        {
+          "id": "c-e79b73ac",
+          "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
+          "wall_ms": 2018.4,
+          "ct": 1794749301,
+          "version": "eval-19",
+          "factors": {
+            "bm25_docs": 0.892688,
+            "bm25_code": 0.9,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 1.0,
+            "precision": 0.25,
+            "waste_rate": 0.4526,
+            "tokens": 855
+          },
+          "default": {
+            "hit_rate": 1.0,
+            "precision": 0.2222,
+            "waste_rate": 0.474,
+            "tokens": 846
+          },
+          "hit_rate": 1.0,
+          "precision": 0.25,
+          "waste_rate": 0.4526,
+          "tokens": 855,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "README.md",
+            "website/docs/index.md"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-9c64f85e",
+          "subject": "Focus repository intelligence on affected paths (#50)",
+          "wall_ms": 1399.4,
+          "ct": 1795017724,
+          "version": "eval-20",
+          "factors": {
+            "bm25_docs": 0.892688,
+            "bm25_code": 0.9,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.4,
+            "precision": 0.2857,
+            "waste_rate": 0.7753,
+            "tokens": 1433
+          },
+          "default": {
+            "hit_rate": 0.4,
+            "precision": 0.2857,
+            "waste_rate": 0.5367,
+            "tokens": 1200
+          },
+          "hit_rate": 0.2,
+          "precision": 0.1667,
+          "waste_rate": 0.7988,
+          "tokens": 1446,
+          "items": 12,
+          "files": 6,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "core/guides/repository-context.md"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.2
+        },
+        {
+          "id": "c-08607b68",
+          "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
+          "wall_ms": 1046.8,
+          "ct": 1795018510,
+          "version": "eval-21",
+          "factors": {
+            "bm25_docs": 0.892688,
+            "bm25_code": 0.9,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.5,
+            "precision": 0.1,
+            "waste_rate": 0.975,
+            "tokens": 1041
+          },
+          "default": {
+            "hit_rate": 0.5,
+            "precision": 0.1,
+            "waste_rate": 0.9628,
+            "tokens": 698
+          },
+          "hit_rate": 0.5,
+          "precision": 0.1,
+          "waste_rate": 0.9669,
+          "tokens": 786,
+          "items": 11,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 0,
+          "stale_decisions": 0,
+          "truth_files": 2,
+          "hit_files": [
+            "scripts/adlc5-mcp.py"
+          ],
+          "reachable_files": 2,
+          "hit_rate_reachable": 0.5
+        },
+        {
+          "id": "c-73ed3aac",
+          "subject": "Show runner attempts in ADLC5 Pulse (#49)",
+          "wall_ms": 1476.0,
+          "ct": 1795019738,
+          "version": "eval-22",
+          "factors": {
+            "bm25_docs": 0.80342,
+            "bm25_code": 0.99,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.1667,
+            "precision": 0.125,
+            "waste_rate": 0.747,
+            "tokens": 1348
+          },
+          "default": {
+            "hit_rate": 0.1667,
+            "precision": 0.125,
+            "waste_rate": 0.7677,
+            "tokens": 1468
+          },
+          "hit_rate": 0.1667,
+          "precision": 0.125,
+          "waste_rate": 0.747,
+          "tokens": 1348,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 6,
+          "hit_files": [
+            "docs/pulse.md"
+          ],
+          "reachable_files": 6,
+          "hit_rate_reachable": 0.1667
+        },
+        {
+          "id": "c-57559b8b",
+          "subject": "Run ADLC5 Git bootstrap without a model (#52)",
+          "wall_ms": 1552.5,
+          "ct": 1795024210,
+          "version": "eval-23",
+          "factors": {
+            "bm25_docs": 0.80342,
+            "bm25_code": 0.99,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.88875
+          },
+          "previous": {
+            "hit_rate": 0.1538,
+            "precision": 0.2857,
+            "waste_rate": 0.9411,
+            "tokens": 1476
+          },
+          "default": {
+            "hit_rate": 0.0769,
+            "precision": 0.1111,
+            "waste_rate": 0.9808,
+            "tokens": 1456
+          },
+          "hit_rate": 0.1538,
+          "precision": 0.2857,
+          "waste_rate": 0.9409,
+          "tokens": 1473,
+          "items": 14,
+          "files": 7,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.2,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 13,
+          "hit_files": [
+            "scripts/lib/completion_evidence.py",
+            "scripts/runner/run.py"
+          ],
+          "reachable_files": 13,
+          "hit_rate_reachable": 0.1538
+        },
+        {
+          "id": "c-1748e45e",
+          "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
+          "wall_ms": 1921.0,
+          "ct": 1795038172,
+          "version": "eval-24",
+          "factors": {
+            "bm25_docs": 0.723078,
+            "bm25_code": 1.089,
+            "graph": 1.0,
+            "cochange": 0.9,
+            "lessons": 0.955406
+          },
+          "previous": {
+            "hit_rate": 0.4,
+            "precision": 0.25,
+            "waste_rate": 0.8716,
+            "tokens": 1254
+          },
+          "default": {
+            "hit_rate": 0.4,
+            "precision": 0.2222,
+            "waste_rate": 0.7017,
+            "tokens": 1495
+          },
+          "hit_rate": 0.4,
+          "precision": 0.2,
+          "waste_rate": 0.9082,
+          "tokens": 1144,
+          "items": 15,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.2,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/run.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.4
+        },
+        {
+          "id": "c-cba4aea1",
+          "subject": "Deduplicate shared ADLC5 verification context (#55)",
+          "wall_ms": 1788.7,
+          "ct": 1795068572,
+          "version": "eval-25",
+          "factors": {
+            "bm25_docs": 0.723078,
+            "bm25_code": 1.1616,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.050946
+          },
+          "previous": {
+            "hit_rate": 0.6667,
+            "precision": 0.2,
+            "waste_rate": 0.9056,
+            "tokens": 1144
+          },
+          "default": {
+            "hit_rate": 0.3333,
+            "precision": 0.1111,
+            "waste_rate": 0.9401,
+            "tokens": 1286
+          },
+          "hit_rate": 0.6667,
+          "precision": 0.25,
+          "waste_rate": 0.848,
+          "tokens": 1079,
+          "items": 14,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 1.0,
+          "strong_signals": 2,
+          "decision_items": 1,
+          "stale_decisions": 0,
+          "truth_files": 3,
+          "hit_files": [
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
+          ],
+          "reachable_files": 3,
+          "hit_rate_reachable": 0.6667
+        },
+        {
+          "id": "c-027ac230",
+          "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
+          "wall_ms": 1915.8,
+          "ct": 1795071006,
+          "version": "eval-26",
+          "factors": {
+            "bm25_docs": 0.650771,
+            "bm25_code": 1.27776,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.114003
+          },
+          "previous": {
+            "hit_rate": 0.8,
+            "precision": 0.5,
+            "waste_rate": 0.4597,
+            "tokens": 1079
+          },
+          "default": {
+            "hit_rate": 0.6,
+            "precision": 0.3333,
+            "waste_rate": 0.5933,
+            "tokens": 1286
+          },
+          "hit_rate": 1.0,
+          "precision": 0.5556,
+          "waste_rate": 0.2062,
+          "tokens": 805,
+          "items": 15,
+          "files": 9,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.8,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/hosts.py",
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py",
+            "scripts/tests/test-runner-hosts.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 1.0
+        },
+        {
+          "id": "c-86024c54",
+          "subject": "Support Claude's native worker spending limit (#57)",
+          "wall_ms": 1044.9,
+          "ct": 1795080406,
+          "version": "eval-27",
+          "factors": {
+            "bm25_docs": 0.614979,
+            "bm25_code": 1.322482,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.169703
+          },
+          "previous": {
+            "hit_rate": 0.8,
+            "precision": 0.3333,
+            "waste_rate": 0.7725,
+            "tokens": 945
+          },
+          "default": {
+            "hit_rate": 0.2,
+            "precision": 0.1,
+            "waste_rate": 0.9308,
+            "tokens": 1185
+          },
+          "hit_rate": 0.6,
+          "precision": 0.3,
+          "waste_rate": 0.4575,
+          "tokens": 977,
+          "items": 15,
+          "files": 10,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.6,
+          "strong_signals": 5,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 5,
+          "hit_files": [
+            "docs/running.md",
+            "scripts/runner/run.py",
+            "scripts/tests/test-runner-core.py"
+          ],
+          "reachable_files": 5,
+          "hit_rate_reachable": 0.6
+        },
+        {
+          "id": "c-f39e5cd2",
+          "subject": "Prepare the Codex desktop plugin package for submission (#51)",
+          "wall_ms": 1188.4,
+          "ct": 1795080894,
+          "version": "eval-28",
+          "factors": {
+            "bm25_docs": 0.604729,
+            "bm25_code": 1.278399,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.286673
+          },
+          "previous": {
+            "hit_rate": 0.2857,
+            "precision": 0.25,
+            "waste_rate": 0.4459,
+            "tokens": 933
+          },
+          "default": {
+            "hit_rate": 0.1429,
+            "precision": 0.1429,
+            "waste_rate": 0.7749,
+            "tokens": 1013
+          },
+          "hit_rate": 0.2857,
+          "precision": 0.25,
+          "waste_rate": 0.4459,
+          "tokens": 933,
+          "items": 13,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": 0.0,
+          "strong_signals": 3,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "docs/agent-plugins.md",
+            "scripts/package-plugin.py"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.2857
+        },
+        {
+          "id": "c-c76d7ac8",
+          "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
+          "wall_ms": 1643.0,
+          "ct": 1795081521,
+          "version": "eval-29",
+          "factors": {
+            "bm25_docs": 0.604729,
+            "bm25_code": 1.278399,
+            "graph": 0.9,
+            "cochange": 0.9,
+            "lessons": 1.286673
+          },
+          "previous": {
+            "hit_rate": 0.1429,
+            "precision": 0.125,
+            "waste_rate": 0.9641,
+            "tokens": 781
+          },
+          "default": {
+            "hit_rate": 0.4286,
+            "precision": 0.375,
+            "waste_rate": 0.2034,
+            "tokens": 1357
+          },
+          "hit_rate": 0.1429,
+          "precision": 0.125,
+          "waste_rate": 0.9641,
+          "tokens": 781,
+          "items": 15,
+          "files": 8,
+          "citation_rate": 1.0,
+          "scope_leaks": 0,
+          "lesson_recall": null,
+          "strong_signals": 0,
+          "decision_items": 2,
+          "stale_decisions": 0,
+          "truth_files": 7,
+          "hit_files": [
+            "docs/documentation-site.md"
+          ],
+          "reachable_files": 7,
+          "hit_rate_reachable": 0.1429
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{"commit": "f36140f2d9de8c181ca29e0f3208c92e429baf32", "why": "to measure whether dated, supersedable decision memory improves lesson recall; kept off by default because the recall gate failed"}
+{"commit": "d4134c744b08d2e2056851ee9d98b6ffd6b93fea", "why": "so code comments and model-written summaries can be searched as intent; the comment policy makes agents keep comments current"}
+{"commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c", "why": "docstring weight was mis-scaled and the eval cache missed snapshots, so ranking and measurement were both off"}
+{"commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5", "why": "code is found only by path and symbol names; docstring text adds meaning to search"}
+{"commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024", "why": "the graph only knew imports; calls, tests and part_of edges give ranking better neighbours"}
+{"commit": "3eb0128385fd1b7e470bf22cce0c5d9f96871f6a", "why": "the context layer needed a declared vocabulary of entity types and rules so facts can be validated"}
+{"commit": "936c1af68ad09450827c407db2fc360a924bdfef", "why": "memory sources lifted plan hit rate and cut tokens on the 30-case eval, so plan now uses them"}
+{"commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de", "why": "every stage should get the same ranked bundle and be scored separately, since stages reach different files"}
+{"commit": "2b755344cadbba03f1091902aca9d1f7054655c2", "why": "first run in a repo had no lessons; building memory at setup makes the first bundle useful"}
+{"commit": "3e1754645166b28d2f016ef3cfd83f8a9f5c55f4", "why": "users could not see what the context bundle does or how well it performs"}
+{"commit": "ca29eebe86cd0a79cbf9e2fbe8f2d260578b5403", "why": "agents read whole constitution files; a ranked, budgeted, cited bundle cuts tokens while keeping scope walls"}
+{"commit": "c76d7ac855a2634e3c6a297431bfcfd9cfb9c114", "why": "engineers needed a guided picture of the feature workflow on the site and wiki"}
+{"commit": "86024c548e6a87633bcc7a6e742e76802ac00ddc", "why": "Claude's native worker spending limit should stop runs instead of being ignored"}
+{"commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7", "why": "supervised runs burned tokens without a stop; a token budget pauses launches"}
+{"commit": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68", "why": "stories repeated the same verification context, wasting tokens"}
+{"commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d", "why": "unbounded workers lost interrupted changes; bounds and preservation make runs recoverable"}
+{"commit": "57559b8b77529ceb916710c269a142fc38e4bcf5", "why": "git bootstrap needs no model, so it runs deterministically to save tokens"}
+{"commit": "73ed3aacdf60cafbc0fc4f73cfdb9a70dbaf3ebd", "why": "users could not see runner attempts or why a runner stopped in Pulse"}
+{"commit": "9c64f85e7493cc1c94b883285a3dec470349af8e", "why": "planning read too much of the repo; focusing on affected paths narrows context"}
+{"commit": "11ab80d9e52ca53e4c9c3304037a1f7fd81aeb25", "why": "qualification evidence and quality governance were missing; the release needed it"}
+{"commit": "e8bc90acba189453b65338badd59607886fa6956", "why": "immutable releases refuse assets added after publishing, so packages attach to a draft first"}
+{"commit": "c233e549adf560fe6ae5434b92bfc9d0a6ff9b1b", "why": "release 5.3.0 ships the work merged since 5.2.0"}
+{"commit": "dbccf59c4d2d87b4b06d4b4755809288ac538fa3", "why": "error text wrongly said a file anchor cannot be added after Implement starts"}
+{"commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28", "why": "a high-risk feature with only command anchors could never pass pr-ready; a human-approved file anchor fixes it"}
+{"commit": "290a1468f37f2c88811ec754c8f8c648bb9e3316", "why": "documented the high-risk file-anchor requirement so users are not surprised by the lock failure"}
+{"commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf", "why": "anchors lock must fail when a high-risk feature has no file anchor, otherwise the gap hides until pr-ready"}
+{"commit": "3096626a7b136ea5bac7c4b34ba430c1919cde6c", "why": "runs burned tokens through inline builds and short polling; Pulse now shows real usage"}
+{"commit": "22f1a9f11a938fd5f22c9e482a62300062782a34", "why": "release downloads docs drifted from core/VERSION because bumps were manual"}
+{"commit": "11528ee7aa984b62546a63b8c599022dbe1f8195", "why": "release 5.2.0 bumps manifests and downloads to ship merged work"}
+{"commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31", "why": "hooks ran twice inside the ADLC5 repo because the template lived in .claude/settings.json"}
+{"commit": "bc0751176fdd21f63eee1ca7bd1366a67aa19585", "why": "agent products need a governance gate and guardrail guidance before planning completes"}
+{"commit": "09ab6ec0eab3399d1ada9a23ae4cab9fa19eea0a", "why": "Pulse band cached the first cwd and showed the wrong workspace after entering a worktree"}
+{"commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd", "why": "host archives should be published to GitHub Packages with verified provenance"}
+{"commit": "17c3b9753e0cb78424f168f4beeb22dcef3425e1", "why": "requirements readiness, Pulse and CI selection needed hardening across hosts"}
+{"commit": "62bfb0a2f358592ec5976131eca5ed9d11cccd23", "why": "the project needed a developer site with private previews"}
+{"commit": "2db27bb16b3704d1d54e6329cfbfe2b13b08d522", "why": "clone failed on Windows because AUX is a reserved device name"}
+{"commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9", "why": "Windows clones, path separators and bash resolution broke"}
+{"commit": "e612502a21de809003855226f93a666a5b0a3612", "why": "Pulse board and evaluation metrics give users visible progress"}
+{"commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82", "why": "review found the package guard read only the first --workspace; every flag must be validated"}
+{"commit": "c05a38496cf45f9d77722e89474f15e46b908f20", "why": "a self-contained Claude Code plugin needed shared MCP and kernel path contracts"}
+{"commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d", "why": "runner adapters misread host output, dropped usage and mishandled worktrees"}
+{"commit": "7960ebf47862420bbfc0607433d98f972524d512", "why": "a supervised headless runner lets hosts run stages unattended"}
