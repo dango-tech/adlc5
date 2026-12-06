@@ -2175,6 +2175,10 @@ python3 ./scripts/tests/test-context-semantics.py >/tmp/context-semantics-test.o
   || { cat /tmp/context-semantics-test.out >&2; fail "Context semantics tests"; }
 pass "Context semantics tests"
 
+python3 ./scripts/tests/test-context-decisions.py >/tmp/context-decisions-test.out 2>&1 \
+  || { cat /tmp/context-decisions-test.out >&2; fail "Context decisions tests"; }
+pass "Context decisions tests"
+
 python3 ./scripts/tests/test-cursor-usage.py >/dev/null \
   || fail "Cursor usage collector unit tests"
 pass "Cursor usage collector unit tests"

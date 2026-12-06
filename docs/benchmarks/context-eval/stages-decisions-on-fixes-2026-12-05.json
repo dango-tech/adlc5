@@ -1,0 +1,77 @@
+{
+  "status": "ok",
+  "stages": {
+    "plan": {
+      "n": 30,
+      "late_cases": 15,
+      "hit_rate_late": 0.3783,
+      "hit_rate": {
+        "mean": 0.4075,
+        "median": 0.3333
+      },
+      "precision": {
+        "mean": 0.1946,
+        "median": 0.2
+      },
+      "waste_rate": {
+        "mean": 0.6996,
+        "median": 0.7909
+      },
+      "tokens": {
+        "mean": 1210.8,
+        "median": 1226.5
+      },
+      "citation_rate": {
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "wall_ms": {
+        "mean": 1461.1,
+        "median": 1293.3
+      },
+      "scope_leaks": 0,
+      "decision_items": 43,
+      "stale_decisions": 0,
+      "lesson_recall": 0.25,
+      "lesson_cases": 10,
+      "hit_rate_reachable": 0.4075,
+      "reachable_cases": 30
+    },
+    "verify": {
+      "n": 30,
+      "late_cases": 15,
+      "hit_rate_late": 0.3288,
+      "hit_rate": {
+        "mean": 0.3408,
+        "median": 0.2321
+      },
+      "precision": {
+        "mean": 0.2246,
+        "median": 0.225
+      },
+      "waste_rate": {
+        "mean": 0.6772,
+        "median": 0.7692
+      },
+      "tokens": {
+        "mean": 1060.9,
+        "median": 1104.5
+      },
+      "citation_rate": {
+        "mean": 1.0,
+        "median": 1.0
+      },
+      "wall_ms": {
+        "mean": 1604.0,
+        "median": 1305.7
+      },
+      "scope_leaks": 0,
+      "decision_items": 43,
+      "stale_decisions": 0,
+      "lesson_recall": 0.15,
+      "lesson_cases": 10,
+      "hit_rate_reachable": 0.3408,
+      "reachable_cases": 30
+    }
+  }
+}

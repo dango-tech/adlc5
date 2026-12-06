@@ -323,6 +323,32 @@ def load_cochange(workspace: Path) -> dict[str, list[tuple[str, int]]]:
     return {p: sorted(v.items(), key=lambda kv: (-kv[1], kv[0])) for p, v in out.items()}
 
 
+def load_strong_links(workspace: Path) -> dict[str, list[tuple[str, int]]]:
+    """path -> [(partner, shared strong commits)], strongest first. Two files are linked when the same fix or revert
+    commit touched both, so a file that once broke pulls in the files that were repaired with it."""
+    by_commit: dict[str, set[str]] = {}
+    for s in load_store(workspace):
+        if is_strong(s) and s.get("commit"):
+            by_commit.setdefault(s["commit"], set()).add(s["path"])
+    out: dict[str, dict[str, int]] = {}
+    for paths in by_commit.values():
+        for a in paths:
+            for b in paths:
+                if a != b:
+                    out.setdefault(a, {})[b] = out.get(a, {}).get(b, 0) + 1
+    return {p: sorted(v.items(), key=lambda kv: (-kv[1], kv[0])) for p, v in out.items()}
+
+
+def load_strong_paths(workspace: Path) -> dict[str, int]:
+    """path -> number of distinct strong events (fix, revert, failure) that touched it. A strong signal with no commit
+    (a verifier failure) counts once per signal, so it raises rank too."""
+    events: dict[str, set[str]] = {}
+    for s in load_store(workspace):
+        if is_strong(s):
+            events.setdefault(s["path"], set()).add(s.get("commit") or s["id"])
+    return {p: len(c) for p, c in events.items()}
+
+
 def harvest(workspace: Path, until: str = "HEAD", telemetry: bool = True, imports: list[Path] | None = None,
             write: bool = True) -> dict:
     """Rebuild git and telemetry signals; imported signals already in the store are kept."""

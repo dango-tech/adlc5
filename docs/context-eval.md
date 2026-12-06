@@ -226,6 +226,78 @@ really calls come before files it only imports, before the six-neighbour cap). R
 Leaks 0. Call ordering changes nothing on this set, because few seeds import more than six files. Semantics move plan by +0.5 and tasks by
 -0.2, which is noise. The flag stays off by default: it needs a built cache and shows no gain here.
 
+
+## Phase 5 notes: decision memory with end dates (pilot)
+
+A `decisions` source (`scripts/context/decisions.py`, off by default, `ADLC5_DECISIONS=1` to try it). A fact says what was decided the last
+time a file changed: `subject` (the file), `value` (the PR subject), `detail` (first body line), `valid_from`, `invalid_at`, `recorded_at`,
+`superseded_by`, `commit`. The ontology relation `decided` is marked `max: 1`, so a newer decision about a file ends the older one. A revert
+and a `Supersedes: #N` line end the facts they undo. Facts are never deleted. `assemble` reads only active facts (`invalid_at` unset or after
+the case date), adds at most 2 decision cards for files already in the bundle, and makes no model call. Plain JSON, standard library only,
+built from git history by `context decisions build`. Extraction is rule-based from PR commits; model-proposed facts can only be imported
+offline (`decisions import`).
+
+The eval builds the store in each snapshot from history up to the parent commit and aborts if a fact cites a later commit. Same 30 cases,
+`--strategy learned --stages plan,verify`. Raw results: `docs/benchmarks/context-eval/stages-decisions-{off,on}-2026-12-05.json`.
+
+| Gate | Off | On | Result |
+|------|-----|----|--------|
+| Stale decision items in bundles | n/a | 0 of 43 per stage | pass |
+| Lesson recall, plan (10 cases) | 25.0% | 25.0% (+0.0 pp, gate +5 pp) | **fail** |
+| Hit rate, plan | 40.8% | 40.8% | pass |
+| Hit rate, verify | 34.1% | 34.1% | pass |
+| Mean tokens, plan | 1148 | 1211 (+5.5%) | pass (max +10%) |
+| Mean tokens, verify | 998 | 1061 (+6.3%) | pass (max +10%) |
+| Leaks | 0 | 0 | pass |
+
+The store at HEAD holds 137 facts and 61 are ended, so supersession does fire. 43 decision cards appear per stage (30 cases). The default
+stays off because lesson recall did not move. Why: a decision card only annotates a file the bundle already holds, so it adds no new files
+(hit rate unchanged), and lesson recall counts cards that cite a fix or revert commit, which a "last decision about this file" card rarely
+does. This repository has about 50 commits, so only 10 of 30 cases have a strong signal to recall. Next try: let a decision card also carry
+the fix and revert commits for its file, or extract decisions from fix PR bodies with a cheap-tier model offline.
+
+### Second attempt: fix and revert commits on the decision card
+
+Each fact now keeps the most recent fix and revert commits that touched its file (`fixes`, carried forward when a new decision ends the
+old one), and the card cites them. Same 30 cases, raw results `stages-decisions-on-fixes-2026-12-05.json`.
+
+| Gate | Off | On | Result |
+|------|-----|----|--------|
+| Stale decision items | n/a | 0 | pass |
+| Lesson recall, plan | 25.0% | 25.0% (+0.0 pp, gate +5 pp) | **fail** |
+| Hit rate plan / verify | 40.8% / 34.1% | 40.8% / 34.1% | pass |
+| Tokens plan / verify | 1148 / 998 | 1211 / 1061 (+5.5% / +6.3%) | pass |
+| Leaks | 0 | 0 | pass |
+
+No change at all. The whole history holds 15 strong signals on 15 files; 23 of 137 facts carry a fix or revert commit, but a decision card
+is only added for a file the bundle already ranks, and lessons already cover those files. Recall is capped by which files ranking reaches,
+not by how they are described. Extracting decisions from fix-PR bodies would not change that, since it adds text for the same files, so it
+was not run. Reaching more strong-signal files means widening what the bundle selects, which is a ranking change and belongs to its own
+eval. Default stays off. A larger history (the addna held-out set) is the better place to test recall again.
+
+### Third attempt: strong-signal ranking (plan only)
+
+Ranking change, not a card change. With `ADLC5_STRONG_RANK=1`, on the plan stage, a candidate file's score is multiplied by
+`1 + min(0.75, 0.25 x n)`, where n is the number of distinct strong commits (fix, revert, verifier failure) that touched it. Strong signals
+come from git history and verifier results only. Pulling in files that were repaired together with a seed (`ADLC5_STRONG_LINKS`) is built but
+off: it lowered hit rate and recall. Off by default. Same 30 cases, `--strategy learned --stages plan,verify`, full history (this clone was
+deepened from 50 to 76 commits, so the earlier shallow numbers are not comparable: 20 of 30 cases now have a strong signal, not 10).
+Raw results: `stages-strong-{off,decisions-only,on}-2026-12-06.json`.
+
+| Gate | Off | Decisions on | Decisions + strong rank | Result |
+|------|-----|--------------|-------------------------|--------|
+| Stale decision items | n/a | 0 | 0 | pass |
+| Lesson recall, plan (20 cases) | 49.8% | 54.3% | 55.3% (+5.5 pp vs off) | pass (gate +5 pp) |
+| Hit rate, plan | 42.3% | 42.3% | 43.2% | pass |
+| Hit rate, verify | 35.7% | 35.7% | 35.7% | pass |
+| Mean tokens, plan | 1220 | 1289 | 1269 (+4.0%) | pass (max ~6%) |
+| Mean tokens, verify | 1065 | 1128 | 1128 (+5.8%) | pass |
+| Leaks | 0 | 0 | 0 | pass |
+
+Caveats. Decisions alone already give +4.5 pp on full history, so strong rank adds only +1.0 pp over it. The recall gate is cleared by 0.5 pp
+on 20 cases, which is within noise. Applying it to verify lowered verify hit rate 35.7% to 34.0% and raised tokens +11%, so it is plan only; that
+choice and the boost size were made on these same 30 cases. Treat it as unproven until the addna held-out set agrees. Default stays off.
+
 ### Pilot: model-written file summaries (2026-12-06)
 
 One sentence per code file (137 files, `dogfood/context-golden/summaries.json`, written by Claude from the files) stored as tier 1

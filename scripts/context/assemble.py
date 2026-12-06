@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
 import time
@@ -12,7 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import cards as cards_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
+from context import cards as cards_mod, decisions as decisions_mod, external as external_mod, learning as learning_mod, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.bm25 import BM25, tokenize  # noqa: E402
 from context.items import estimate_tokens, item_id, make_item  # noqa: E402
 from lib.personas_load import check_persona_context, path_matches_pattern  # noqa: E402
@@ -24,12 +25,25 @@ NEIGHBORS_PER_SEED = 6
 TESTS_PER_SEED = 3
 COCHANGE_PER_SEED = 5
 LESSON_CAP_REVIEW = 8  # lesson cards when a pr-review bundle is built from diff paths
+DECISION_CAP = 2  # decision cards per bundle (active facts only); like lessons they do not count toward k
+STRONG_LINKS_PER_SEED = int(os.environ.get("ADLC5_STRONG_LINKS", "0"))  # partners pulled in per seed from shared fix/revert commits
+STRONG_LINK_BASE = float(os.environ.get("ADLC5_STRONG_BASE", "0.3"))
+STRONG_BOOST = float(os.environ.get("ADLC5_STRONG_BOOST", "0.25"))  # score x (1 + boost per strong commit), capped
+STRONG_BOOST_CAP = float(os.environ.get("ADLC5_STRONG_CAP", "0.75"))
 LESSON_CAP = 3  # lesson cards per bundle; they fit the token budget but do not count toward k
 FULL_TEXT_ITEMS = 4  # beyond this rank, non-required chunks are cards only (retrieve by citation)
 MAX_OMITTED = 10
 MAX_TASK_CHARS = 20_000
 KEBAB = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
 STORY_ID = re.compile(r"[A-Za-z0-9_-]+")
+
+
+def strong_rank_enabled() -> bool:
+    """`ADLC5_STRONG_RANK=1` turns strong-signal ranking on. Off by default (pilot, see docs/context-eval.md)."""
+    return os.environ.get("ADLC5_STRONG_RANK", "0") == "1"
+
+
+STRONG_STAGES = tuple(os.environ.get("ADLC5_STRONG_STAGES", "plan").split(","))  # verify regressed in the pilot, so plan only
 
 
 class ScopeFilter:
@@ -341,6 +355,39 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                     add_path_candidate(partner, boost, why, raw_boost, "cochange")
                     cochange_added += len(cands) - before
 
+    # strong-signal ranking (pilot, off by default): files tied to fix/revert commits rank higher, and the files repaired
+    # together with a strong seed are pulled in. Strong signals only come from git history and verifier failures.
+    strong_added = 0
+    if strong_rank_enabled() and stage in STRONG_STAGES:  # reads signals, not lesson cards, so `--disable lessons` leaves it on
+        spaths = signals_mod.load_strong_paths(workspace)
+        slinks = signals_mod.load_strong_links(workspace)
+        rel_best = {}
+        rel_raw = {}
+        for c in cands:
+            if c["score"] > rel_best.get(c["rel"], 0.0):
+                rel_best[c["rel"]], rel_raw[c["rel"]] = c["score"], c["raw"]
+        tops = sorted(((sc, r) for r, sc in rel_best.items() if sc > 0), key=lambda t: (-t[0], t[1]))[:SEED_COUNT]
+        for _s, rel in tops:
+            for partner, count in slinks.get(rel, [])[:STRONG_LINKS_PER_SEED]:
+                if partner == rel or partner not in all_files or scope.reason(partner) is not None:
+                    continue
+                raw_boost = rel_raw[rel] * min(0.7, STRONG_LINK_BASE + 0.1 * count)
+                why = f"repaired together with {rel} ({count}x)"
+                group = by_rel.get(partner)
+                if group:
+                    best = max(group, key=lambda c: c["score"])
+                    if raw_boost > best["score"]:
+                        best["score"], best["raw"], best["src"], best["why"] = raw_boost, raw_boost, "strong", why
+                        strong_added += 1
+                else:
+                    before = len(cands)
+                    add_path_candidate(partner, raw_boost, why, raw_boost, "strong")
+                    strong_added += len(cands) - before
+        for c in cands:
+            n = spaths.get(c["rel"], 0)
+            if n and c["score"] > 0 and c.get("src") not in ("hint", "adapter"):
+                c["score"] *= 1 + min(STRONG_BOOST_CAP, STRONG_BOOST * n)
+
     # learned re-ranking: files with an in-force lesson scale by the lessons weight, every path by its usefulness prior.
     # Explicit hints are never re-ranked. With default weights and no priors every factor is exactly 1.
     lesson_by_path: dict[str, list[dict]] = {}
@@ -439,7 +486,29 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
                 used += item["tokens"]
                 lesson_items.append(item)
 
-    items = required + selected + lesson_items
+    decision_items: list[dict] = []
+    if decisions_mod.enabled() and "decisions" not in set(disable):
+        facts = decisions_mod.by_subject(decisions_mod.load(workspace), now)  # ended facts never come back
+        taken = {i["path"] for i in lesson_items}
+        for rel in dict.fromkeys(i["path"] for i in selected if i.get("path") and i["source"] in ("code", "test", "doc")):
+            if len(decision_items) >= DECISION_CAP:
+                break
+            if rel not in facts or rel in taken or rel not in all_files or scope.reason(rel) is not None:
+                continue
+            fact = max(facts[rel], key=lambda f: f["valid_from"])
+            line = f"decided {fact['valid_from'][:10]}: {fact['value']}" + (f" (#{fact['pr']})" if fact.get("pr") else "")
+            if fact.get("fixes"):
+                line += "; fixed or reverted in " + ", ".join(x[:7] for x in fact["fixes"][-3:])
+            item = make_item(source="decisions", path=rel, title=f"Decision: {rel}", detail=line, text=fact.get("detail") or None,
+                             score=0.5, scope="workspace", why=f"decision, active since {fact['valid_from'][:10]}")
+            item["id"] = item_id("decision:" + rel, None, None)
+            if fact.get("commit"):  # the deciding commit first, then the fixes and reverts this file went through
+                item["commits"] = [fact["commit"]] + [x for x in fact.get("fixes", []) if x != fact["commit"]]
+            if used + item["tokens"] > limit:
+                continue
+            used += item["tokens"]
+            decision_items.append(item)
+    items = required + selected + lesson_items + decision_items
     for report in external_reports:
         report["used"] = sum(1 for i in selected if i.get("adapter") == report["name"])
     external_block = {"adapters": external_reports} if external_reports else None
@@ -484,7 +553,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
         "omitted": omitted,
         "dropped_by_scope": dict(sorted(scope.dropped.items())),
         "warnings": warnings,
-        "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "cochange_expanded": cochange_added},
+        "memory": {"enabled": sorted(memory), "lessons": len(lesson_items), "decisions": len(decision_items), "cochange_expanded": cochange_added, "strong_expanded": strong_added},
         "learning": learning_block,
         **({"review": review} if review is not None else {}),
         **({"external": external_block} if external_block is not None else {}),

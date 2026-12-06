@@ -19,7 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import assemble as asm, learning, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
+from context import assemble as asm, decisions as decisions_mod, learning, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -181,6 +181,29 @@ def snapshot_signals(repo: Path, parent: str) -> list[dict]:
     return found
 
 
+def snapshot_decisions(repo: Path, parent: str, snapshot: Path) -> None:
+    """Build the decision store for a snapshot from history up to `parent` only (when the source is on).
+    Enforced like signals: every fact cites a commit reachable from the parent and is not dated after it."""
+    if not decisions_mod.enabled():
+        return
+    facts = decisions_mod.build_from_git(repo, parent)
+    allowed = set(git(repo, "rev-list", parent).split())
+    cutoff = int(git(repo, "show", "-s", "--format=%ct", parent).strip())
+    for f in facts:
+        ts = signals_mod.parse_ts(f["valid_from"])
+        if f["commit"] not in allowed or ts is None or ts > cutoff:
+            raise RuntimeError(f"future leakage: decision {f['id']} cites {f['commit']} dated {f['valid_from']} after snapshot {parent[:8]}")
+    decisions_mod.write(snapshot, facts)
+
+
+def stale_decisions(snapshot: Path, items: list[dict], as_of: float | None) -> int:
+    """Decision items in a bundle whose fact is not active at the case date (ended before it, or unknown). Must be 0."""
+    if as_of is None:
+        return 0
+    live = {(f["subject"], f["commit"]) for f in decisions_mod.active(decisions_mod.load(snapshot), as_of)}
+    return sum((i["path"], (i.get("commits") or [None])[0]) not in live for i in items if i.get("source") == "decisions")
+
+
 def lesson_recall(truth: list[str], found: list[dict], items: list[dict]) -> tuple[float | None, int]:
     """Of strong signals (reverts, fixes, failures) recorded before the snapshot that touch the truth files, the share
     surfaced in the bundle as lesson items citing that commit. (None, 0) when the case has no such signal."""
@@ -188,7 +211,7 @@ def lesson_recall(truth: list[str], found: list[dict], items: list[dict]) -> tup
     strong = {(s["path"], s["commit"]) for s in found if signals_mod.is_strong(s) and s["path"] in truth_set and s.get("commit")}
     if not strong:
         return None, 0
-    surfaced = {(i["path"], c) for i in items if i.get("source") == "lessons" for c in i.get("commits", [])}
+    surfaced = {(i["path"], c) for i in items if i.get("source") in ("lessons", "decisions") for c in i.get("commits", [])}
     return round(len(strong & surfaced) / len(strong), 4), len(strong)
 
 
@@ -237,7 +260,7 @@ def reachable_truth(truth: list[str], stage: str, registry: dict) -> set[str]:
 
 
 def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str, registry: dict,
-               found: list[dict] | None = None, reachable: set[str] | None = None) -> dict:
+               found: list[dict] | None = None, reachable: set[str] | None = None, as_of: float | None = None) -> dict:
     truth_set = set(truth)
     reach = truth_set if reachable is None else (reachable & truth_set)
     paths = {i["path"] for i in items if "path" in i}
@@ -256,6 +279,8 @@ def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str
         "scope_leaks": sum(scope_leak(snapshot, i, persona, registry) for i in items),
         "lesson_recall": recall,
         "strong_signals": n_strong,
+        "decision_items": sum(i.get("source") == "decisions" for i in items),
+        "stale_decisions": stale_decisions(snapshot, items, as_of),
         "truth_files": len(truth_set),
         "hit_files": sorted(paths & truth_set),
         "reachable_files": len(reach),
@@ -277,6 +302,8 @@ def aggregate(rows: list[dict]) -> dict:
             "hit_rate_late": round(statistics.fmean(r["hit_rate"] for r in late), 4) if late else None, "hit_rate": stat("hit_rate"), "precision": stat("precision"), "waste_rate": stat("waste_rate"),
             "tokens": stat("tokens", 1), "citation_rate": stat("citation_rate"), "wall_ms": stat("wall_ms", 1),
             "scope_leaks": sum(r["scope_leaks"] for r in rows),
+            "decision_items": sum(r.get("decision_items", 0) for r in rows),
+            "stale_decisions": sum(r.get("stale_decisions", 0) for r in rows),
             "lesson_recall": round(statistics.fmean(recalls), 4) if recalls else None,
             "lesson_cases": len(recalls),
             "hit_rate_reachable": round(statistics.fmean(reach), 4) if reach else None, "reachable_cases": len(reach)}
@@ -304,10 +331,11 @@ def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
                 as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())
                 signals_mod.write_store(snapshot, found)
                 lessons_mod.rebuild(snapshot, now=as_of, signals=found)
+                snapshot_decisions(case_repo, case["parent"], snapshot)
                 items = assembler_items(snapshot, case["task"], stage, as_of=as_of)
             wall = (time.perf_counter() - start) * 1000
             row = score_case(case["truth"], items, snapshot, persona, registry, found,
-                             reachable_truth(case["truth"], stage, registry))
+                             reachable_truth(case["truth"], stage, registry), as_of)
         rows.append({"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case), **row})
     return rows
 
@@ -350,6 +378,7 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
             as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())
             signals_mod.write_store(snapshot, found)
             lessons_mod.rebuild(snapshot, now=as_of, signals=found)
+            snapshot_decisions(case_repo, case["parent"], snapshot)
             label = f"eval-{len(trained):02d}"
             arms = {"current": learning.runtime_from_state(state, cfg, stage, as_of, "current", label),
                     "previous": learning.runtime_from_state(prev_state, cfg, stage, as_of, "holdout", f"eval-{max(0, len(trained) - 1):02d}"),
@@ -358,7 +387,7 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
                        for name, rt in arms.items()}
             wall = (time.perf_counter() - start) * 1000 / 3
             reach = reachable_truth(case["truth"], stage, registry)
-            scored = {name: score_case(case["truth"], b["items"], snapshot, persona, registry, found if name == "current" else None, reach)
+            scored = {name: score_case(case["truth"], b["items"], snapshot, persona, registry, found if name == "current" else None, reach, as_of)
                       for name, b in bundles.items()}
         # the case's truth was used above only to score; from here it becomes history for later cases
         row = {"id": case["id"], "subject": case["subject"], "wall_ms": round(wall, 1), "ct": commit_time(case_repo, case),

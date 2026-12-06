@@ -116,6 +116,9 @@ def validate(onto: dict) -> list[str]:
                 errors.append(f"relation {name}: missing {end}")
             elif value not in entities:
                 errors.append(f"relation {name}: {end} {value!r} is not a declared entity")
+        cap = (spec or {}).get("max")
+        if cap is not None and (isinstance(cap, bool) or not isinstance(cap, int) or cap < 1):
+            errors.append(f"relation {name}: max must be a whole number of at least 1 (active values allowed per subject)")
     for kind, table in onto["aliases"].items():
         targets = relations if kind == "relations" else entities if kind == "entities" else None
         if targets is None:

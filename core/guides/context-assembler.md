@@ -63,6 +63,9 @@ pr-review 4000. `--budget` overrides the budget for one call.
 Memory sources (`lessons`, `cochange`, `cards`) are on for plan, implement, verify and pr-review (plan since the per-stage eval: 34.1% to 42.3% hit rate, 2100 to 1220 tokens). `--disable lessons,cochange,cards`
 reproduces the Phase 0 bundle exactly.
 
+Decision memory (`context decisions build|show|import`) is a pilot, off by default (`ADLC5_DECISIONS=1`). Facts carry `valid_from`
+and `invalid_at`; a new value for a `max: 1` relation ends the old one; `assemble` returns active facts only. See docs/context-eval.md, Phase 5.
+
 ## Signals, lessons and cards (Phase 1)
 
 `init-workspace.sh` runs `signals harvest`, `lessons rebuild` and `cards build` once at setup, so the
