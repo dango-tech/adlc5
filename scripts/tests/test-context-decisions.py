@@ -108,6 +108,13 @@ class DecisionTests(unittest.TestCase):
                                         commit("c", D3, "Use C (#3)", ["a.py"]), commit("b", D2, "Use B (#2)", ["a.py"])])
         self.assertEqual([f["pr"] for f in decisions.active(reverted, D3 + 20)], ["2"])
 
+    def test_model_facts_honor_keep(self):
+        row = lambda sha, ts: {"id": "m" + sha, "subject": "a.py", "relation": "decided", "value": "v", "detail": "", "valid_from": decisions.sig.iso(ts),
+                               "invalid_at": None, "recorded_at": decisions.sig.iso(ts), "superseded_by": None, "commit": sha * 40, "pr": None, "origin": "model", "fixes": []}
+        with mock.patch.object(decisions, "KEEP", 2):
+            facts = decisions.add_model_facts([], [row("a", D1), row("b", D2), row("c", D3)])
+        self.assertEqual(sorted(f["id"] for f in decisions.active(facts, D3 + 5)), ["mb", "mc"])
+
     def test_why_sidecar_survives_and_feeds_search_text(self):
         with tempfile.TemporaryDirectory() as t:
             ws = Path(t)

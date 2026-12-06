@@ -179,9 +179,11 @@ def add_model_facts(facts: list[dict], model: list[dict], limits: dict[str, int]
             continue
         mf = dict(mf, invalid_at=None, superseded_by=None)
         if limits.get(RELATION):
-            for old in facts:
-                if old["subject"] == mf["subject"] and old["invalid_at"] is None and old["valid_from"] <= mf["valid_from"]:
-                    end(old, mf["valid_from"], mf["id"])
+            keep = max(limits[RELATION], KEEP)  # same cap as `build`: a new fact pushes out only the oldest beyond it
+            live = sorted((o for o in facts if o["subject"] == mf["subject"] and o["invalid_at"] is None and o["valid_from"] <= mf["valid_from"]),
+                          key=lambda o: o["valid_from"])
+            for old in live[: max(0, len(live) - keep + 1)]:
+                end(old, mf["valid_from"], mf["id"])
             later = [f for f in facts if f["subject"] == mf["subject"] and f["valid_from"] > mf["valid_from"]]
             if later:
                 nxt = min(later, key=lambda f: f["valid_from"])

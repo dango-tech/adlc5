@@ -337,7 +337,7 @@ history, `--strategy learned`. Raw: `stages-decisions-*-2026-12-06.json`.
 | Keep 3, show 3, with reasons | 42.3% | 1294 | 54.3% | 48.7% | 0 | 0 |
 | ...and decision text in ranking, weight 0.5 | 36.6% | 1383 | 44.8% | 48.7% | 0 | 0 |
 | ...weight 0.1 / 0.25 (all text) | 41.7% / 42.3% | 1283 / 1263 | 51.0% / 51.0% | n/a | 0 | 0 |
-| ...weight 0.25, reasons only | 42.8% | 1274 | 54.3% | n/a | 0 | 0 |
+| ...weight 0.25, reasons only (`ADLC5_DECISION_WEIGHT=0.25 ADLC5_DECISION_WHY_ONLY=1`) | 42.8% | 1274 | 54.3% | n/a | 0 | 0 |
 
 Result: **no gain over PR 70.** Longer history and reasons on the card change nothing, for the reason found before: a card only annotates files
 ranking already selected, so recall depends on ranking, not on the card text. Putting the text into ranking either hurts plan (weight 0.5, 0.1,
