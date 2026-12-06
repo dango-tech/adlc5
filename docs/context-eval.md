@@ -274,3 +274,26 @@ is only added for a file the bundle already ranks, and lessons already cover tho
 not by how they are described. Extracting decisions from fix-PR bodies would not change that, since it adds text for the same files, so it
 was not run. Reaching more strong-signal files means widening what the bundle selects, which is a ranking change and belongs to its own
 eval. Default stays off. A larger history (the addna held-out set) is the better place to test recall again.
+
+### Third attempt: strong-signal ranking (plan only)
+
+Ranking change, not a card change. With `ADLC5_STRONG_RANK=1`, on the plan stage, a candidate file's score is multiplied by
+`1 + min(0.75, 0.25 x n)`, where n is the number of distinct strong commits (fix, revert, verifier failure) that touched it. Strong signals
+come from git history and verifier results only. Pulling in files that were repaired together with a seed (`ADLC5_STRONG_LINKS`) is built but
+off: it lowered hit rate and recall. Off by default. Same 30 cases, `--strategy learned --stages plan,verify`, full history (this clone was
+deepened from 50 to 76 commits, so the earlier shallow numbers are not comparable: 20 of 30 cases now have a strong signal, not 10).
+Raw results: `stages-strong-{off,decisions-only,on}-2026-12-06.json`.
+
+| Gate | Off | Decisions on | Decisions + strong rank | Result |
+|------|-----|--------------|-------------------------|--------|
+| Stale decision items | n/a | 0 | 0 | pass |
+| Lesson recall, plan (20 cases) | 49.8% | 54.3% | 55.3% (+5.5 pp vs off) | pass (gate +5 pp) |
+| Hit rate, plan | 42.3% | 42.3% | 43.2% | pass |
+| Hit rate, verify | 35.7% | 35.7% | 35.7% | pass |
+| Mean tokens, plan | 1220 | 1289 | 1269 (+4.0%) | pass (max ~6%) |
+| Mean tokens, verify | 1065 | 1128 | 1128 (+5.8%) | pass |
+| Leaks | 0 | 0 | 0 | pass |
+
+Caveats. Decisions alone already give +4.5 pp on full history, so strong rank adds only +1.0 pp over it. The recall gate is cleared by 0.5 pp
+on 20 cases, which is within noise. Applying it to verify lowered verify hit rate 35.7% to 34.0% and raised tokens +11%, so it is plan only; that
+choice and the boost size were made on these same 30 cases. Treat it as unproven until the addna held-out set agrees. Default stays off.
