@@ -34,6 +34,28 @@ class StrongRankTests(unittest.TestCase):
                 self.assertEqual(signals.load_strong_paths(ws), {"a.py": 2, "b.py": 1})
                 self.assertEqual(signals.load_strong_links(ws), {"a.py": [("b.py", 1)], "b.py": [("a.py", 1)]})
 
+    def _ws(self, tmp):
+        ws = Path(tmp)
+        body = "def render_widget(x):\n    return x\n"
+        for name in ("alpha", "beta"):  # identical text, so they tie and the name decides
+            (ws / "src").mkdir(exist_ok=True)
+            (ws / "src" / f"{name}.py").write_text(body, encoding="utf-8")
+        signals.write_store(ws, [sig("fix", "src/beta.py", "c1"), sig("revert", "src/beta.py", "c2")])
+        return ws
+
+    def _order(self, ws, stage, flag):
+        env = {"ADLC5_STRONG_RANK": "1" if flag else "0"}
+        with mock.patch.dict(os.environ, env):
+            bundle = assemble.assemble(ws, stage, "render_widget", registry=None)
+        return [i["path"] for i in bundle["items"] if i["path"].startswith("src/")]
+
+    def test_boost_outranks_an_equal_file_on_plan_only(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ws = self._ws(tmp)
+            self.assertEqual(self._order(ws, "plan", False)[:2], ["src/alpha.py", "src/beta.py"])  # tie: name order
+            self.assertEqual(self._order(ws, "plan", True)[:2], ["src/beta.py", "src/alpha.py"])   # strong history wins
+            self.assertEqual(self._order(ws, "verify", True)[:2], ["src/alpha.py", "src/beta.py"])  # verify is not boosted
+
 
 if __name__ == "__main__":
     unittest.main()
