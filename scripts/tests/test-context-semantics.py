@@ -59,6 +59,8 @@ class SemanticsTest(unittest.TestCase):
         both = semantics.describe_text("retry.py", '# Why: one policy for every caller.\n"""Retry policy."""\n\ndef f():\n    pass\n')
         self.assertEqual((both["summary"], both["notes"]), ("Retry policy.", "Why: one policy for every caller."))
         self.assertIn("one policy for every caller", semantics.search_text(both))
+        below = "# SPDX-License-Identifier: MIT\n# Copyright 2026 Acme\n\n# Owns the retry policy for every caller.\nimport time\n"
+        self.assertEqual(semantics.describe_text("p.py", below)["summary"], "Owns the retry policy for every caller.")  # licence block passed over
         js = "// Debounces saves so the editor does not flood the API.\n\n// Wait 300ms: slower than typing, faster than a pause.\nexport function save(x) { return x; }\n"
         rec = semantics.describe_text("save.ts", js)
         self.assertEqual(rec["summary"], "Debounces saves so the editor does not flood the API.")

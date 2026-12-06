@@ -88,14 +88,19 @@ def _block_above(lines: list[str], idx: int, marker: str) -> list[str]:
 
 
 def _header_block(lines: list[str], marker: str) -> list[str]:
-    """The comment block that opens a file, after any shebang, encoding line or blank lines."""
-    i = 0
-    while i < len(lines) and (not lines[i].strip() or lines[i].startswith("#!")):
-        i += 1
-    block = []
-    while i < len(lines) and lines[i].lstrip().startswith(marker):
-        block.append(lines[i])
-        i += 1
+    """The first comment block at the top of a file that says something, after any shebang or blank lines.
+
+    A block holding only pragmas or a licence is passed over, so an intent header below it is still found."""
+    i, block = 0, []
+    while i < len(lines):
+        while i < len(lines) and (not lines[i].strip() or lines[i].startswith("#!")):
+            i += 1
+        block = []
+        while i < len(lines) and lines[i].lstrip().startswith(marker):
+            block.append(lines[i])
+            i += 1
+        if not block or _comment_text(block):
+            return block
     return block
 
 
