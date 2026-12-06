@@ -73,6 +73,10 @@ class SemanticsTest(unittest.TestCase):
         write(self.ws / "src" / "new.py", "# Header: what this is for.\ndef f():\n    pass\n")
         self.assertEqual(semantics.changed(self.ws), {"edited": ["src/ledger.py"], "added": ["src/new.py"], "removed": []})
 
+    def test_changed_ignores_files_that_only_have_a_stored_description(self) -> None:
+        semantics.set_description(self.ws, "src/other.py", "Runs the thing.")  # no comments in this file, only tier 1 text
+        self.assertEqual(semantics.changed(self.ws)["removed"], [])
+
     def test_files_with_nothing_to_say_are_left_out(self) -> None:
         data = semantics.build(self.ws)
         self.assertIn("src/ledger.py", data["files"])

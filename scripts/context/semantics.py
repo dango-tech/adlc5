@@ -245,7 +245,7 @@ def changed(workspace: Path, data: dict[str, Any] | None = None) -> dict[str, li
     Lets a reviewer, the PR bot or a later stage re-read only the intent text that moved."""
     data = data if data is not None else load(workspace)
     old = data.get("files", {})
-    new = build(workspace)["files"]
+    new = build(workspace, previous=data)["files"]  # carries description-only files over, so they are not reported as removed
     return {
         "edited": sorted(r for r in new if r in old and new[r].get("docs_hash") != old[r].get("docs_hash")),
         "added": sorted(r for r in new if r not in old),
