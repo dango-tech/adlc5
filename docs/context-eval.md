@@ -210,7 +210,7 @@ Phase 3 lost 2 to 3 points, against expectations. Findings:
   cases, one case moves the mean by up to 3 points.
 - **Eval bug fixed.** A replay snapshot has no `.agent-cache/`, so a cache-only flag would have done nothing. The eval now builds the
   semantics cache in each snapshot when the flag is on.
-- **Not tested: model-written summaries.** Nothing in the repo calls a model. They are the likeliest lever, but this work does not show it.
+- **Model-written summaries: tested in the pilot below.**
 
 Phase 4 ships the calibrated weight (`semantics.WEIGHT = 0.5`) and makes `calls` edges order the graph walk's neighbours (files a seed
 really calls come before files it only imports, before the six-neighbour cap). Raw results:
@@ -225,4 +225,25 @@ really calls come before files it only imports, before the six-neighbour cap). R
 
 Leaks 0. Call ordering changes nothing on this set, because few seeds import more than six files. Semantics move plan by +0.5 and tasks by
 -0.2, which is noise. The flag stays off by default: it needs a built cache and shows no gain here.
+
+### Pilot: model-written file summaries (2026-12-06)
+
+One sentence per code file (137 files, `dogfood/context-golden/summaries.json`, written by Claude from the files) stored as tier 1
+descriptions in each replay snapshot. Run: `ADLC5_SEMANTICS=1 ADLC5_SUMMARIES=1 context eval --strategy learned --stages all`.
+Raw: `docs/benchmarks/context-eval/stages-pilot-summaries-2026-12-06.json`.
+
+| Stage | Calls order | Calls and docstrings | With summaries |
+|-------|-------------|----------------------|----------------|
+| specify | 19.4% / 1954 | 19.4% / 1954 | 19.4% / 1954 |
+| plan, implement | 40.8% / 1148 | 41.3% / 1148 | 42.0% / 1066 |
+| tasks | 31.8% / 1773 | 31.6% / 1745 | 36.0% / 1579 |
+| verify, pr-review | 34.1% / 998 | 34.1% / 1023 | 37.5% / 998 |
+
+Hit rate / mean tokens. Leaks 0. Lesson recall unchanged (0.20 plan, 0.20 verify).
+
+- **Real lift, and fewer tokens.** Tasks +4.4 points, verify +3.4, plan +0.7, with equal or lower tokens.
+- **Optimistic upper bound.** The summaries were written from today's files and applied to older snapshots, so they know what the
+  files became. The 30 cases are the same PRs the repo's history is made of. Treat the gain as a ceiling.
+- **Eval cap still applies.** Only 62 of 234 truth files are code, so most of the gap is docs.
+- **Stays off by default.** A fair test needs summaries written per commit, which needs a model call at build time.
 
