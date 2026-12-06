@@ -319,3 +319,28 @@ Hit rate / mean tokens. Leaks 0. Lesson recall unchanged (0.20 plan, 0.20 verify
 - **Eval cap still applies.** Only 62 of 234 truth files are code, so most of the gap is docs.
 - **Stays off by default.** A fair test needs summaries written per commit, which needs a model call at build time.
 
+
+### Fourth attempt: longer decision history and model-written reasons (2026-12-06)
+
+Two changes to the decisions source, both off by default. (1) `ADLC5_DECISION_KEEP=3` holds up to 3 active decisions per file, and
+`ADLC5_DECISION_SHOWN=3` lists them on the card. (2) `decisions why --file` imports model-written reasons ("because ...") keyed by commit,
+stored in `.agent-cache/context/decision-why.json`; the card shows them, and `ADLC5_DECISION_SEARCH=1` adds the decision text to a file's
+ranking text at `ADLC5_DECISION_WEIGHT` (own BM25 pass). The 42 reasons in `dogfood/context-golden/decision-why.jsonl` were written by Claude
+from each commit's own message only, and the eval gives a snapshot only the reasons for commits reachable from its parent. Same 30 cases, full
+history, `--strategy learned`. Raw: `stages-decisions-*-2026-12-06.json`.
+
+| Variant | Plan hit | Plan tokens | Plan lesson recall (20 cases) | Verify recall | Stale | Leaks |
+|---------|----------|-------------|-------------------------------|---------------|-------|-------|
+| Off | 42.3% | 1220 | 49.8% | 47.7% | n/a | 0 |
+| Decisions on (PR 70) | 42.3% | 1289 | 54.3% (+4.5 pp) | 48.7% | 0 | 0 |
+| Keep 3, show 3 | 42.3% | 1292 | 54.3% | 48.7% | 0 | 0 |
+| Keep 3, show 3, with reasons | 42.3% | 1294 | 54.3% | 48.7% | 0 | 0 |
+| ...and decision text in ranking, weight 0.5 | 36.6% | 1383 | 44.8% | 48.7% | 0 | 0 |
+| ...weight 0.1 / 0.25 (all text) | 41.7% / 42.3% | 1283 / 1263 | 51.0% / 51.0% | n/a | 0 | 0 |
+| ...weight 0.25, reasons only | 42.8% | 1274 | 54.3% | n/a | 0 | 0 |
+
+Result: **no gain over PR 70.** Longer history and reasons on the card change nothing, for the reason found before: a card only annotates files
+ranking already selected, so recall depends on ranking, not on the card text. Putting the text into ranking either hurts plan (weight 0.5, 0.1,
+0.25 with all text) or ties (reasons only: hit +0.5 pp, recall unchanged). The best variant adds 0.0 pp recall over decisions alone, so the +5 pp gate
+is not met. The weight and variant sweep (F, G, H) used these same 30 cases, so even its +0.5 pp hit rate is not evidence. No held-out run was made,
+because no variant earned one; the sibling thread's larger labeled set is the place to retest. Stays off by default.
