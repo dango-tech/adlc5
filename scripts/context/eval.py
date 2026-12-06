@@ -28,6 +28,19 @@ DEFAULT_CASES = ROOT / "dogfood" / "context-golden" / "cases.json"
 DEFAULT_OUT = ROOT / "docs" / "benchmarks" / "context-eval"
 DEFAULT_REPORT = ROOT / "docs" / "context-eval.md"
 MAX_TRUTH_FILES = 40
+SUMMARIES_FILE = ROOT / "dogfood" / "context-golden" / "summaries.json"
+
+
+def _load_summaries() -> dict[str, str]:
+    """Pilot input: `ADLC5_SUMMARIES=1` loads the model-written file summaries; a path loads that file instead."""
+    flag = os.environ.get("ADLC5_SUMMARIES", "")
+    if not flag or flag == "0":
+        return {}
+    path = SUMMARIES_FILE if flag == "1" else Path(flag)
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+SUMMARIES = _load_summaries()
 URL = re.compile(r"https?://\S+")
 LOCKFILES = {"package-lock.json", "yarn.lock", "pnpm-lock.yaml", "poetry.lock", "Cargo.lock", "go.sum", "Gemfile.lock", "uv.lock"}
 BINARY_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".ico", ".pdf", ".zip", ".gz", ".woff", ".woff2", ".ttf", ".mp4",
@@ -356,7 +369,10 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
             snapshot = Path(tmp)
             extract_snapshot(case_repo, case["parent"], snapshot)
             if semantics.enabled():  # a snapshot has no cache; build it as `semantics build` would
-                semantics._write(snapshot / semantics.CACHE_REL, semantics.build(snapshot))
+                sem = semantics.build(snapshot)
+                if SUMMARIES:  # pilot: model-written tier 1 descriptions, applied to the files this snapshot holds
+                    semantics.attach_summaries(snapshot, sem, SUMMARIES)
+                semantics._write(snapshot / semantics.CACHE_REL, sem)
             start = time.perf_counter()
             found = snapshot_signals(case_repo, case["parent"])
             as_of = float(git(case_repo, "show", "-s", "--format=%ct", case["parent"]).strip())

@@ -49,6 +49,36 @@ class SemanticsTest(unittest.TestCase):
         self.assertEqual(rec["summary"], "Shopping cart totals shown at checkout.")
         self.assertEqual(rec["symbols"], {"total": "Add up the line items."})
 
+    def test_comments_stand_in_where_there_is_no_docstring(self) -> None:
+        py = ("#!/usr/bin/env python3\n# noqa: E501\n# Keeps the retry policy in one place:\n# callers must not sleep on their own.\n"
+              "import time\n\n# Backoff doubles so a flapping host is not hammered.\n@staticmethod\ndef backoff(n):\n    return 2 ** n\n\n"
+              "def bare(n):\n    return n\n")
+        rec = semantics.describe_text("retry.py", py)
+        self.assertEqual(rec["summary"], "Keeps the retry policy in one place: callers must not sleep on their own.")  # pragmas are dropped
+        self.assertEqual(rec["symbols"], {"backoff": "Backoff doubles so a flapping host is not hammered."})
+        both = semantics.describe_text("retry.py", '# Why: one policy for every caller.\n"""Retry policy."""\n\ndef f():\n    pass\n')
+        self.assertEqual((both["summary"], both["notes"]), ("Retry policy.", "Why: one policy for every caller."))
+        self.assertIn("one policy for every caller", semantics.search_text(both))
+        below = "# SPDX-License-Identifier: MIT\n# Copyright 2026 Acme\n\n# Owns the retry policy for every caller.\nimport time\n"
+        self.assertEqual(semantics.describe_text("p.py", below)["summary"], "Owns the retry policy for every caller.")  # licence block passed over
+        js = "// Debounces saves so the editor does not flood the API.\n\n// Wait 300ms: slower than typing, faster than a pause.\nexport function save(x) { return x; }\n"
+        rec = semantics.describe_text("save.ts", js)
+        self.assertEqual(rec["summary"], "Debounces saves so the editor does not flood the API.")
+        self.assertEqual(rec["symbols"], {"save": "Wait 300ms: slower than typing, faster than a pause."})
+
+    def test_changed_reports_only_comment_edits(self) -> None:
+        semantics._write(self.ws / semantics.CACHE_REL, semantics.build(self.ws))
+        ledger = self.ws / "src" / "ledger.py"
+        ledger.write_text(ledger.read_text().replace("return x\n\ndef _private", "return x + 0\n\ndef _private"))  # code only
+        self.assertEqual(semantics.changed(self.ws), {"edited": [], "added": [], "removed": []})
+        ledger.write_text(ledger.read_text().replace("original charge.", "original charge (updated 2026-12-06: partial refunds)."))
+        write(self.ws / "src" / "new.py", "# Header: what this is for.\ndef f():\n    pass\n")
+        self.assertEqual(semantics.changed(self.ws), {"edited": ["src/ledger.py"], "added": ["src/new.py"], "removed": []})
+
+    def test_changed_ignores_files_that_only_have_a_stored_description(self) -> None:
+        semantics.set_description(self.ws, "src/other.py", "Runs the thing.")  # no comments in this file, only tier 1 text
+        self.assertEqual(semantics.changed(self.ws)["removed"], [])
+
     def test_files_with_nothing_to_say_are_left_out(self) -> None:
         data = semantics.build(self.ws)
         self.assertIn("src/ledger.py", data["files"])
