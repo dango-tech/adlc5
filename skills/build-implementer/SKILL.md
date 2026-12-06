@@ -78,6 +78,7 @@ Repeat until all spec tasks and acceptance criteria are satisfied.
 - **Follow existing patterns** — read similar code before writing new abstractions
 - **Fail fast** — validate preconditions early
 - **No debug noise** — no `console.log` / stray `print` in production paths
+- **Document intent and reasoning** — a header on each new file (what it is for, who uses it); on each non-trivial function or class, why it is built this way (constraint, invariant, rejected alternative, story/AC it implements); a *why* comment on non-obvious lines. Never restate what the code does. Never delete these comments: when code changes, edit the comment in place and add `(updated YYYY-MM-DD: why)`
 - **Hot paths** — document O(·) in code comments only when spec requires ([CLRS KB](../../shared/docs/knowledge-base/05-algorithms-clrs.md))
 
 ---
@@ -90,6 +91,7 @@ Repeat until all spec tasks and acceptance criteria are satisfied.
 - [ ] No files modified outside boundaries
 - [ ] No commented-out code or debug statements
 - [ ] Public APIs documented (docstrings / JSDoc per language guide)
+- [ ] New files have a header; non-trivial code states its intent and reasoning in comments (see Implementation standards); changed code keeps its comments, updated in place with a date
 
 ---
 
