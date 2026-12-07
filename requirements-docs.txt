@@ -1,2 +1,4 @@
+# Keep MkDocs below 2.0: 2.0 drops plugins and theme overrides and is unlicensed.
+# Exact pins mean a rebuild can never pull it in. Bump deliberately.
 mkdocs-material==9.7.7
 mkdocs==1.6.1
