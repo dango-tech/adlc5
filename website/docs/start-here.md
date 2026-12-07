@@ -61,14 +61,6 @@ Output: a short list of cited files and lessons. No model is called.
 
 Measured on 30 past PRs in this repo: the right files were in the bundle 42% of the time, up from 2.6%. Bundles shrank from 3,802 to 1,220 tokens. This measures file overlap, not code quality. Details: [Intelligence](intelligence.md#assemble-stage-context).
 
-## Where things live
-
-| Path | What | Commit it? |
-| --- | --- | --- |
-| `.agents/`, `AGENTS.md` | Your rules and commands for agents | Yes, after review |
-| `.adlc5/<feature>/` | Feature state and evidence | No |
-| `.agent-cache/` | Generated index | No |
-
 ## Try it in 5 minutes
 
 1. [Install](installation.md) for your agent.
@@ -78,13 +70,4 @@ Measured on 30 past PRs in this repo: the right files were in the bundle 42% of 
 
 Full steps: [Quickstart](quickstart.md). A worked example: [Walkthrough](walkthrough.md).
 
-## Words you will see
-
-| Term | Meaning |
-| --- | --- |
-| Host | The agent app: Codex, Claude Code, Cursor, Hermes |
-| Kernel | The script that checks gates and records state |
-| Gate | A pass/fail check between stages |
-| Evidence | Recorded test output and reviews |
-| Pulse | A snapshot board of progress and next action |
-| HITL | Human in the loop: you approve steps. The alternative is `autonomous` |
+Need more? [Lifecycle](lifecycle.md) · [Intelligence](intelligence.md) · [Reference](reference.md)
