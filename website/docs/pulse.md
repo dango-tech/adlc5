@@ -5,7 +5,7 @@ description: A local board that shows feature progress, evidence and next action
 
 # Pulse
 
-Pulse is a snapshot of where each feature stands: stage, evidence, usage and a suggested next step. It is on-demand and works offline, reading saved records. It changes nothing and does not watch continuously.
+Pulse is a snapshot of where each feature stands: stage, evidence, usage and a suggested next step. It is on-demand and works offline, reading saved records. It does not change feature state or run checks, and does not watch continuously. Only `board` writes a file: the offline page below.
 
 ![Pulse board for an example CSV export](assets/pulse-export-demo.png)
 

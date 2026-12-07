@@ -14,11 +14,11 @@ An illustrative example, not a recorded run. Use ADLC5 in your own app repo.
 
 ## Specify
 
-Write what should happen. *Admins can export. Others are denied. Existing export still works.* Note what is unknown instead of guessing.
+Write what should happen. *An authorized user can export. Anyone else is denied. Existing export still works.* Note what is unknown instead of guessing.
 
 ## Decision
 
-Who may export? That is a policy, so the product owner answers before work continues. The answer and reason are saved with the feature.
+Who counts as authorized? That is a policy, so the product owner answers before work continues. The answer, say "admins only", and the reason are saved with the feature.
 
 ## Plan
 
