@@ -162,8 +162,8 @@ class DocsSiteTests(unittest.TestCase):
 
     def test_vercel_preview_deploys_main_changes_and_manual_dispatch_only(self):
         config = json.loads((ROOT / "vercel.json").read_text())
-        self.assertEqual(config["installCommand"], "npm ci && uv venv .venv-docs && uv pip install --python .venv-docs/bin/python -r requirements-docs.txt")
-        self.assertEqual(config["buildCommand"], ".venv-docs/bin/python -m mkdocs build --strict && cp node_modules/@vercel/speed-insights/dist/index.mjs site/assets/speed-insights.mjs")
+        self.assertEqual(config["installCommand"], "npm ci && uv venv .venv-docs && UV_LINK_MODE=copy uv pip install --python .venv-docs/bin/python -r requirements-docs.txt")
+        self.assertEqual(config["buildCommand"], "NO_MKDOCS_2_WARNING=true .venv-docs/bin/python -m mkdocs build --strict && cp node_modules/@vercel/speed-insights/dist/index.mjs site/assets/speed-insights.mjs")
         self.assertEqual(config["git"]["deploymentEnabled"], {"main": False})
         workflow = (ROOT / ".github/workflows/deploy-site.yml").read_text()
         self.assertRegex(workflow, r"(?m)^  push:\n    branches: \[main\]$")
