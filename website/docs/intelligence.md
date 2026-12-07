@@ -2,7 +2,11 @@
 description: "Explore ADLC5 Intelligence, the fifth pillar that maps repositories, supplies focused agent context, and grounds delivery in current evidence."
 ---
 
-# Intelligence
+# Intelligence (the context layer)
+
+![Index the repo, assemble a few cited files per stage, learn from past fixes](assets/diagrams/context-layer.svg)
+
+Agents waste effort reading the wrong files. Intelligence picks the few that matter for each stage.
 
 **Intelligence is the fifth pillar of ADLC5:** its ability to gather repository
 knowledge, give agents relevant context, and use evidence to guide delivery.
