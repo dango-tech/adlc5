@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [5.3.3] — Repository context: ontology, semantics and decision memory
+
 ### Added
 
 - Repository ontology: a default entity/relation vocabulary (`core/ontology.default.yaml`), an optional `.agents/ontology.yaml` overlay written as a draft by `repo-spec init`, and `adlc5 context ontology show|facts|check [--strict]`, which types the index facts and reports `boundaries.yaml` rule violations. See `core/guides/ontology.md`.
@@ -10,6 +12,10 @@
 - `calls` edges order the graph walk: files a seed really calls come before files it only imports, before the neighbour cap. No change on the replay eval.
 - Comments as context: `semantics build` now reads the comment block that opens a file and the comment above a function when there is no docstring. `ADLC5_SUMMARIES=1` makes the replay eval apply model-written summaries (`dogfood/context-golden/summaries.json`); pilot result in `docs/context-eval.md`.
 - Intent comments: the clean-code rule, the coder persona and the build-implementer skill now ask for a header on each new file and comments that state why the code is built this way, never what it does line by line. Comments are never deleted to shrink a diff: changed code edits them in place with `(updated YYYY-MM-DD: why)`. `semantics build` records a `docs_hash` per file and `semantics changed` lists files whose comments or docstrings moved, so reviewers and the PR bot know what to re-read.
+
+### Fixed
+
+- Pulse board: table columns no longer collapse to one character wide (`overflow-wrap: anywhere` replaced with `break-word` and a 96px minimum cell width).
 
 ## [5.3.2] — Quality governance and bounded context
 
