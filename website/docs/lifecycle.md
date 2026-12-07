@@ -20,10 +20,11 @@ Run all four at once with `@adlc5 for my-feature`.
 ## Example: a gate failing
 
 ```text
-$ adlc5 gate --feature csv-export --gate pr-ready --workspace .
-FAIL  review: no reviewer session recorded
-FAIL  checks: tests not run on current code
+$ /path/to/adlc5/scripts/adlc5 gate --feature csv-export --gate pr-ready --workspace .
+{ "gate": "pr-ready", "status": "fail", ... }
 ```
+
+The gate prints JSON. `"status": "fail"` plus the `checks` list shows what is missing, such as no recorded review or tests not run on the current code.
 
 Run the tests, get the review, run the gate again. Do not edit state to force a pass.
 

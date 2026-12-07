@@ -40,8 +40,8 @@ Every step is saved in your repo, so you can see who asked, what was decided and
 ## Try it in 5 minutes
 
 1. [Install](installation.md) for your agent.
-2. In your app repo: `init-workspace.sh --project .` then `init-feature.sh --feature my-feature --interaction hitl`.
+2. In your app repo: `/path/to/adlc5/scripts/init-workspace.sh --project .` then `/path/to/adlc5/scripts/init-feature.sh --feature my-feature --interaction hitl`.
 3. In your agent: `@adlc5 for my-feature`.
-4. Ask what is next: `scripts/adlc5 pilot --feature my-feature --workspace .`
+4. Ask what is next: `/path/to/adlc5/scripts/adlc5 pilot --feature my-feature --workspace .`
 
 Full steps: [Quickstart](quickstart.md). Example: [Walkthrough](walkthrough.md). Need more? [Lifecycle](lifecycle.md) · [How it works](architecture.md) · [Reference](reference.md)
