@@ -19,7 +19,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
-from context import assemble as asm, decisions as decisions_mod, learning, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
+from context import assemble as asm, decisions as decisions_mod, evalstats, learning, lessons as lessons_mod, profiles, semantics, signals as signals_mod, sources  # noqa: E402
 from context.items import item_id  # noqa: E402
 from lib.personas_load import path_matches_pattern  # noqa: E402
 
@@ -28,6 +28,7 @@ DEFAULT_CASES = ROOT / "dogfood" / "context-golden" / "cases.json"
 DEFAULT_OUT = ROOT / "docs" / "benchmarks" / "context-eval"
 DEFAULT_REPORT = ROOT / "docs" / "context-eval.md"
 MAX_TRUTH_FILES = 40
+HELDOUT_BUCKETS = 3  # of 10: a case is held out when sha256(commit) mod 10 < 3, fixed at the moment the case is first built
 SUMMARIES_FILE = ROOT / "dogfood" / "context-golden" / "summaries.json"
 
 
@@ -111,12 +112,46 @@ def build_cases(repo: Path, limit: int = 30) -> list[dict]:
     return cases
 
 
-def cases_document(repo: Path, limit: int) -> dict:
+def assign_split(commit: str) -> str:
+    """Stable, content-independent split: decided by the commit hash alone, so adding cases never moves an existing one."""
+    return "heldout" if int(hashlib.sha256(commit.encode()).hexdigest(), 16) % 10 < HELDOUT_BUCKETS else "tune"
+
+
+def mentioned_files(task: str, truth: list[str]) -> list[str]:
+    """Truth files the task text names (full path or file name). Those hits are easy; the rest are the honest signal."""
+    return sorted(t for t in truth if t in task or t.rsplit("/", 1)[-1] in task)
+
+
+def case_labels(repo: Path, case: dict) -> dict:
+    """Frozen ground truth beyond files, from history reachable from the parent only (same no-leakage rule as the eval).
+    lessons: strong signals (revert, later fix, failure) on truth files. decisions: the active decision per truth file."""
+    truth = set(case["truth"])
+    found = snapshot_signals(repo, case["parent"])
+    lessons = sorted({(s["path"], s["commit"], s.get("kind", "")) for s in found
+                      if signals_mod.is_strong(s) and s["path"] in truth and s.get("commit")})
+    as_of = float(git(repo, "show", "-s", "--format=%ct", case["parent"]).strip())
+    facts = decisions_mod.active(decisions_mod.build_from_git(repo, case["parent"]), as_of)
+    decisions = sorted({(f["subject"], f["commit"]) for f in facts if f["subject"] in truth})
+    return {"lessons": [{"path": p, "commit": c, "kind": k} for p, c, k in lessons],
+            "decisions": [{"path": p, "commit": c} for p, c in decisions],
+            "mentioned": mentioned_files(case["task"], case["truth"]),
+            "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"}
+
+
+def cases_document(repo: Path, limit: int, previous: dict | None = None) -> dict:
+    """Rebuild a case file. A case already in `previous` keeps its split and labels, so tuning history stays valid."""
+    old = {c["id"]: c for c in (previous or {}).get("cases", [])}
+    cases = build_cases(repo, limit)
+    for c in cases:
+        prior = old.get(c["id"], {})
+        c["split"] = prior.get("split") or assign_split(c["commit"])
+        c["labels"] = prior.get("labels") or case_labels(repo, c)
     return {"schema_version": SCHEMA_VERSION,
-            "description": "Golden set from merged PR commits; truth = files modified/deleted/renamed-from that existed at the parent commit. Files created by the commit are listed under `added` and excluded from metrics (they cannot exist in a snapshot).",
+            "description": "Golden set from merged PR commits; truth = files modified/deleted/renamed-from that existed at the parent commit. Files created by the commit are listed under `added` and excluded from metrics (they cannot exist in a snapshot). Each case has a fixed `split` (tune or heldout) and frozen `labels` (strong-signal lessons, active decisions, truth files the task text names).",
             "filters": {"subject": "contains (#NN)", "max_truth_files": MAX_TRUTH_FILES,
                         "excluded": ["lockfiles", "binary and svg assets", "generated benchmark output"]},
-            "cases": build_cases(repo, limit)}
+            "split_rule": f"heldout if sha256(commit) mod 10 < {HELDOUT_BUCKETS}, else tune; fixed when a case is first added",
+            "cases": cases}
 
 
 def digest(cases: list[dict]) -> str:
@@ -286,6 +321,7 @@ def score_case(truth: list[str], items: list[dict], snapshot: Path, persona: str
         "lesson_recall": recall,
         "strong_signals": n_strong,
         "decision_items": sum(i.get("source") == "decisions" for i in items),
+        "decision_cites": sorted({f"{i['path']}@{c}" for i in items if i.get("source") == "decisions" for c in i.get("commits", [])}),
         "stale_decisions": stale_decisions(snapshot, items, as_of),
         "truth_files": len(truth_set),
         "hit_files": sorted(paths & truth_set),
@@ -312,7 +348,37 @@ def aggregate(rows: list[dict]) -> dict:
             "stale_decisions": sum(r.get("stale_decisions", 0) for r in rows),
             "lesson_recall": round(statistics.fmean(recalls), 4) if recalls else None,
             "lesson_cases": len(recalls),
-            "hit_rate_reachable": round(statistics.fmean(reach), 4) if reach else None, "reachable_cases": len(reach)}
+            "hit_rate_reachable": round(statistics.fmean(reach), 4) if reach else None, "reachable_cases": len(reach),
+            "ci95": evalstats.row_cis(rows)}
+
+
+def select_cases(cases: list[dict], split: str) -> list[dict]:
+    return cases if split == "all" else [c for c in cases if c.get("split") == split]
+
+
+def annotate(rows: list[dict], cases: list[dict]) -> list[dict]:
+    """Add per-case metrics that need the frozen labels: hit rate on truth files the task text does not name, decision recall."""
+    by_id = {c["id"]: c for c in cases}
+    for r in rows:
+        c = by_id[r["id"]]
+        labels = c.get("labels") or {"mentioned": mentioned_files(c["task"], c["truth"]), "decisions": []}
+        hidden = set(c["truth"]) - set(labels["mentioned"])
+        r["split"] = c.get("split")
+        r["hit_rate_hidden"] = round(len(set(r["hit_files"]) & hidden) / len(hidden), 4) if hidden else None
+        want = {f"{d['path']}@{d['commit']}" for d in labels.get("decisions", [])}
+        r["decision_recall"] = round(len(want & set(r.get("decision_cites", []))) / len(want), 4) if want and decisions_mod.enabled() else None
+    return rows
+
+
+def run_split(cases: list[dict], repo: Path, strategy: str, stage: str, split: str = "all") -> list[dict]:
+    """Score the cases of one split. `learned` replays all cases in time order but learns only from tune cases,
+    so held-out truth never reaches the weights; the rows returned are the selected split's."""
+    if strategy == "learned":
+        learn_only = {c["id"] for c in cases if c.get("split") != "heldout"}
+        rows = run_learned(cases, repo, stage, learn_only=learn_only)
+        keep = {c["id"] for c in select_cases(cases, split)}
+        return annotate([r for r in rows if r["id"] in keep], cases)
+    return annotate(run(select_cases(cases, split), repo, strategy, stage), cases)
 
 
 def run(cases: list[dict], repo: Path, strategy: str, stage: str) -> list[dict]:
@@ -353,7 +419,8 @@ def commit_time(repo: Path, case: dict) -> int:
 SLIM = ("hit_rate", "precision", "waste_rate", "tokens")
 
 
-def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, loops: tuple[int, ...] = (3, 4)) -> list[dict]:
+def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, loops: tuple[int, ...] = (3, 4),
+                learn_only: set[str] | None = None) -> list[dict]:
     """Honest temporal replay of the learning loops. Cases run oldest first. The weights and path priors used for case i come
     only from cases before i, starting from the defaults, one capped update step per earlier case. Case i's truth is read
     only after its bundles are scored, and only then folded into the state for the cases after it.
@@ -400,13 +467,13 @@ def run_learned(cases: list[dict], repo: Path, stage: str, learn: bool = True, l
                "version": label, "factors": state["factors"].get(stage, {}),
                "previous": {k: scored["previous"][k] for k in SLIM}, "default": {k: scored["default"][k] for k in SLIM}, **scored["current"]}
         rows.append(row)
-        if learn:
+        if learn and (learn_only is None or case["id"] in learn_only):  # held-out truth never becomes learned state
             run = {"run_id": case["id"], "stage": stage, "arm": "current", "weights_version": label,
                    "bundle": [i.get("path") or i.get("url") for i in bundles["current"]["items"]],
                    "candidates": bundles["current"]["learning"]["candidates"]}
             outcome = learning.make_outcome(run, case["truth"], row["ct"])
             prev_state, (state, _) = state, learning.update_state(state, [outcome], cfg, loops)
-        trained.append((case["id"], case["commit"]))
+            trained.append((case["id"], case["commit"]))
     return rows
 
 
@@ -499,13 +566,15 @@ def stage_section(results: list[dict], registry: dict) -> str:
              f"Strategy `{first['strategy']}`, {first['n_cases']} cases, {first['date']}. Truth is the same for every stage: the files each PR changed.",
              "*Reachable hit rate* counts only truth files the stage's profile can return (stages without `code`/`test` sources",
              "read markdown/YAML only), so a low plain hit rate for Specify is by design, not a ranking miss.", "",
-             "| Stage | Budget | Hit rate | Reachable hit rate (cases) | Precision | Waste | Mean tokens | Leaks |",
+             "| Stage | Budget | Hit rate [95% CI] | Reachable hit rate (cases) | Precision | Waste | Mean tokens | Leaks |",
              "|---|---|---|---|---|---|---|---|"]
     for r in results:
         a = r["aggregate"]
         budget = profiles.resolve_profile(r["stage"], None, registry)["budget_tokens"]
         reach = f"{pct(a['hit_rate_reachable'])} ({a['reachable_cases']})" if a.get("hit_rate_reachable") is not None else "n/a (0)"
-        lines.append(f"| {r['stage']} | {budget} | {pct(a['hit_rate']['mean'])} | {reach} | {pct(a['precision']['mean'])} | "
+        ci = (a.get("ci95") or {}).get("hit_rate")
+        hit = f"{pct(a['hit_rate']['mean'])} [{pct(ci['lo'])}, {pct(ci['hi'])}]" if ci else pct(a['hit_rate']['mean'])
+        lines.append(f"| {r['stage']} | {budget} | {hit} | {reach} | {pct(a['precision']['mean'])} | "
                      f"{pct(a['waste_rate']['mean'])} | {a['tokens']['mean']:.0f} | {a['scope_leaks']} |")
     lines.append(STAGE_END)
     return "\n".join(lines)
@@ -536,13 +605,13 @@ def append_report(report: Path, result: dict, out_dir: Path) -> None:
     report.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def run_stages(args: argparse.Namespace, cases: list[dict], cases_path: Path, repo: Path, stages: list[str]) -> int:
+def run_stages(args: argparse.Namespace, cases: list[dict], cases_path: Path, repo: Path, stages: list[str], split: str = "all") -> int:
     registry = profiles.load_registry()
     results = []
     for stage in stages:
-        rows = run(cases, repo, args.strategy, stage)
-        results.append({"schema_version": SCHEMA_VERSION, "phase": args.phase or args.strategy, "strategy": args.strategy, "stage": stage,
-                        "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(cases), "n_cases": len(cases),
+        rows = run_split(cases, repo, args.strategy, stage, split)
+        results.append({"schema_version": SCHEMA_VERSION, "phase": args.phase or args.strategy, "strategy": args.strategy, "stage": stage, "split": split,
+                        "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(select_cases(cases, split)), "n_cases": len(rows),
                         "aggregate": aggregate(rows), "per_case": rows})
     if not args.no_write:
         out_dir = Path(args.out_dir)
@@ -565,7 +634,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--cases", help="case file (default: dogfood/context-golden/cases.json)")
     p.add_argument("--repo", default=str(ROOT), help="git repository the cases are replayed from")
     p.add_argument("--rebuild-cases", action="store_true", help="rebuild the golden set from git history and save it")
-    p.add_argument("--limit", type=int, default=30)
+    p.add_argument("--limit", type=int, help="cases to build or run (default 30 when building; all cases when loading)")
+    p.add_argument("--split", choices=("tune", "heldout", "all"),
+                   help="which split to score. Default: tune when the case file has splits, else all. Run heldout only to report a finished change, never to choose one")
     p.add_argument("--date", default=datetime.date.today().isoformat())
     p.add_argument("--out-dir", default=str(DEFAULT_OUT))
     p.add_argument("--report", default=str(DEFAULT_REPORT))
@@ -578,28 +649,34 @@ def main(argv: list[str] | None = None) -> int:
         if args.rebuild_cases or not cases_path.is_file():
             if args.cases and not args.rebuild_cases:
                 raise ValueError(f"case file not found: {cases_path}")
-            doc = cases_document(repo, args.limit)
+            previous = json.loads(cases_path.read_text(encoding="utf-8")) if cases_path.is_file() else None
+            doc = cases_document(repo, args.limit or 30, previous)
             cases_path.parent.mkdir(parents=True, exist_ok=True)
             cases_path.write_text(json.dumps(doc, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         else:
             doc = json.loads(cases_path.read_text(encoding="utf-8"))
-        cases = doc["cases"][: args.limit]
+        cases = doc["cases"][: args.limit] if args.limit else doc["cases"]
         if not cases:
             raise ValueError("no cases")
+        split = args.split or ("tune" if any(c.get("split") for c in cases) else "all")
+        if split != "all" and not any(c.get("split") for c in cases):
+            raise ValueError("this case file has no splits; rebuild it with --rebuild-cases")
+        if split != "all":
+            args.phase = f"{args.phase or args.strategy}-{split}"
         stages = None
         if args.stages:
             stages = list(profiles.STAGES) if args.stages == "all" else [x.strip() for x in args.stages.split(",") if x.strip()]
             bad = [x for x in stages if x not in profiles.STAGES]
             if bad:
                 raise ValueError(f"unknown stage(s): {', '.join(bad)}")
-            return run_stages(args, cases, cases_path, repo, stages)
-        rows = run(cases, repo, args.strategy, args.stage)
+            return run_stages(args, cases, cases_path, repo, stages, split)
+        rows = run_split(cases, repo, args.strategy, args.stage, split)
     except (ValueError, RuntimeError, OSError, KeyError) as exc:
         print(json.dumps({"status": "error", "error": str(exc)}))
         return 2
     phase = args.phase or args.strategy
     result = {"schema_version": SCHEMA_VERSION, "phase": phase, "strategy": args.strategy, "stage": args.stage,
-              "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(cases), "n_cases": len(cases),
+              "date": args.date, "cases_file": cases_path.name, "cases_digest": digest(select_cases(cases, split)), "n_cases": len(rows), "split": split,
               "baseline_definition": BASELINE_DEFINITION if args.strategy == "baseline" else None,
               "aggregate": aggregate(rows), "per_case": rows}
     if args.strategy == "learned":

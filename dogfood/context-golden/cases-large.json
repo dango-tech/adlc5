@@ -1,0 +1,2983 @@
+{
+  "schema_version": "1.0",
+  "description": "Golden set from merged PR commits; truth = files modified/deleted/renamed-from that existed at the parent commit. Files created by the commit are listed under `added` and excluded from metrics (they cannot exist in a snapshot). Each case has a fixed `split` (tune or heldout) and frozen `labels` (strong-signal lessons, active decisions, truth files the task text names).",
+  "filters": {
+    "subject": "contains (#NN)",
+    "max_truth_files": 40,
+    "excluded": [
+      "lockfiles",
+      "binary and svg assets",
+      "generated benchmark output"
+    ]
+  },
+  "split_rule": "heldout if sha256(commit) mod 10 < 3, else tune; fixed when a case is first added",
+  "cases": [
+    {
+      "id": "c-f36140f2",
+      "commit": "f36140f2d9de8c181ca29e0f3208c92e429baf32",
+      "parent": "d4134c744b08d2e2056851ee9d98b6ffd6b93fea",
+      "subject": "Pilot decision memory with end dates (off by default) (#70)",
+      "task": "Pilot decision memory with end dates (off by default) (#70)\n\n* Pilot decision memory with end dates: decisions source, max:1 relation, replay eval (off by default)\n\nGate result: stale 0, hit rate and tokens within limits, lesson recall +0 pp (needs +5), so the default stays off.\n\n\n* Carry fix and revert commits on decision cards; recall gate still fails, default stays off\n\n\n* Fix decision lineage test expectation\n\n\n* Keep imported model facts across decisions build\n\n\n* End superseded decisions even when the superseding PR is a sweep\n\n\n* Rank files with fix/revert history higher on plan (off by default); all five gates pass on replay\n\n\n* Test that the strong-signal boost outranks an equal file on plan only\n\n\n* Count verifier failures in strong ranking; gate it on its flag, not on lesson cards\n\n\n---------",
+      "truth": [
+        "core/context-item.schema.json",
+        "core/guides/context-assembler.md",
+        "core/ontology.default.yaml",
+        "docs/context-eval.md",
+        "scripts/adlc5",
+        "scripts/context/assemble.py",
+        "scripts/context/eval.py",
+        "scripts/context/ontology.py",
+        "scripts/context/signals.py",
+        "scripts/tests/run-all.sh"
+      ],
+      "added": [
+        "scripts/context/decisions.py",
+        "scripts/tests/test-context-decisions.py",
+        "scripts/tests/test-context-strong-rank.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "core/guides/context-assembler.md",
+            "commit": "936c1af68ad09450827c407db2fc360a924bdfef"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "d4134c744b08d2e2056851ee9d98b6ffd6b93fea"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "scripts/context/assemble.py",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "scripts/context/eval.py",
+            "commit": "d4134c744b08d2e2056851ee9d98b6ffd6b93fea"
+          },
+          {
+            "path": "scripts/context/ontology.py",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-d4134c74",
+      "commit": "d4134c744b08d2e2056851ee9d98b6ffd6b93fea",
+      "parent": "3c2f9e539e7a663c2e50de763696a0c800990a9c",
+      "subject": "Use comments and model-written summaries as context; require intent comments (#72)",
+      "task": "Use comments and model-written summaries as context; require intent comments (#72)\n\n* Use comments and model-written summaries as context; require intent comments\n\nComment-aware semantics tier 0 with a per-file comment hash and\n`semantics changed`, a summaries pilot in the replay eval, and a comment\npolicy for the implement stage (keep comments, update in place with a date).\n\n\n* Do not report description-only files as removed in semantics changed\n\n\n\n* Find the intent header below a licence or pragma block\n\n\n\n---------",
+      "truth": [
+        ".cursor/rules/clean-code.mdc",
+        "CHANGELOG.md",
+        "docs/context-eval.md",
+        "scripts/context/eval.py",
+        "scripts/context/semantics.py",
+        "scripts/tests/test-context-semantics.py",
+        "shared/rules/portable/clean-code.md",
+        "skills/build-implementer/SKILL.md",
+        "templates/personas/coder.md"
+      ],
+      "added": [
+        "dogfood/context-golden/summaries.json"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "scripts/context/eval.py",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "scripts/context/semantics.py",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "scripts/tests/test-context-semantics.py",
+            "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c"
+          },
+          {
+            "path": "skills/build-implementer/SKILL.md",
+            "commit": "2b755344cadbba03f1091902aca9d1f7054655c2"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3c2f9e53",
+      "commit": "3c2f9e539e7a663c2e50de763696a0c800990a9c",
+      "parent": "56321423bd4645e41a4464b03c7d0cd2d0f776b5",
+      "subject": "Calibrate the semantic weight, order graph neighbours by calls, build the cache in eval snapshots (phase 4) (#69)",
+      "task": "Calibrate the semantic weight, order graph neighbours by calls, build the cache in eval snapshots (phase 4) (#69)",
+      "truth": [
+        "CHANGELOG.md",
+        "core/guides/ontology.md",
+        "docs/context-eval.md",
+        "scripts/context/assemble.py",
+        "scripts/context/eval.py",
+        "scripts/context/semantics.py",
+        "scripts/tests/test-context-semantics.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "core/guides/ontology.md",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "scripts/context/assemble.py",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "scripts/context/eval.py",
+            "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de"
+          },
+          {
+            "path": "scripts/context/semantics.py",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          },
+          {
+            "path": "scripts/tests/test-context-semantics.py",
+            "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-56321423",
+      "commit": "56321423bd4645e41a4464b03c7d0cd2d0f776b5",
+      "parent": "8591715e20b2357c8c8d9c7ec0edf40ed8310024",
+      "subject": "Add semantic layer: docstring text per file, opt-in search (ontology phase 3) (#68)",
+      "task": "Add semantic layer: docstring text per file, opt-in search (ontology phase 3) (#68)",
+      "truth": [
+        "CHANGELOG.md",
+        "core/guides/ontology.md",
+        "docs/ADLC5-kernel.md",
+        "docs/context-eval.md",
+        "scripts/adlc5",
+        "scripts/context/assemble.py",
+        "scripts/tests/run-all.sh"
+      ],
+      "added": [
+        "scripts/context/semantics.py",
+        "scripts/tests/test-context-semantics.py"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "core/guides/ontology.md",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "docs/ADLC5-kernel.md",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-8591715e",
+      "commit": "8591715e20b2357c8c8d9c7ec0edf40ed8310024",
+      "parent": "3eb0128385fd1b7e470bf22cce0c5d9f96871f6a",
+      "subject": "Add typed graph: calls, tests, part_of (ontology phase 2) (#67)",
+      "task": "Add typed graph: calls, tests, part_of (ontology phase 2) (#67)",
+      "truth": [
+        "CHANGELOG.md",
+        "core/guides/ontology.md",
+        "docs/ADLC5-kernel.md",
+        "docs/context-eval.md",
+        "scripts/adlc5",
+        "scripts/context/ontology.py",
+        "scripts/context/sources.py",
+        "scripts/repository-context.py",
+        "scripts/tests/test-context-ontology.py"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "936c1af68ad09450827c407db2fc360a924bdfef"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "scripts/repository-context.py",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3eb01283",
+      "commit": "3eb0128385fd1b7e470bf22cce0c5d9f96871f6a",
+      "parent": "936c1af68ad09450827c407db2fc360a924bdfef",
+      "subject": "Add repository ontology: default types, overlay, rule check (phase 1) (#66)",
+      "task": "Add repository ontology: default types, overlay, rule check (phase 1) (#66)",
+      "truth": [
+        "CHANGELOG.md",
+        "core/guides/repository-context.md",
+        "docs/ADLC5-kernel.md",
+        "docs/context-eval.md",
+        "scripts/adlc5",
+        "scripts/context/assemble.py",
+        "scripts/context/sources.py",
+        "scripts/repository-context.py",
+        "scripts/tests/run-all.sh"
+      ],
+      "added": [
+        "core/guides/ontology.md",
+        "core/ontology.default.yaml",
+        "scripts/context/ontology.py",
+        "scripts/tests/test-context-ontology.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "core/guides/repository-context.md",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "936c1af68ad09450827c407db2fc360a924bdfef"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "scripts/repository-context.py",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-936c1af6",
+      "commit": "936c1af68ad09450827c407db2fc360a924bdfef",
+      "parent": "45ed9a138c65726efa0f4be66b46fbe2bea244de",
+      "subject": "Turn on memory sources for plan: hit rate 34.1% -> 42.3%, tokens 2100 -> 1220 (#65)",
+      "task": "Turn on memory sources for plan: hit rate 34.1% -> 42.3%, tokens 2100 -> 1220 (#65)\n\nThe plan profile now includes lessons, co-change and cards, with k 14.\nPer-stage eval on 30 cases: precision 22.9% -> 20.2%, waste 73.9% -> 68.0%,\nlesson recall 0% -> 49.8%, scope leaks 0. Profile defaults, guide, plan\nskill text and per-stage notes updated; test pins the plan profile.",
+      "truth": [
+        "core/guides/context-assembler.md",
+        "core/personas.yaml",
+        "docs/context-eval.md",
+        "scripts/context/profiles.py",
+        "scripts/tests/test-context-assembler.py",
+        "skills/plan/SKILL.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "core/guides/context-assembler.md",
+            "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de"
+          },
+          {
+            "path": "docs/context-eval.md",
+            "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de"
+          },
+          {
+            "path": "scripts/tests/test-context-assembler.py",
+            "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de"
+          },
+          {
+            "path": "skills/plan/SKILL.md",
+            "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-45ed9a13",
+      "commit": "45ed9a138c65726efa0f4be66b46fbe2bea244de",
+      "parent": "2b755344cadbba03f1091902aca9d1f7054655c2",
+      "subject": "Use the context bundle in specify, plan and verify; score each stage (#64)",
+      "task": "Use the context bundle in specify, plan and verify; score each stage (#64)\n\n* Use the context bundle in specify, plan and verify; score each stage\n\n- specify, plan and implement-2-verify now run `adlc5 context assemble` and\n  write a bundle under memory/context-packs/; @assure-verifier reads it.\n- `adlc5 context eval --stages all` scores every stage on the same cases and\n  writes a per-stage table to docs/context-eval.md.\n- New \"reachable hit rate\" counts only truth files a stage's profile can\n  return, so docs-only Specify is not scored on code it never reads.\n\n\n* Specify and plan bundles do not include lessons; fix skill text\n\n\n---------",
+      "truth": [
+        "core/guides/context-assembler.md",
+        "docs/context-eval.md",
+        "scripts/context/eval.py",
+        "scripts/tests/test-context-assembler.py",
+        "skills/assure-verifier/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/specify/SKILL.md"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "core/guides/context-assembler.md",
+            "commit": "2b755344cadbba03f1091902aca9d1f7054655c2"
+          },
+          {
+            "path": "skills/implement/SKILL.md",
+            "commit": "2b755344cadbba03f1091902aca9d1f7054655c2"
+          },
+          {
+            "path": "skills/plan/SKILL.md",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          }
+        ],
+        "mentioned": [
+          "docs/context-eval.md"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-2b755344",
+      "commit": "2b755344cadbba03f1091902aca9d1f7054655c2",
+      "parent": "3e1754645166b28d2f016ef3cfd83f8a9f5c55f4",
+      "subject": "Build context memory at setup; use the bundle in /tasks and /implement (#63)",
+      "task": "Build context memory at setup; use the bundle in /tasks and /implement (#63)\n\n* Build context memory at setup and use the bundle in /tasks and /implement\n\n- init-workspace.sh now runs `context signals harvest`, `lessons rebuild` and\n  `cards build` after the repository index, so the first bundle in a repo with\n  history already has lessons. Deterministic, gitignored, best-effort.\n- /implement writes a ranked context bundle next to the story pack before each\n  build subagent; build-implementer reads it instead of searching the repo.\n- /tasks uses the bundle to choose files and tests for each code spec.\n\n\n* Address review: cards still build without history; assert lessons index after setup\n\n\n---------",
+      "truth": [
+        "core/guides/context-assembler.md",
+        "scripts/init-workspace.sh",
+        "scripts/tests/test-repository-context.py",
+        "skills/build-implementer/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/tasks/SKILL.md"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/init-workspace.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-repository-context.py",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/init-workspace.sh",
+            "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31"
+          },
+          {
+            "path": "scripts/tests/test-repository-context.py",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "skills/tasks/SKILL.md",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          }
+        ],
+        "mentioned": [
+          "scripts/init-workspace.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3e175464",
+      "commit": "3e1754645166b28d2f016ef3cfd83f8a9f5c55f4",
+      "parent": "ca29eebe86cd0a79cbf9e2fbe8f2d260578b5403",
+      "subject": "docs: stage context bundles and eval results in README and site (#62)",
+      "task": "docs: stage context bundles and eval results in README and site (#62)\n\n* docs: describe stage context bundles and their eval results in README and site\n\nAdds what adlc5 context assemble does, usage, and measured hit rate / token\nresults (adlc5 golden set and held-out private codebase totals) to the README,\nIntelligence and Benchmarks pages, reference table and llms.txt.\n\n\n* docs: co-change boosts ranking; only strong signals become lesson cards\n\n\n* docs: label eval rows as implement-stage, baseline vs learned; held-out is aggregate only\n\n\n---------",
+      "truth": [
+        "README.md",
+        "website/docs/benchmarks.md",
+        "website/docs/intelligence.md",
+        "website/docs/llms.txt",
+        "website/docs/reference.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "e79b73acf11a079583539db931f70eb4fe9aa829"
+          },
+          {
+            "path": "website/docs/intelligence.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [
+          "website/docs/llms.txt"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-ca29eebe",
+      "commit": "ca29eebe86cd0a79cbf9e2fbe8f2d260578b5403",
+      "parent": "5f6b4ad584d564542d37dc7260c55d3a174c6a4f",
+      "subject": "Add the ADLC5 context memory layer with a per-phase eval (#61)",
+      "task": "Add the ADLC5 context memory layer with a per-phase eval (#61)\n\n* Add a context assembler and a golden-set eval to measure it\n\nPhase 0 of the ADLC5 context memory layer: a deterministic assembler\n(BM25 over markdown/YAML plus a one-hop repo-index walk) that returns a\nranked, budgeted, cited bundle with scope and persona walls enforced in\ncode, stage profiles in core/personas.yaml, a façade command and an MCP\ntool. An eval replays merged-PR commits at their parent snapshot and\nrecords baseline and phase-0 rows in docs/context-eval.md.\n\n\n* Add honest signals, rule-built lessons and cards to the context assembler\n\nHarvest git, telemetry and imported signals with honesty tiers; build\nversioned, fading lessons by rule (models may only propose); add co-change\nexpansion, content-hash cards and bundle-size usage logging; extend the eval\nwith lesson recall and a no-future-leakage rule (phase-1 row, phase-0 still\nreproducible via assembler-p0).\n\n\n* Add learning loops, versioned weights and a pr-review bundle to the context layer\n\nFive loops run from one command (context learn [--loop N] [--dry-run]):\nlesson confidence, human-feedback import, retrieval weights, path usefulness\npriors, and vocabulary proposals (proposals only, nothing auto-applies).\nWeights move at most 10% per update cycle, every version is stored under\n.agent-cache/context/weights/ with a current pointer and rollback, 10% of\nruns (hash of story id or task) use the previous version and are labelled,\nand each loop has a pause switch (consumer config .adlc5/context/learning.json\nand context weights pause|resume). Scope is still enforced before ranking, so\ncitations stay at 100% and leaks at 0.\n\nassemble --stage pr-review --diff-base REF returns rules and lessons for the\ndiff paths ordered by past outcomes, with a per-path risk summary; the\npr-reviewer review phase calls it.\n\neval gains a learned strategy with an honest temporal split (case i learns\nonly from earlier cases, starts from defaults, capped steps), a later-half\nhit-rate metric, and a previous-version comparison on the same cases.\n\n\n* Add external context adapters and a Linear export mapping (context Phase 3)\n\nThe assembler can now load cited items from sources the repository does not\nown, declared in .adlc5/context/adapters.json. Two kinds are supported:\njsonl (ContextItem records read from a file) and command (argv run with no\nshell, query JSON on stdin, ContextItem lines on stdout, 10 s default timeout).\n\n- Every record is validated against core/context-item.schema.json. Invalid,\n  uncited, out-of-scope and duplicate records are dropped and counted per\n  adapter under external.adapters[].dropped; they never reach the bundle.\n- Adapter items compete in the same BM25 ranking, budget and k, scored with\n  the adapter's weight. They are off unless enabled and are consulted only in\n  stages whose profile lists the adapter's scope.\n- The schema gains url, adapter and an adapter source; path is optional when a\n  url cites the item. Existing items remain valid.\n- scripts/context/adapters/linear.py maps an exported Linear issues file to\n  url-cited items (scope linear). It makes no network calls. Enabled per call\n  with assemble --linear-export PATH, and listed only in the specify and plan\n  profiles.\n- templates/context-adapters/echo_adapter.py is a copyable example command\n  adapter. The guide's External sources section documents the contract and\n  where the AdDNA, AWS Context and pr-bot pieces belong.\n\nEval: phase-3 is a no-regression row on the unchanged golden set. The\nrepository-history cases configure no adapters, so it reproduces phase 2 on\nevery per-case metric (hit 42.3%, precision 20.2%, waste 68.0%, 1220 tokens).\n\nTests: new scripts/tests/test-context-adapters.py, registered in run-all.sh.\n\n\n* Fix review findings in the context assembler\n\n- Resolve parent-relative Python imports (..mod) one package up per extra dot.\n- Clamp emitted item scores to the schema's 0..1 range; ranking still uses raw scores.\n- Reuse the co-change map loaded for ranking during lesson expansion.\n\nThe learned eval is unchanged (hit 42.3%, precision 20.2%, 1220 tokens).\n\n\n* Validate the context layer on a held-out addna set\n\n- eval: skip snapshot members the tar data filter rejects (absolute symlinks such as\n  .agents/skills/adlc5 in consumer repos) instead of aborting the replay; add a test.\n- docs/context-eval.md: aggregate rows for 30 held-out addna PRs. The learned\n  strategy gains +4.9 pp hit rate over phase 1 on unseen data (26.9% -> 31.8%)\n  with 23% fewer tokens. Per-case data stays private.\n\n\n* docs(context-eval): avoid phrase the CLI docs check reads as a command\n\n\n* fix(context): cap Linear export size; record only workspace paths in learning runs\n\nAddresses pr-bot findings on linear.py and learning.py.\n\n\n* docs(context): phase-0 eval example uses assembler-p0; pr-review records the run id\n\nMarkdown bundles print the run id so the outcome handoff works. Addresses pr-bot findings.\n\n\n* fix(context): recorded learning candidates skip adapter citations\n\nAddresses pr-bot finding on assemble.py.\n\n\n---------",
+      "truth": [
+        "AGENTS.md",
+        "core/guides/repository-context.md",
+        "core/personas.yaml",
+        "docs/ADLC5-kernel.md",
+        "scripts/adlc5",
+        "scripts/adlc5-mcp.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-claude-plugin.py",
+        "skills/pr-reviewer/SKILL.md",
+        "skills/pr-reviewer/phases/02-review.md"
+      ],
+      "added": [
+        "core/context-item.schema.json",
+        "core/context-learning.json",
+        "core/context-signal.schema.json",
+        "core/guides/context-assembler.md",
+        "docs/context-eval.md",
+        "dogfood/context-golden/cases.json",
+        "scripts/context/__init__.py",
+        "scripts/context/adapters/__init__.py",
+        "scripts/context/adapters/linear.py",
+        "scripts/context/assemble.py",
+        "scripts/context/bm25.py",
+        "scripts/context/cards.py",
+        "scripts/context/eval.py",
+        "scripts/context/external.py",
+        "scripts/context/items.py",
+        "scripts/context/learn.py",
+        "scripts/context/learning.py",
+        "scripts/context/lessons.py",
+        "scripts/context/outcome.py",
+        "scripts/context/profiles.py",
+        "scripts/context/signals.py",
+        "scripts/context/sources.py",
+        "scripts/context/weights.py",
+        "scripts/tests/test-context-adapters.py",
+        "scripts/tests/test-context-assembler.py",
+        "scripts/tests/test-context-loops.py",
+        "scripts/tests/test-context-signals.py",
+        "templates/context-adapters/echo_adapter.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "core/guides/repository-context.md",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e"
+          },
+          {
+            "path": "scripts/adlc5-mcp.py",
+            "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31"
+          }
+        ],
+        "mentioned": [
+          "core/personas.yaml",
+          "scripts/adlc5",
+          "scripts/tests/run-all.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-5f6b4ad5",
+      "commit": "5f6b4ad584d564542d37dc7260c55d3a174c6a4f",
+      "parent": "c76d7ac855a2634e3c6a297431bfcfd9cfb9c114",
+      "subject": "chore: bump oras-project/setup-oras from 2.0.3 to 2.0.4 (#60)",
+      "task": "chore: bump oras-project/setup-oras from 2.0.3 to 2.0.4 (#60)\n\nBumps [oras-project/setup-oras](https://github.com/oras-project/setup-oras) from 2.0.3 to 2.0.4.\n- [Release notes](https://github.com/oras-project/setup-oras/releases)\n- [Commits](https://github.com/oras-project/setup-oras/compare/5e2f2482b30b0cb3e14e67f89a80c88c659a7c63...ac735097e22fe643015b0d19645f7c9a69942128)\n\n---\nupdated-dependencies:\n- dependency-name: oras-project/setup-oras\n  dependency-version: 2.0.4\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "3dd63c136ab7106154cab2ca994d388f49f137ad"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-c76d7ac8",
+      "commit": "c76d7ac855a2634e3c6a297431bfcfd9cfb9c114",
+      "parent": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d",
+      "subject": "Show the ADLC5 feature workflow on the website and Wiki (#59)",
+      "task": "Show the ADLC5 feature workflow on the website and Wiki (#59)\n\n* Guide engineers through an ADLC5 feature on the site and Wiki\n\n* Draw the decision flow and repository architecture on the website\n\n* Redesign the workflow and architecture illustrations\n\n* Publish reviewed Wiki pages with the site release and correct walkthrough links and copy\n\n* Recover Wiki publication after concurrent edits and exercise it in CI\n\n* Include website and Wiki launch plan alongside implementation\n\n* Show the host starting supervised runs in the architecture plan",
+      "truth": [
+        ".github/workflows/release-site.yml",
+        "docs/documentation-site.md",
+        "docs/golden-state-implementation-plan.md",
+        "mkdocs.yml",
+        "scripts/tests/test-docs-site.py",
+        "website/docs/index.md",
+        "website/docs/walkthrough.md"
+      ],
+      "added": [
+        "docs/github-wiki/Home.md",
+        "docs/github-wiki/_Sidebar.md",
+        "scripts/wiki/publish-site-pages.sh",
+        "website/docs/architecture.md",
+        "website/docs/assets/diagrams/architecture.dot",
+        "website/docs/assets/diagrams/feature-flow.dot",
+        "website/docs/assets/stylesheets/extra.css"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "scripts/tests/test-docs-site.py",
+            "commit": "22f1a9f11a938fd5f22c9e482a62300062782a34"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e79b73acf11a079583539db931f70eb4fe9aa829"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-f39e5cd2",
+      "commit": "f39e5cd2945403b4ffcb1738f7e603dd2a7e773d",
+      "parent": "86024c548e6a87633bcc7a6e742e76802ac00ddc",
+      "subject": "Prepare the Codex desktop plugin package for submission (#51)",
+      "task": "Prepare the Codex desktop plugin package for submission (#51)\n\n* Prepare Codex desktop plugin package for submission\n\n* Validate Codex submission metadata in manifest contract\n\n* Align Codex release notes with packaged version\n\n* Sync Codex compatibility release notes with the portable manifest",
+      "truth": [
+        ".codex-plugin/plugin.json",
+        ".github/workflows/ci.yml",
+        "docs/agent-plugins.md",
+        "plugin.json",
+        "scripts/adlc5-mcp.py",
+        "scripts/package-plugin.py",
+        "scripts/tests/run-all.sh"
+      ],
+      "added": [
+        "docs/codex-submission.md",
+        "docs/codex-submission/policy-drafts.md",
+        "scripts/tests/test-codex-plugin.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "63aa2f851963ab1730f8fb413a7ef434980f030e"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "scripts/adlc5-mcp.py",
+            "commit": "08607b68f615cccb799d8639484dc920680aea53"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-86024c54",
+      "commit": "86024c548e6a87633bcc7a6e742e76802ac00ddc",
+      "parent": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7",
+      "subject": "Support Claude's native worker spending limit (#57)",
+      "task": "Support Claude's native worker spending limit (#57)",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "docs/running.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "docs/running.md",
+            "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-027ac230",
+      "commit": "027ac230ec3f2be9d3b641a294cdcd61ea4349d7",
+      "parent": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68",
+      "subject": "Pause ADLC5 worker launches at an observed-token budget (#56)",
+      "task": "Pause ADLC5 worker launches at an observed-token budget (#56)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Deduplicate shared verification context across stories\n\n* Pause supervised launches at an observed-token budget\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "docs/running.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "docs/running.md",
+            "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-cba4aea1",
+      "commit": "cba4aea1713b55a6395c6cd6fefdc2dc56901a68",
+      "parent": "1748e45ed2eb508105cc66282ca7fe6a70fba20d",
+      "subject": "Deduplicate shared ADLC5 verification context (#55)",
+      "task": "Deduplicate shared ADLC5 verification context (#55)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Deduplicate shared verification context across stories\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery",
+      "truth": [
+        "scripts/memory/generate-pack.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-1748e45e",
+      "commit": "1748e45ed2eb508105cc66282ca7fe6a70fba20d",
+      "parent": "57559b8b77529ceb916710c269a142fc38e4bcf5",
+      "subject": "Bound ADLC5 workers and preserve interrupted changes (#54)",
+      "task": "Bound ADLC5 workers and preserve interrupted changes (#54)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Bound supervised workers and preserve interrupted changes\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Serialize resume and surface host-specific quota waits\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Retain rework and quota evidence during runner recovery\n\n* Persist stop when verification rework is exhausted",
+      "truth": [
+        "docs/running.md",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "docs/running.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "docs/running.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/runner/hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/tests/test-runner-hosts.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-57559b8b",
+      "commit": "57559b8b77529ceb916710c269a142fc38e4bcf5",
+      "parent": "73ed3aacdf60cafbc0fc4f73cfdb9a70dbaf3ebd",
+      "subject": "Run ADLC5 Git bootstrap without a model (#52)",
+      "task": "Run ADLC5 Git bootstrap without a model (#52)\n\n* Advance Git bootstrap without launching a model\n\n* Record the Git binding in the scripted delivery demo\n\n* Measure golden delivery against reviewed PR deadlines\n\n* Report complete campaign spend per accepted feature\n\n* Preserve worktree bootstrap state and clarify trial evidence\n\n* Allow ADLC5 runtime state in PR acceptance evidence\n\n* Allow nested Python bytecode caches in campaign evidence",
+      "truth": [
+        "docs/evaluation.md",
+        "scripts/evaluate-runs.py",
+        "scripts/evaluation/demo-consumer.py",
+        "scripts/evaluation/run-case.py",
+        "scripts/git-isolation.sh",
+        "scripts/git-orchestrate.sh",
+        "scripts/lib/completion_evidence.py",
+        "scripts/pilot-autopilot.sh",
+        "scripts/runner/run.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-evaluation-pilot.py",
+        "scripts/tests/test-runner-core.py",
+        "skills/specify/phases/00-git.md"
+      ],
+      "added": [
+        "docs/golden-state-implementation-plan.md",
+        "dogfood/brownfield/README.md",
+        "dogfood/brownfield/TASK.md",
+        "dogfood/brownfield/operator/oracle.py",
+        "dogfood/brownfield/operator/stakeholder.md",
+        "dogfood/brownfield/prepare.py",
+        "dogfood/brownfield/seed/.github/workflows/inventory-contract.yml",
+        "dogfood/brownfield/seed/.gitignore",
+        "dogfood/brownfield/seed/README.md",
+        "dogfood/brownfield/seed/fixtures/legacy-stock.json",
+        "dogfood/brownfield/seed/reporting.py",
+        "dogfood/brownfield/seed/reservation_check.py",
+        "scripts/lib/git_bootstrap.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/evaluation/demo-consumer.py",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/lib/completion_evidence.py",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "scripts/runner/run.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "scripts/tests/test-runner-core.py",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-73ed3aac",
+      "commit": "73ed3aacdf60cafbc0fc4f73cfdb9a70dbaf3ebd",
+      "parent": "08607b68f615cccb799d8639484dc920680aea53",
+      "subject": "Show runner attempts in ADLC5 Pulse (#49)",
+      "task": "Show runner attempts in ADLC5 Pulse (#49)\n\n* Show runner attempts on Pulse workflow pages\n\n* Surface the recorded Git bootstrap blocker in Pulse\n\n* Guide Pulse users from a runner stop to resume\n\n* Distinguish reported model and token categories in Pulse\n\n* Expose supervised decision requests in Pulse\n\n* Keep reported and estimated Pulse cost evidence distinct\n\n* Guide stopped runners and product decisions in Pulse\n\n* Fix Pulse attempt timing and worktree resume guidance\n\n* Clear Pulse runner history for unstable workspace captures\n\n* Assert stable Pulse runner history before unstable scrub",
+      "truth": [
+        "core/pulse-snapshot.schema.json",
+        "docs/pulse.md",
+        "scripts/lib/pulse.py",
+        "scripts/tests/test-pulse-views.mjs",
+        "scripts/tests/test-pulse.py",
+        "shared/pulse/board.js"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-08607b68",
+      "commit": "08607b68f615cccb799d8639484dc920680aea53",
+      "parent": "9c64f85e7493cc1c94b883285a3dec470349af8e",
+      "subject": "Smoke-test packaged MCP against a disposable workspace (#53)",
+      "task": "Smoke-test packaged MCP against a disposable workspace (#53)",
+      "truth": [
+        "scripts/adlc5-mcp.py",
+        "scripts/tests/test-plugin-install.py"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-9c64f85e",
+      "commit": "9c64f85e7493cc1c94b883285a3dec470349af8e",
+      "parent": "e79b73acf11a079583539db931f70eb4fe9aa829",
+      "subject": "Focus repository intelligence on affected paths (#50)",
+      "task": "Focus repository intelligence on affected paths (#50)\n\n* Query focused repository context for planning\n\n* Preserve repository index validation diagnostics\n\n* Clarify required paths for repo-index focus\n\n* Explain focus path requirements in CLI option help\n\n* Validate focus path components before normalization",
+      "truth": [
+        "core/guides/repository-context.md",
+        "scripts/adlc5",
+        "scripts/repository-context.py",
+        "scripts/tests/test-repository-context.py",
+        "skills/plan/SKILL.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-repository-context.py",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-e79b73ac",
+      "commit": "e79b73acf11a079583539db931f70eb4fe9aa829",
+      "parent": "d2daae6f5ddcdfb9f8f059a38fa4ce71a117ffe1",
+      "subject": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)",
+      "task": "docs: link to benchmarks, host qualification, and brownfield scale guides (#48)\n\n* chore: prepare 5.3.2 release\n\n* docs: link to benchmarks, host qualification, and brownfield scale guides\n\nAdd references to the three new docs: benchmarks.md,\nhost-qualification-cycles.md, and brownfield-scale.md in\nthe README and website index.",
+      "truth": [
+        "README.md",
+        "website/docs/index.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-d2daae6f",
+      "commit": "d2daae6f5ddcdfb9f8f059a38fa4ce71a117ffe1",
+      "parent": "11ab80d9e52ca53e4c9c3304037a1f7fd81aeb25",
+      "subject": "chore: prepare 5.3.2 release (#47)",
+      "task": "chore: prepare 5.3.2 release (#47)",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "3dd63c136ab7106154cab2ca994d388f49f137ad"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "skills/tasks/SKILL.md",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "website/docs/downloads.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-11ab80d9",
+      "commit": "11ab80d9e52ca53e4c9c3304037a1f7fd81aeb25",
+      "parent": "3dd63c136ab7106154cab2ca994d388f49f137ad",
+      "subject": "feat: add quality governance and qualification evidence (#46)",
+      "task": "feat: add quality governance and qualification evidence (#46)\n\n* feat: add quality governance and qualification evidence\n\n* fix: wire qualification docs into site navigation\n\n* fix: budget optional context pack sources\n\n* chore: bump framework version to 5.3.2\n\n* fix: align cursor marketplace version\n\n* Revert \"fix: align cursor marketplace version\"\n\nThis reverts commit 55be9c0acf64f209ca99462c6e3aa30fdda794c5.\n\n* Revert \"chore: bump framework version to 5.3.2\"\n\nThis reverts commit 26cb473f0b6f84e1150cb465e06b1ec6166352da.",
+      "truth": [
+        "README.md",
+        "core/pulse-snapshot.schema.json",
+        "mkdocs.yml",
+        "scripts/lib/completion_evidence.py",
+        "scripts/memory/generate-pack.py",
+        "scripts/tests/test_completion_cli.py",
+        "website/docs/index.md"
+      ],
+      "added": [
+        "docs/benchmarks.md",
+        "docs/brownfield-scale.md",
+        "docs/host-qualification-cycles.md",
+        "scripts/lib/feature_deps.py",
+        "scripts/lib/feature_ownership.py",
+        "scripts/lib/repo_index_incremental.py",
+        "scripts/sast-gate.py",
+        "website/docs/benchmarks.md",
+        "website/docs/brownfield-scale.md",
+        "website/docs/host-qualification-cycles.md"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "scripts/lib/completion_evidence.py",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3dd63c13",
+      "commit": "3dd63c136ab7106154cab2ca994d388f49f137ad",
+      "parent": "63aa2f851963ab1730f8fb413a7ef434980f030e",
+      "subject": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)",
+      "task": "chore: bump oras-project/setup-oras from 2.0.2 to 2.0.3 (#45)\n\nBumps [oras-project/setup-oras](https://github.com/oras-project/setup-oras) from 2.0.2 to 2.0.3.\n- [Release notes](https://github.com/oras-project/setup-oras/releases)\n- [Commits](https://github.com/oras-project/setup-oras/compare/005458ad77f1c8facd38a094e4af2e69e5607ff4...5e2f2482b30b0cb3e14e67f89a80c88c659a7c63)\n\n---\nupdated-dependencies:\n- dependency-name: oras-project/setup-oras\n  dependency-version: 2.0.3\n  dependency-type: direct:production\n  update-type: version-update:semver-patch\n...",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "63aa2f851963ab1730f8fb413a7ef434980f030e"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-63aa2f85",
+      "commit": "63aa2f851963ab1730f8fb413a7ef434980f030e",
+      "parent": "ab6c22f7fc5212eb90e346d7e68a9373f2f4e28c",
+      "subject": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)",
+      "task": "chore: bump actions/setup-python from 7.0.0 to 7.1.0 (#44)\n\nBumps [actions/setup-python](https://github.com/actions/setup-python) from 7.0.0 to 7.1.0.\n- [Release notes](https://github.com/actions/setup-python/releases)\n- [Commits](https://github.com/actions/setup-python/compare/5fda3b95a4ea91299a34e894583c3862153e4b97...6d4fd22b20465ccc0f7354476588e8df7c9ca0e0)\n\n---\nupdated-dependencies:\n- dependency-name: actions/setup-python\n  dependency-version: 7.1.0\n  dependency-type: direct:production\n  update-type: version-update:semver-minor\n...",
+      "truth": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/deploy-site.yml",
+        ".github/workflows/docs.yml",
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "ac569c5185c495944de86d6459c495c000bf676f"
+          },
+          {
+            "path": ".github/workflows/docs.yml",
+            "commit": "3308e850a0f40a53ebc048ad31b37a0a670372c0"
+          },
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "ab6c22f7fc5212eb90e346d7e68a9373f2f4e28c"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-ab6c22f7",
+      "commit": "ab6c22f7fc5212eb90e346d7e68a9373f2f4e28c",
+      "parent": "e8bc90acba189453b65338badd59607886fa6956",
+      "subject": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)",
+      "task": "chore: bump oras-project/setup-oras from 1.2.4 to 2.0.2 (#43)\n\nBumps [oras-project/setup-oras](https://github.com/oras-project/setup-oras) from 1.2.4 to 2.0.2.\n- [Release notes](https://github.com/oras-project/setup-oras/releases)\n- [Commits](https://github.com/oras-project/setup-oras/compare/22ce207df3b08e061f537244349aac6ae1d214f6...005458ad77f1c8facd38a094e4af2e69e5607ff4)\n\n---\nupdated-dependencies:\n- dependency-name: oras-project/setup-oras\n  dependency-version: 2.0.2\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n...",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-e8bc90ac",
+      "commit": "e8bc90acba189453b65338badd59607886fa6956",
+      "parent": "c233e549adf560fe6ae5434b92bfc9d0a6ff9b1b",
+      "subject": "Release 5.3.1: attach packages to a draft release (#42)",
+      "task": "Release 5.3.1: attach packages to a draft release (#42)\n\n* Release 5.3.1: attach packages to a draft release\n\nImmutable releases refuse assets added after publishing, so the v5.3.0\npackage upload failed with HTTP 422. The workflow now attaches packages\nto a draft (attach_draft + release_tag), checking it is still a draft\nand targets the built commit; publishing then pushes them to GitHub\nPackages. Bump everything to 5.3.1 to ship the 5.3.0 changes.\n\n\n* Compare the draft target with the checked-out commit\n\n\n---------",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "skills/tasks/SKILL.md",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "website/docs/downloads.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-c233e549",
+      "commit": "c233e549adf560fe6ae5434b92bfc9d0a6ff9b1b",
+      "parent": "dbccf59c4d2d87b4b06d4b4755809288ac538fa3",
+      "subject": "Release 5.3.0 (#41)",
+      "task": "Release 5.3.0 (#41)\n\nBump every manifest, skill version, registry, workflow default and the\ndownload page to 5.3.0, and cut a 5.3.0 changelog section for the work\nmerged since 5.2.0: Pulse workflow summary, transcript-based usage and\nlinks, adlc5 config set, token-burn guidance, named duplicate policy\nkeys, and the high-risk file-anchor fixes from #31.",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "skills/tasks/SKILL.md",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "website/docs/downloads.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-dbccf59c",
+      "commit": "dbccf59c4d2d87b4b06d4b4755809288ac538fa3",
+      "parent": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28",
+      "subject": "Stop saying a file anchor can't be added after Implement starts (#40)",
+      "task": "Stop saying a file anchor can't be added after Implement starts (#40)",
+      "truth": [
+        "website/docs/lifecycle.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "website/docs/lifecycle.md",
+            "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-6e9fec03",
+      "commit": "6e9fec035ed36d0c25f1eb0c18e0c75070064f28",
+      "parent": "290a1468f37f2c88811ec754c8f8c648bb9e3316",
+      "subject": "Allow a human-approved file anchor after Implement starts (#31) (#39)",
+      "task": "Allow a human-approved file anchor after Implement starts (#31) (#39)\n\nA high_risk feature that reached Implement with only command anchors had no\nsupported way to add a file anchor, so pr-ready failed permanently.\n\n- New anchor_addition_approval record (acceptance_id + file sha256, human\n  approver) via `evidence approve`; audited in the ledger and clarity.history.\n- `anchors lock` accepts a new file criterion only when the latest approval\n  for that ID matches its digest; existing locked criteria still need\n  anchor_relock_approval.\n- Approved additions are left out of the completion fingerprint, so existing\n  checks, review and PR approval records stay fresh.\n- Tests in run-all.sh; docs, website lifecycle page and CHANGELOG.",
+      "truth": [
+        "CHANGELOG.md",
+        "docs/evidence-completion.md",
+        "scripts/adlc5",
+        "scripts/lib/completion_evidence.py",
+        "scripts/tasks/check-anchors.py",
+        "scripts/tests/run-all.sh",
+        "website/docs/lifecycle.md"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "290a1468f37f2c88811ec754c8f8c648bb9e3316"
+          },
+          {
+            "path": "docs/evidence-completion.md",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          },
+          {
+            "path": "scripts/tasks/check-anchors.py",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf"
+          },
+          {
+            "path": "website/docs/lifecycle.md",
+            "commit": "290a1468f37f2c88811ec754c8f8c648bb9e3316"
+          }
+        ],
+        "mentioned": [
+          "scripts/tests/run-all.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-290a1468",
+      "commit": "290a1468f37f2c88811ec754c8f8c648bb9e3316",
+      "parent": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf",
+      "subject": "Document the high-risk file-anchor requirement (#38)",
+      "task": "Document the high-risk file-anchor requirement (#38)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n* Fail anchors lock when a high_risk feature has no file anchor\n\nA high_risk (or require_anchors) feature could lock acceptance with only\ncommand evidence, finish Implement, and then fail pr-ready with no\nsupported way to add a file anchor. anchors lock now refuses with\nfile_anchor_required while adding one is still allowed. The rule lives in\npolicies_load.anchors_required, shared with check-gates.\n\nRefs #31\n\n\n* Document the file-anchor requirement on the website and changelog\n\n\n---------",
+      "truth": [
+        "CHANGELOG.md",
+        "docs/ADLC5.md",
+        "website/docs/lifecycle.md"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-29e5ae13",
+      "commit": "29e5ae1369984fffa1cf6a56c32e79cef7daafaf",
+      "parent": "3096626a7b136ea5bac7c4b34ba430c1919cde6c",
+      "subject": "Fail anchors lock when a high_risk feature has no file anchor (#37)",
+      "task": "Fail anchors lock when a high_risk feature has no file anchor (#37)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n* Fail anchors lock when a high_risk feature has no file anchor\n\nA high_risk (or require_anchors) feature could lock acceptance with only\ncommand evidence, finish Implement, and then fail pr-ready with no\nsupported way to add a file anchor. anchors lock now refuses with\nfile_anchor_required while adding one is still allowed. The rule lives in\npolicies_load.anchors_required, shared with check-gates.\n\nRefs #31\n\n\n---------",
+      "truth": [
+        "docs/evidence-completion.md",
+        "scripts/check-gates.py",
+        "scripts/lib/policies_load.py",
+        "scripts/tasks/check-anchors.py",
+        "scripts/tests/run-all.sh",
+        "skills/tasks/SKILL.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/check-gates.py",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "22f1a9f11a938fd5f22c9e482a62300062782a34"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3096626a",
+      "commit": "3096626a7b136ea5bac7c4b34ba430c1919cde6c",
+      "parent": "22f1a9f11a938fd5f22c9e482a62300062782a34",
+      "subject": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)",
+      "task": "Cut ADLC5 token burn and show real usage and evidence in Pulse (#36)\n\n* Stop ADLC5 runs from burning tokens through inline builds and short polling\n\nA Codex thread used 63M tokens in one hour: it ran Specify inside a\n~300k-token thread and polled subagents and an e2e terminal ~200 times,\neach poll resending the whole context. Another built a whole plan inline\n(431M tokens). Require per-story subagents, a fresh thread per lifecycle,\nand one long blocking wait instead of short polls.\n\n\n* Show real token use and evidence in Pulse, and unblock stalled autopilot runs\n\nPulse\n- Readable workflow summary: spec, stories, delivery, check results and\n  review notes (snapshot schema gains an optional `summary`).\n- Project cards are fully clickable; board links use the link colour.\n- Codex session IDs link to codex://threads/<id>; worktree, spec, receipt\n  and event paths link to their files on the local all-projects board.\n- Feature usage falls back to transcript token totals of matched sessions\n  when no hook ledger exists (board tile and terminal band), preferring\n  the feature's own worktree, then the same project.\n\nKernel\n- Duplicate policy keys name the key and both lines, so an agent can fix\n  the file instead of retrying a gate that can never pass.\n- `adlc5 config set KEY VALUE --scope machine|project|worktree`.\n\n\n* Name duplicate policy keys and lines in the fallback YAML parser too\n\nCI runs without PyYAML, so policies load through simple_yaml, whose\nduplicate-key error still lacked the key's line numbers.\n\n\n---------",
+      "truth": [
+        "core/guides/platform-tooling.md",
+        "core/pulse-snapshot.schema.json",
+        "docs/pulse.md",
+        "scripts/adlc5",
+        "scripts/configure-models.py",
+        "scripts/lib/policies_load.py",
+        "scripts/lib/pulse.py",
+        "scripts/lib/pulse_fleet.py",
+        "scripts/lib/simple_yaml.py",
+        "scripts/pulse.py",
+        "scripts/tests/test-config-routing.py",
+        "scripts/tests/test-pulse-fleet.py",
+        "scripts/tests/test-pulse-views.mjs",
+        "scripts/tests/test-pulse.py",
+        "scripts/tests/test-workflow-reliability.py",
+        "shared/pulse/board.css",
+        "shared/pulse/board.js",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [
+          "scripts/adlc5"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-22f1a9f1",
+      "commit": "22f1a9f11a938fd5f22c9e482a62300062782a34",
+      "parent": "11528ee7aa984b62546a63b8c599022dbe1f8195",
+      "subject": "Check release download docs against core/VERSION (#34)",
+      "task": "Check release download docs against core/VERSION (#34)\n\nThe 5.2.0 release bumped the downloads page, the registry guide and the\nrelease workflow's default tag by hand, and nothing failed if one was\nmissed. The docs-site test also hard-coded 5.2.0, so every release had\nto edit it.\n\ntest-docs-site.py now reads the version from core/VERSION. run-all.sh\ngains a check that every X.Y.Z on the two download docs and the\nrelease_tag default equal core/VERSION.",
+      "truth": [
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-docs-site.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [
+          "scripts/tests/run-all.sh",
+          "scripts/tests/test-docs-site.py"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-11528ee7",
+      "commit": "11528ee7aa984b62546a63b8c599022dbe1f8195",
+      "parent": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31",
+      "subject": "Release 5.2.0 (#33)",
+      "task": "Release 5.2.0 (#33)\n\nBump every manifest, skill version, registry, workflow default and the\ndownload page to 5.2.0, and cut a 5.2.0 changelog section for the work\nmerged since the 5.1.0 packages: the agent-product governance gate,\nGitHub Packages publishing, the Pulse worktree fix, the skill registry\nfix, and the duplicate-hook cleanup.",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "CHANGELOG.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/agent-plugins.md",
+        "docs/pulse.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "scripts/tests/test-docs-site.py",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/pulse/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/downloads.md"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/release-plugin-packages.yml",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "CHANGELOG.md",
+            "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          },
+          {
+            "path": "website/docs/downloads.md",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-1df2b923",
+      "commit": "1df2b923cfd9a66d7a05845c7ded9c8d27749a31",
+      "parent": "bc0751176fdd21f63eee1ca7bd1366a67aa19585",
+      "subject": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)",
+      "task": "Stop running ADLC5 Claude hooks twice in the ADLC5 repo (#32)\n\nMove the classic Claude hook template from .claude/settings.json to\ntemplates/claude-settings.json so working here with the plugin no longer\nloads the usage and engagement hooks a second time. init-workspace.sh\n--with-hooks --hooks-platform claude installs the same project file as\nbefore, and now also works from a plugin package.\n\nadlc5-setup no longer reports a project .mcp.json ADLC5 server that\nClaude settings turn off with disabledMcpjsonServers.",
+      "truth": [
+        ".claude/settings.json",
+        "CHANGELOG.md",
+        "docs/claude-usage.md",
+        "scripts/init-workspace.sh",
+        "scripts/lib/coexistence.py",
+        "scripts/tests/test-claude-plugin.py"
+      ],
+      "added": [
+        "templates/claude-settings.json"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/init-workspace.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [
+          ".claude/settings.json",
+          "scripts/init-workspace.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-bc075117",
+      "commit": "bc0751176fdd21f63eee1ca7bd1366a67aa19585",
+      "parent": "09ab6ec0eab3399d1ada9a23ae4cab9fa19eea0a",
+      "subject": "Add agent-product governance gate and guardrail guidance (#30)",
+      "task": "Add agent-product governance gate and guardrail guidance (#30)\n\n* Add agent-product governance: product_type flag and agent_governance gate\n\n- state: product_type (software|agent)\n- plan-complete: agent_governance check requires design/1d-agent-governance.md\n  with all sections filled (no TODO) when product_type is agent\n- template + guide mapping OpenAI agentic governance practices and the four\n  enterprise guardrail vectors to ADLC5 stages\n- Plan STRIDE gains agentic threats; QA Phase 1 gains an agent red-team step;\n  Specify gains Autonomy & agency NFR; Discover asks agent suitability\n\n\n* Document skills and agent governance; register all skills\n\n- CHANGELOG: agent-product governance and skill-registry fix\n- README: Skills and capabilities section with agent-product governance\n- website reference: full supporting-skill table, agent governance and\n  orchestration guide links\n- core/skill-registry.yaml: add the 13 unregistered skills; contract test\n  fails on registry drift\n\n\n---------",
+      "truth": [
+        "CHANGELOG.md",
+        "README.md",
+        "core/gates.yaml",
+        "core/guides/agent-orchestration.md",
+        "core/skill-registry.yaml",
+        "core/state-schema.json",
+        "scripts/check-gates.py",
+        "scripts/tests/run-all.sh",
+        "skills/discover/phases/00-framing.md",
+        "skills/plan/SKILL.md",
+        "skills/plan/phases/01-engineering-design.md",
+        "skills/qa/phases/01-security-scanning.md",
+        "skills/specify/phases/03-nfr.md",
+        "templates/agent-product/spec-checklist.md",
+        "website/docs/reference.md"
+      ],
+      "added": [
+        "core/guides/agent-governance.md",
+        "templates/agent-product/agent-governance.md"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/check-gates.py",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd"
+          }
+        ],
+        "mentioned": [
+          "core/skill-registry.yaml"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-09ab6ec0",
+      "commit": "09ab6ec0eab3399d1ada9a23ae4cab9fa19eea0a",
+      "parent": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd",
+      "subject": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)",
+      "task": "Fix Pulse band showing the wrong workspace after entering a worktree (#29)\n\nThe band cached the session's cwd on first refresh, so a session that\nmoved into a worktree kept reporting the original folder. Re-read the\ncwd on every refresh and cover the move in the band test.",
+      "truth": [
+        "hooks/pulse-band.tsx",
+        "scripts/tests/pulse-band.test.ts"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-bd64a193",
+      "commit": "bd64a19397399c3a2bb4cf37e262e6f2f98d40cd",
+      "parent": "5783ecc9782eff0f9606be660d46fdc21318d8a5",
+      "subject": "Publish plugin archives to GitHub Packages (#28)",
+      "task": "Publish plugin archives to GitHub Packages (#28)\n\n* Publish verified host archives to repository-linked GitHub Packages\n\n* Use the ORAS version verified by the pinned setup action\n\n* Match ORAS CLI to the pinned action checksum catalog\n\n* Validate tarball metadata and provenance before registry publication",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml",
+        "docs/agent-plugins.md",
+        "scripts/tests/run-all.sh",
+        "website/docs/downloads.md"
+      ],
+      "added": [
+        "scripts/tests/test-plugin-release.py",
+        "scripts/verify-plugin-release.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "4563fda9fb44d4165cef6f7e949fdb5d5e078172"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-5783ecc9",
+      "commit": "5783ecc9782eff0f9606be660d46fdc21318d8a5",
+      "parent": "17c3b9753e0cb78424f168f4beeb22dcef3425e1",
+      "subject": "Synchronize public documentation and add cross-platform plugin downloads (#27)",
+      "task": "Synchronize public documentation and add cross-platform plugin downloads (#27)\n\n* Synchronize public guides and validate downloadable plugins on three operating systems\n\n* Clarify four-host support and separate OS contracts from live qualification",
+      "truth": [
+        ".github/workflows/release-plugin-packages.yml",
+        "README.md",
+        "docs/agent-plugins.md",
+        "docs/documentation-site.md",
+        "mkdocs.yml",
+        "scripts/tests/test-docs-site.py",
+        "scripts/tests/test-plugin-install.py",
+        "website/docs/index.md",
+        "website/docs/installation.md",
+        "website/docs/lifecycle.md",
+        "website/docs/pulse.md",
+        "website/docs/reference.md",
+        "website/docs/releases.md",
+        "website/docs/running.md"
+      ],
+      "added": [
+        "website/docs/configuration.md",
+        "website/docs/downloads.md"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "docs/agent-plugins.md",
+            "commit": "4563fda9fb44d4165cef6f7e949fdb5d5e078172"
+          },
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "website/docs/installation.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-4563fda9",
+      "commit": "4563fda9fb44d4165cef6f7e949fdb5d5e078172",
+      "parent": "62bfb0a2f358592ec5976131eca5ed9d11cccd23",
+      "subject": "docs: add Hermes portable plugin install instructions (#25)",
+      "task": "docs: add Hermes portable plugin install instructions (#25)",
+      "truth": [
+        "docs/agent-plugins.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-62bfb0a2",
+      "commit": "62bfb0a2f358592ec5976131eca5ed9d11cccd23",
+      "parent": "58dfc3320f982ab3ba38f7384d079b99e2ba3f22",
+      "subject": "feat: add ADLC5 developer site and private Vercel preview (#24)",
+      "task": "feat: add ADLC5 developer site and private Vercel preview (#24)\n\n* feat: add ADLC5 developer site and private Vercel preview\n\n* fix: disable automatic Vercel Git deployments\n\n* fix: refresh Vercel preview on website changes\n\n* fix: restrict manual preview deploys to main\n\n* docs: keep public developer link on current host\n\n* feat: add Vercel web analytics to documentation site\n\n* fix: use uv for Vercel docs install\n\n* fix: restore Vercel PR previews and gate production release\n\n* fix: install docs into Vercel build Python\n\n* fix: build Vercel docs from isolated Python environment\n\n* feat: add Vercel Speed Insights to docs site",
+      "truth": [
+        ".github/workflows/docs.yml",
+        ".gitignore",
+        "README.md",
+        "docs/documentation-site.md",
+        "mkdocs.yml",
+        "scripts/tests/test-docs-site.py",
+        "website/docs/index.md",
+        "website/docs/llms.txt",
+        "website/docs/reference.md",
+        "website/docs/robots.txt"
+      ],
+      "added": [
+        ".github/workflows/deploy-site.yml",
+        ".github/workflows/release-site.yml",
+        "package.json",
+        "vercel.json",
+        "website/docs/releases.md",
+        "website/docs/support.md",
+        "website/docs/walkthrough.md",
+        "website/overrides/main.html"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/docs.yml",
+            "commit": "3308e850a0f40a53ebc048ad31b37a0a670372c0"
+          },
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-58dfc332",
+      "commit": "58dfc3320f982ab3ba38f7384d079b99e2ba3f22",
+      "parent": "2db27bb16b3704d1d54e6329cfbfe2b13b08d522",
+      "subject": "Add opt-in minimized telemetry sharing (#23)",
+      "task": "Add opt-in minimized telemetry sharing (#23)\n\n* feat: add opt-in minimized telemetry sharing\n\n* fix: handle telemetry rotation and Unicode feedback",
+      "truth": [
+        ".github/workflows/ci.yml",
+        "README.md",
+        "docs/telemetry.md",
+        "mkdocs.yml",
+        "scripts/adlc5",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-docs-site.py",
+        "scripts/verify-install.sh"
+      ],
+      "added": [
+        "scripts/telemetry-share.py",
+        "scripts/tests/test-telemetry-share.py",
+        "telemetry-intake/README.md",
+        "telemetry-intake/migrations/0001_init.sql",
+        "telemetry-intake/src/index.mjs",
+        "telemetry-intake/test/index.test.mjs",
+        "telemetry-intake/wrangler.toml",
+        "website/docs/telemetry.md"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "ac569c5185c495944de86d6459c495c000bf676f"
+          },
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-88fc308e",
+      "commit": "88fc308e18abe567a4eb52d9ddb21e341a3892a9",
+      "parent": "e612502a21de809003855226f93a666a5b0a3612",
+      "subject": "fix: Windows compatibility for clone, compact-memory and bash resolution (#21)",
+      "task": "fix: Windows compatibility for clone, compact-memory and bash resolution (#21)\n\n* fix: rename skills/aux to skills/auxiliary for Windows clones\n\nAUX is a reserved device name on Windows, so git clone fails with\n\"invalid path 'skills/aux/README.md'\" and leaves an incomplete checkout.\nRename the folder, update the SKILL-MAP link, and add a run-all.sh guard\nthat rejects tracked paths using reserved Windows names.\n\n\n* fix: write POSIX paths from compact-memory\n\nOn Windows, memory/INDEX.md and state.json index_path were written with\nbackslashes, so the canonical code-spec contract test failed.\n\n\n* test: invoke repository-context scripts through explicit interpreters\n\nWindows cannot exec shebang scripts (WinError 193). Run the .sh\ninitializers through bash and the kernel facade through sys.executable.\n\n\n* fix: resolve bash from PATH instead of the WSL launcher\n\nOn Windows, a bare \"bash\" in subprocess resolves to System32\\bash.exe\n(the WSL launcher) before PATH is searched, so façade commands, gate\nrunners and telemetry fail or are silently dropped. Use\nshutil.which(\"bash\"), which matches the shebang on Linux and macOS.\n\n\n* ci: add a Windows regression job for the issue #20 fixes\n\nRuns on windows-latest with native Python and Git for Windows Bash, and\nfails on regressions. It checks the skills/auxiliary checkout,\nforward-slash compact-memory paths, Git Bash selection from PATH by the\nPython entry points (with real telemetry output and facade exit-code\npropagation), and test-repository-context.py.\n\n\n---------",
+      "truth": [
+        ".github/workflows/ci.yml",
+        "scripts/adlc5",
+        "scripts/check-gates.py",
+        "scripts/compact-memory.py",
+        "scripts/evaluation/demo-consumer.py",
+        "scripts/score-coverage.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-repository-context.py",
+        "scripts/verify-story.py",
+        "shared/docs/SKILL-MAP.md",
+        "skills/aux/README.md"
+      ],
+      "added": [
+        "scripts/tests/test-windows-regressions.py",
+        "skills/auxiliary/README.md"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "ac569c5185c495944de86d6459c495c000bf676f"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [
+          "scripts/tests/run-all.sh",
+          "scripts/tests/test-repository-context.py",
+          "skills/aux/README.md"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-e612502a",
+      "commit": "e612502a21de809003855226f93a666a5b0a3612",
+      "parent": "3308e850a0f40a53ebc048ad31b37a0a670372c0",
+      "subject": "Add ADLC5 Pulse board, prompt card, and evaluation metrics (#19)",
+      "task": "Add ADLC5 Pulse board, prompt card, and evaluation metrics (#19)\n\n* feat: add ADLC5 Pulse snapshots and local board\n\n* test: include Pulse in packaged MCP contract\n\n* test: disable auto maintenance in Pulse fixture\n\n* fix: restore polished Pulse board layout\n\n* fix: avoid implying untracked stage progress\n\n* feat: add Claude Code Pulse prompt band\n\n* fix: verify Claude plugin hook path lists\n\n* feat: add evaluation metrics to Pulse card and board\n\n* fix: qualify Pulse rendering and actions in Claude Desktop\n\n* fix: right-align Pulse card actions\n\n* fix: address Pulse archive and snapshot review findings",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/mcp.json",
+        ".cursor-plugin/plugin.json",
+        "CHANGELOG.md",
+        "README.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/ADLC5-kernel.md",
+        "docs/agent-plugins.md",
+        "mkdocs.yml",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "scripts/adlc5",
+        "scripts/adlc5-mcp.py",
+        "scripts/check-gates.py",
+        "scripts/lib/completion_evidence.py",
+        "scripts/package-plugin.py",
+        "scripts/plugin-session-start.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-claude-plugin.py",
+        "scripts/tests/test-distribution.py",
+        "scripts/tests/test-docs-site.py",
+        "scripts/verify-install.sh",
+        "shared/docs/SKILL-MAP.md",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md",
+        "website/docs/reference.md"
+      ],
+      "added": [
+        "core/pulse-snapshot.schema.json",
+        "docs/pulse.md",
+        "hooks/pulse-band.json",
+        "hooks/pulse-band.tsx",
+        "scripts/lib/pulse.py",
+        "scripts/pulse-statusline.py",
+        "scripts/pulse.py",
+        "scripts/tests/pulse-band.test.ts",
+        "scripts/tests/test-pulse.py",
+        "shared/pulse/board.css",
+        "shared/pulse/board.html",
+        "shared/pulse/board.js",
+        "skills/pulse/SKILL.md",
+        "website/docs/pulse.md"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "CHANGELOG.md",
+            "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d"
+          },
+          {
+            "path": "README.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "mkdocs.yml",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-3308e850",
+      "commit": "3308e850a0f40a53ebc048ad31b37a0a670372c0",
+      "parent": "844888813b1e479358f54f05a6feae6cef343b2a",
+      "subject": "chore: bump actions/upload-pages-artifact from 4.0.0 to 5.0.0 (#14)",
+      "task": "chore: bump actions/upload-pages-artifact from 4.0.0 to 5.0.0 (#14)\n\nBumps [actions/upload-pages-artifact](https://github.com/actions/upload-pages-artifact) from 4.0.0 to 5.0.0.\n- [Release notes](https://github.com/actions/upload-pages-artifact/releases)\n- [Commits](https://github.com/actions/upload-pages-artifact/compare/7b1f4a764d45c48632c6b24a0339c27f5614fb0b...fc324d3547104276b827a68afc52ff2a11cc49c9)\n\n---\nupdated-dependencies:\n- dependency-name: actions/upload-pages-artifact\n  dependency-version: 5.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n...",
+      "truth": [
+        ".github/workflows/docs.yml"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/docs.yml",
+            "commit": "844888813b1e479358f54f05a6feae6cef343b2a"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-84488881",
+      "commit": "844888813b1e479358f54f05a6feae6cef343b2a",
+      "parent": "686eaceebe5632e25d917b12a3871cb2c1548b6d",
+      "subject": "chore: bump actions/deploy-pages from 4.0.5 to 5.0.1 (#15)",
+      "task": "chore: bump actions/deploy-pages from 4.0.5 to 5.0.1 (#15)\n\nBumps [actions/deploy-pages](https://github.com/actions/deploy-pages) from 4.0.5 to 5.0.1.\n- [Release notes](https://github.com/actions/deploy-pages/releases)\n- [Commits](https://github.com/actions/deploy-pages/compare/d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e...368f82528645a54fb793d4d04e342629a3f51346)\n\n---\nupdated-dependencies:\n- dependency-name: actions/deploy-pages\n  dependency-version: 5.0.1\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n...",
+      "truth": [
+        ".github/workflows/docs.yml"
+      ],
+      "added": [],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/docs.yml",
+            "commit": "686eaceebe5632e25d917b12a3871cb2c1548b6d"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-686eacee",
+      "commit": "686eaceebe5632e25d917b12a3871cb2c1548b6d",
+      "parent": "0ea768ebf93f022b0cf6fa02666396a230a75a37",
+      "subject": "chore: bump actions/configure-pages from 5.0.0 to 6.0.0 (#16)",
+      "task": "chore: bump actions/configure-pages from 5.0.0 to 6.0.0 (#16)\n\nBumps [actions/configure-pages](https://github.com/actions/configure-pages) from 5.0.0 to 6.0.0.\n- [Release notes](https://github.com/actions/configure-pages/releases)\n- [Commits](https://github.com/actions/configure-pages/compare/983d7736d9b0ae728b81ab479565c72886d7745b...45bfe0192ca1faeb007ade9deae92b16b8254a0d)\n\n---\nupdated-dependencies:\n- dependency-name: actions/configure-pages\n  dependency-version: 6.0.0\n  dependency-type: direct:production\n  update-type: version-update:semver-major\n...",
+      "truth": [
+        ".github/workflows/docs.yml"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-0ea768eb",
+      "commit": "0ea768ebf93f022b0cf6fa02666396a230a75a37",
+      "parent": "7f86d818ab6f6ae91cb090406c4900aa8afc35bf",
+      "subject": "fix: allow public GitHub support address in publication scan (#18)",
+      "task": "fix: allow public GitHub support address in publication scan (#18)",
+      "truth": [
+        "scripts/check-publication.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-7f86d818",
+      "commit": "7f86d818ab6f6ae91cb090406c4900aa8afc35bf",
+      "parent": "a58fa44ed21325896514b52abd03edfe493d9c22",
+      "subject": "docs: improve ADLC5 search discoverability (#17)",
+      "task": "docs: improve ADLC5 search discoverability (#17)\n\n* docs: improve ADLC5 search discoverability\n\n* fix: scope publication scan to checked-out history",
+      "truth": [
+        ".github/workflows/ci.yml",
+        "docs/documentation-site.md",
+        "docs/publication-guardrails.md",
+        "scripts/check-publication.py",
+        "website/docs/index.md",
+        "website/docs/installation.md",
+        "website/docs/intelligence.md",
+        "website/docs/lifecycle.md",
+        "website/docs/quickstart.md",
+        "website/docs/reference.md",
+        "website/docs/running.md"
+      ],
+      "added": [
+        "website/docs/google9756e0bede932e16.html",
+        "website/docs/llms.txt",
+        "website/docs/robots.txt"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": ".github/workflows/ci.yml",
+            "commit": "ac569c5185c495944de86d6459c495c000bf676f"
+          },
+          {
+            "path": "website/docs/index.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          },
+          {
+            "path": "website/docs/installation.md",
+            "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88"
+          },
+          {
+            "path": "website/docs/intelligence.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-a58fa44e",
+      "commit": "a58fa44ed21325896514b52abd03edfe493d9c22",
+      "parent": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88",
+      "subject": "fix: harden ADLC5 workflow reliability and release 5.0.1 (#13)",
+      "task": "fix: harden ADLC5 workflow reliability and release 5.0.1 (#13)\n\n* fix: harden workflow handoffs and plugin evidence in 5.0.1\n\n* fix: validate all release metadata before packaging",
+      "truth": [
+        ".claude-plugin/plugin.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".cursor-plugin/plugin.json",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/evidence-completion.md",
+        "platform/codex-plugin/plugin.json",
+        "plugin.json",
+        "scripts/adlc5",
+        "scripts/check-gates.py",
+        "scripts/lib/completion_evidence.py",
+        "scripts/lib/policies_load.py",
+        "scripts/lib/simple_yaml.py",
+        "scripts/memory/budget-check.py",
+        "scripts/package-plugin.py",
+        "scripts/pilot-autopilot.sh",
+        "scripts/tasks/check-anchors.py",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-claude-plugin.py",
+        "skills/adlc5-setup/SKILL.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md"
+      ],
+      "added": [
+        "scripts/tests/test-workflow-reliability.py"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "scripts/adlc5",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          },
+          {
+            "path": "scripts/tests/test-claude-plugin.py",
+            "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-34918d6c",
+      "commit": "34918d6c5ed90c8b40257fdf8d388bb9fe6f8a88",
+      "parent": "f937f9f31133e19316f4d16cfbb8e04ccbebc790",
+      "subject": "docs: clarify all-host plugin packaging (#12)",
+      "task": "docs: clarify all-host plugin packaging (#12)\n\n* docs: document all-host plugin packages\n\n* docs: separate plugin and classic install guidance",
+      "truth": [
+        "README.md",
+        "website/docs/installation.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-f937f9f3",
+      "commit": "f937f9f31133e19316f4d16cfbb8e04ccbebc790",
+      "parent": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+      "subject": "feat: package ADLC5 plugins for coding agents (#11)",
+      "task": "feat: package ADLC5 plugins for coding agents (#11)\n\n* feat: package ADLC5 plugins for coding agents\n\n* fix: validate plugin manifests by host\n\n* fix: address plugin packaging review feedback",
+      "truth": [
+        ".cursor-plugin/README.md",
+        "README.md",
+        "docs/ADLC5-kernel.md",
+        "platform/codex-plugin/README.md",
+        "scripts/package-plugin.py",
+        "scripts/tests/run-all.sh",
+        "scripts/verify-install.sh",
+        "shared/docs/CROSS-PLATFORM.md",
+        "shared/docs/INSTALL.md",
+        "website/docs/installation.md"
+      ],
+      "added": [
+        ".claude-plugin/marketplace.json",
+        ".codex-plugin/plugin.json",
+        ".cursor-plugin/marketplace.json",
+        ".github/workflows/release-plugin-packages.yml",
+        "docs/agent-plugins.md",
+        "mcp.json",
+        "plugin.json"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "shared/docs/INSTALL.md",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [
+          {
+            "path": "README.md",
+            "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4"
+          }
+        ],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-621ac68a",
+      "commit": "621ac68ae36affa7cb9d85cbaefb5a6e3c75657d",
+      "parent": "7960ebf47862420bbfc0607433d98f972524d512",
+      "subject": "fix: correct runner adapters, recovery and worktree reuse (#10)",
+      "task": "fix: correct runner adapters, recovery and worktree reuse (#10)\n\n* fix: correct runner adapters, recovery and worktree reuse\n\nFollow-up to the supervised headless runner (#9), from a review against\nmeasured host output.\n\n- Cursor usage: read the CLI's camelCase counters; it was always empty.\n- Claude Code: read the observed model from modelUsage.\n- Keep usage from failed attempts in the ledger.\n- Reuse a host-created worktree that is on its own named branch.\n- Do not reset uncommitted changes when resuming after a human question;\n  only an interrupted attempt is restored.\n- Hand off at PR review with exit 10 instead of failing the run.\n- Worker deadline follows the policy wall-clock cap.\n- Require an explicit host; print a starting line with effective settings.\n- Cursor headless passes --trust; QA step uses the QA brief.\n- Retry ladder never moves a reasoning-tier step down.\n- Per-attempt id moves to the end of the worker prompt.\n\n\n* fix: make verification completable and close remaining runner gaps\n\n- Closed attempt records now carry step, story and kind. Without them the\n  runner found no coder sessions for the review, so verification could\n  never pass, and the retry ladder never escalated.\n- Rework loop: failed checks or a rejected review go to a coder with the\n  findings, then to a fresh review, capped by verification_per_story.\n- A dirty main checkout gets one worktree at .worktrees/FEATURE (locally\n  excluded) and the feature state is moved there, not copied; later runs\n  from the main checkout are redirected.\n- Codex cached input is a subset of input_tokens; record only the\n  uncached part so cached tokens are not priced twice.\n- Add OpenAI list prices (verified 2026-10-11) and a user price layer at\n  ~/.adlc5/model-prices.yaml.\n- Record deviations and list them in the summary, including briefs over\n  the per-tier pack budget.\n\n\n---------",
+      "truth": [
+        "CHANGELOG.md",
+        "core/model-prices.yaml",
+        "docs/running.md",
+        "scripts/lib/model_prices.py",
+        "scripts/runner/hosts.py",
+        "scripts/runner/run.py",
+        "scripts/tests/test-runner-core.py",
+        "scripts/tests/test-runner-hosts.py"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [
+          "core/model-prices.yaml"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-e52edbaa",
+      "commit": "e52edbaad63b457c6c4a9d1cfd8acb4afdaec4b4",
+      "parent": "7ea38b2bd5b1b6a1e1e8d97beb24c10f3535dbfc",
+      "subject": "docs: align ADLC5 public messaging (#8)",
+      "task": "docs: align ADLC5 public messaging (#8)",
+      "truth": [
+        "README.md",
+        "mkdocs.yml",
+        "website/docs/index.md",
+        "website/docs/intelligence.md"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-7ea38b2b",
+      "commit": "7ea38b2bd5b1b6a1e1e8d97beb24c10f3535dbfc",
+      "parent": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+      "subject": "docs: publish ADLC5 user guide with GitHub Pages (#7)",
+      "task": "docs: publish ADLC5 user guide with GitHub Pages (#7)\n\n* docs: publish ADLC5 user guide with GitHub Pages\n\n* fix: pin documentation workflow actions",
+      "truth": [
+        ".gitignore",
+        "AGENTS.md",
+        "README.md",
+        "core/guides/repository-context.md",
+        "core/skill-registry.yaml",
+        "docs/ADLC5.md",
+        "shared/docs/SKILL-MAP.md",
+        "shared/rules/portable/adlc5-soul.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md"
+      ],
+      "added": [
+        ".github/workflows/docs.yml",
+        "docs/documentation-site.md",
+        "mkdocs.yml",
+        "requirements-docs.txt",
+        "scripts/tests/test-docs-site.py",
+        "website/docs/assets/brand",
+        "website/docs/index.md",
+        "website/docs/installation.md",
+        "website/docs/intelligence.md",
+        "website/docs/lifecycle.md",
+        "website/docs/quickstart.md",
+        "website/docs/reference.md"
+      ],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-b7532e0a",
+      "commit": "b7532e0a1bcfa0e30f859a926c98a84d92116f82",
+      "parent": "c05a38496cf45f9d77722e89474f15e46b908f20",
+      "subject": "fix: validate every --workspace flag and quote runtime paths with comment delimiters (#6)",
+      "task": "fix: validate every --workspace flag and quote runtime paths with comment delimiters (#6)\n\n* fix: validate every --workspace flag and quote runtime paths with comment delimiters\n\nAddress the two Codex review findings posted on dango-tech/adlc5#5 after it merged.\n\n- scripts/adlc5: the package guard read only the first --workspace while argparse\n  and the delegated shell scripts use the last, so `pilot --workspace /safe\n  --workspace /package` wrote .adlc5/x/pilot into an installed package. The guard now\n  checks every occurrence (including --workspace=VALUE and argparse abbreviations).\n- scripts/lib/runtime_binding.py: a rebound adlc5_root containing \" #\" was written as\n  an unquoted YAML scalar and cut at the comment delimiter. The writer now quotes when\n  needed and the reader understands quoted values and trailing comments.\n- scripts/update-adlc5.sh: get_yaml_value stripped quotes and then cut at \" #\", so a\n  quoted path containing \" #\" was still truncated. Quoted values are now taken verbatim.\n- Tests: two regression tests that fail without the fixes (plugin suite is now 30 tests).\n\n\n* fix: guard the shortest --workspace abbreviation and avoid JSON escapes in adlc5_root\n\nAddress the two Codex findings on dango-tech/adlc5#6.\n\n- scripts/adlc5 (P1): the package guard skipped the shortest argparse abbreviation, so\n  `adlc5 state set ... --w <package>` reached the mutating handler with the installed\n  package as its workspace. Any token that is a prefix of --workspace (3+ characters,\n  i.e. --w and longer) is now validated.\n- scripts/lib/runtime_binding.py, scripts/update-adlc5.sh (P2): paths needing quotes were\n  written with json.dumps when they contained an apostrophe, producing \\uXXXX escapes the\n  bash reader does not decode. The writer now always uses YAML single quotes ('' for a\n  literal '), and get_yaml_value understands them, so /tmp/O'Brien #版本 round-trips.\n- Tests: the regression tests now cover --w and an apostrophe + comment delimiter +\n  non-ASCII runtime path; both fail without the fixes.\n\n\n---------",
+      "truth": [
+        "scripts/adlc5",
+        "scripts/lib/runtime_binding.py",
+        "scripts/tests/test-claude-plugin.py",
+        "scripts/update-adlc5.sh"
+      ],
+      "added": [],
+      "split": "tune",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [
+          "scripts/adlc5",
+          "scripts/lib/runtime_binding.py",
+          "scripts/update-adlc5.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-c05a3849",
+      "commit": "c05a38496cf45f9d77722e89474f15e46b908f20",
+      "parent": "0decc290b7f7f9754fb65e335dfb724b8a7ca6b3",
+      "subject": "feat: Claude Code plugin and shared MCP/kernel path contracts (5.0.0) (#5)",
+      "task": "feat: Claude Code plugin and shared MCP/kernel path contracts (5.0.0) (#5)\n\nAdd a self-contained local Claude Code plugin and fix the shared contracts it\ndepends on.\n\n- Plugin: .claude-plugin/plugin.json, .mcp.json, hooks/claude.json, bin/adlc5\n  and bin/adlc5-run, SessionStart/UserPromptSubmit/PreToolUse/Stop hooks that\n  select the plugin's own runtime, shared adlc5-setup skill (plugin-setup.sh).\n- Packaging: scripts/package-plugin.py builds a deterministic tar.gz + zip with\n  an immutable .adlc5-package.json marker; output must be outside the source tree.\n- MCP: standard newline-delimited stdio (was Content-Length framing), argument\n  validation, children kept off the protocol stream, explicit consumer workspace,\n  workspaces inside an installed package rejected.\n- Kernel: delegated scripts run from the caller's cwd so --workspace . resolves\n  against the consumer repo.\n- Package guard: bash entrypoints (init-workspace, init-feature, plugin-setup)\n  compare physical paths via adlc5_inside_package and refuse before creating\n  anything, so a symlinked package or project path cannot write into the package.\n- Bootstrap: init-workspace.sh --no-council-agents and --refresh-runtime;\n  rebind-runtime.py repairs only a stale adlc5_root.\n- Engagement gate: Claude warn mode no longer returns permissionDecision allow\n  (it skipped the user's edit prompt); enforce still denies.\n- Tests: test-claude-plugin.py (28 tests, also passing under a symlinked TMPDIR as\n  on macOS); run-all.sh prints the suite output when it fails.\n- Docs: README, INSTALL, CROSS-PLATFORM, kernel, claude-usage, project-wiki, CHANGELOG.\n- Version 5.0.0 across core/VERSION, registry, skills and plugin manifests.",
+      "truth": [
+        ".claude/hooks/claude-usage.sh",
+        ".claude/hooks/engagement-gate.sh",
+        ".cursor-plugin/plugin.json",
+        "CHANGELOG.md",
+        "README.md",
+        "core/VERSION",
+        "core/skill-registry.yaml",
+        "docs/ADLC5-kernel.md",
+        "docs/claude-usage.md",
+        "platform/codex-plugin/plugin.json",
+        "scripts/adlc5",
+        "scripts/adlc5-mcp.py",
+        "scripts/engagement-gate.py",
+        "scripts/init-feature.sh",
+        "scripts/init-workspace.sh",
+        "scripts/lib/adlc5-dirs.sh",
+        "scripts/tests/run-all.sh",
+        "scripts/tests/test-engagement-gate.py",
+        "scripts/tests/test_completion_cli.py",
+        "shared/docs/CROSS-PLATFORM.md",
+        "shared/docs/INSTALL.md",
+        "shared/docs/SKILL-MAP.md",
+        "shared/docs/project-wiki.md",
+        "skills/adlc5-soul/SKILL.md",
+        "skills/adlc5/SKILL.md",
+        "skills/implement/SKILL.md",
+        "skills/plan/SKILL.md",
+        "skills/project-wiki/SKILL.md",
+        "skills/specify/SKILL.md",
+        "skills/tasks/SKILL.md"
+      ],
+      "added": [
+        ".claude-plugin/plugin.json",
+        ".claude/hooks/_adlc5-root.sh",
+        ".mcp.json",
+        "bin/adlc5",
+        "bin/adlc5-run",
+        "hooks/claude.json",
+        "scripts/lib/coexistence.py",
+        "scripts/lib/package_guard.py",
+        "scripts/lib/runtime_binding.py",
+        "scripts/package-plugin.py",
+        "scripts/plugin-session-start.py",
+        "scripts/plugin-setup.sh",
+        "scripts/rebind-runtime.py",
+        "scripts/tests/test-claude-plugin.py",
+        "skills/adlc5-setup/SKILL.md"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [
+          {
+            "path": "scripts/init-workspace.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "scripts/tests/run-all.sh",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          },
+          {
+            "path": "shared/docs/INSTALL.md",
+            "commit": "c11e2d965728a0079b8de689a0bdf8c92e16bc9c",
+            "kind": "fix"
+          }
+        ],
+        "decisions": [],
+        "mentioned": [
+          ".cursor-plugin/plugin.json",
+          "core/VERSION",
+          "platform/codex-plugin/plugin.json",
+          "scripts/adlc5",
+          "scripts/init-workspace.sh",
+          "scripts/tests/run-all.sh"
+        ],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    },
+    {
+      "id": "c-ac569c51",
+      "commit": "ac569c5185c495944de86d6459c495c000bf676f",
+      "parent": "6976e26acb8b44e799bae9ed3258ec3386ec56fa",
+      "subject": "chore: pin actions and enable update checks (#3)",
+      "task": "chore: pin actions and enable update checks (#3)",
+      "truth": [
+        ".github/workflows/ci.yml"
+      ],
+      "added": [
+        ".github/dependabot.yml"
+      ],
+      "split": "heldout",
+      "labels": {
+        "lessons": [],
+        "decisions": [],
+        "mentioned": [],
+        "source": "auto: files the PR changed; lessons and decisions from history before the parent commit"
+      }
+    }
+  ]
+}
