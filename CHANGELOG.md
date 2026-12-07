@@ -2,14 +2,21 @@
 
 ## [Unreleased]
 
+## [5.3.3] — Repository context: ontology, semantics and decision memory
+
 ### Added
 
+- Decision memory (pilot, off by default; turn on with `ADLC5_DECISIONS=1`): records what was decided the last time a file changed, from merged commits, and ends a fact when a newer one, a revert or a `Supersedes: #N` line replaces it. `adlc5 context decisions build|show|import`. See `core/guides/context-assembler.md` and `docs/context-eval.md`.
 - Repository ontology: a default entity/relation vocabulary (`core/ontology.default.yaml`), an optional `.agents/ontology.yaml` overlay written as a draft by `repo-spec init`, and `adlc5 context ontology show|facts|check [--strict]`, which types the index facts and reports `boundaries.yaml` rule violations. See `core/guides/ontology.md`.
 - Typed graph: `dependency-graph.json` now carries `type: call` edges (Python AST, JS/TS heuristic) beside the imports; the ontology derives `calls` and import-based `tests` facts and reports component coverage. `adlc5 context ontology suggest-components` and `repo-spec init` draft `components:` with `paths` globs. Ranking is unchanged.
 - Semantic layer: `adlc5 context semantics build|show|stale|set` records what each file and symbol is for (docstrings and JSDoc, plus optional descriptions that go stale when the file changes). `context assemble` searches it only with `ADLC5_SEMANTICS=1`, scoring the words apart from the path and symbol words at weight 0.5 on the same BM25 scale. On the replay eval it is neutral, so it stays off by default. The eval now builds the semantics cache in each snapshot when the flag is on.
 - `calls` edges order the graph walk: files a seed really calls come before files it only imports, before the neighbour cap. No change on the replay eval.
 - Comments as context: `semantics build` now reads the comment block that opens a file and the comment above a function when there is no docstring. `ADLC5_SUMMARIES=1` makes the replay eval apply model-written summaries (`dogfood/context-golden/summaries.json`); pilot result in `docs/context-eval.md`.
 - Intent comments: the clean-code rule, the coder persona and the build-implementer skill now ask for a header on each new file and comments that state why the code is built this way, never what it does line by line. Comments are never deleted to shrink a diff: changed code edits them in place with `(updated YYYY-MM-DD: why)`. `semantics build` records a `docs_hash` per file and `semantics changed` lists files whose comments or docstrings moved, so reviewers and the PR bot know what to re-read.
+
+### Fixed
+
+- Pulse board: table columns no longer collapse to one character wide (`overflow-wrap: anywhere` replaced with `break-word` and a 96px minimum cell width).
 
 ## [5.3.2] — Quality governance and bounded context
 

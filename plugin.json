@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "adlc5",
-  "version": "5.3.2",
+  "version": "5.3.3",
   "description": "ADLC5 workflow skills and local kernel tools for AI coding agents.",
   "author": {
     "name": "Dango Tech",
@@ -100,7 +100,7 @@
         "commerce_description": "ADLC5 does not sell products or process payments."
       },
       "publication": {
-        "release_notes": "ADLC5 5.3.2 public-preview package for local Codex workflows, with setup, four-stage delivery skills, deterministic kernel checks, repository Intelligence, and Pulse. Comparative coding-quality and live production qualification remain pending.",
+        "release_notes": "ADLC5 5.3.3 public-preview package for local Codex workflows, with setup, four-stage delivery skills, deterministic kernel checks, repository Intelligence, and Pulse. Comparative coding-quality and live production qualification remain pending.",
         "countries": []
       }
     }

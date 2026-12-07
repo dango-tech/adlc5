@@ -4,16 +4,16 @@ description: "Download ADLC5 plugin packages for Codex, Claude Code, Cursor and 
 
 # Downloads
 
-Public preview, **5.3.2 candidate**. Pick your **agent**. The same package works on Windows, macOS and Ubuntu. [All releases](https://github.com/dango-tech/adlc5/releases/tag/v5.3.2).
+Public preview, **5.3.3 candidate**. Pick your **agent**. The same package works on Windows, macOS and Ubuntu. [All releases](https://github.com/dango-tech/adlc5/releases/tag/v5.3.3).
 
 | Agent | ZIP (all systems) | tar.gz (macOS / Ubuntu) |
 | --- | --- | --- |
-| Codex | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-codex-plugin-5.3.2.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-codex-plugin-5.3.2.tar.gz) |
-| Claude Code | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-claude-code-plugin-5.3.2.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-claude-code-plugin-5.3.2.tar.gz) |
-| Cursor | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-cursor-plugin-5.3.2.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-cursor-plugin-5.3.2.tar.gz) |
-| Hermes Agent | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-hermes-plugin-5.3.2.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/adlc5-hermes-plugin-5.3.2.tar.gz) |
+| Codex | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-codex-plugin-5.3.3.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-codex-plugin-5.3.3.tar.gz) |
+| Claude Code | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-claude-code-plugin-5.3.3.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-claude-code-plugin-5.3.3.tar.gz) |
+| Cursor | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-cursor-plugin-5.3.3.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-cursor-plugin-5.3.3.tar.gz) |
+| Hermes Agent | [ZIP](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-hermes-plugin-5.3.3.zip) | [tar.gz](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/adlc5-hermes-plugin-5.3.3.tar.gz) |
 
-Check the file against [SHA256SUMS](https://github.com/dango-tech/adlc5/releases/download/v5.3.2/SHA256SUMS) before installing.
+Check the file against [SHA256SUMS](https://github.com/dango-tech/adlc5/releases/download/v5.3.3/SHA256SUMS) before installing.
 
 ## Install
 
