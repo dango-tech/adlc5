@@ -344,3 +344,14 @@ ranking already selected, so recall depends on ranking, not on the card text. Pu
 0.25 with all text) or ties (reasons only: hit +0.5 pp, recall unchanged). The best variant adds 0.0 pp recall over decisions alone, so the +5 pp gate
 is not met. The weight and variant sweep (F, G, H) used these same 30 cases, so even its +0.5 pp hit rate is not evidence. No held-out run was made,
 because no variant earned one; the sibling thread's larger labeled set is the place to retest. Stays off by default.
+
+Recheck on the larger labeled set (`cases-large.json`, tune split only, 44 cases, plan stage, 2026-12-07). The held-out split was not run: no
+variant showed a gain on tune, so none earned a held-out report. Raw: `large-tune-*-2026-12-07.json`.
+
+| Variant | Hit | Tokens | Lesson recall (23 cases) | Stale | Leaks |
+|---------|-----|--------|--------------------------|-------|-------|
+| Off | 40.4% | 1127 | 43.0% | n/a | 0 |
+| Decisions (PR 70) | 40.4% | 1189 | 43.0% | 0 | 0 |
+| Keep 3, reasons, reasons-only ranking 0.25 | 40.2% | 1209 | 43.0% | 0 | 0 |
+
+On this set decisions memory itself adds 0.0 pp recall (the +4.5 pp on the 30-case set did not carry over), and the new variants add nothing more.
