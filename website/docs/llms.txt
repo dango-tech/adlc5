@@ -7,6 +7,7 @@ Workflow contracts are tested. Comparative coding-quality results and outside-co
 ## Documentation
 
 - [Home](https://adlc5.dev/): ADLC5's purpose, five pillars, and recommended starting path.
+- [Start here](https://adlc5.dev/start-here/): plain-language intro to stages, gates, and the context layer.
 - [Installation](https://adlc5.dev/installation/): host prerequisites, setup, and verification.
 - [Quickstart](https://adlc5.dev/quickstart/): initialize a consumer repository and start a feature.
 - [Walkthrough](https://adlc5.dev/walkthrough/): an illustrative end-to-end feature example.

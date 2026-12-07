@@ -2,13 +2,16 @@
 description: "Follow a feature from request to review with ADLC5, an evidence-driven workflow for coding agents."
 ---
 
-# See what your coding agent is building
+# ADLC5: a coding agent that shows its work
+
+ADLC5 makes your coding agent **specify, plan, split into tasks, then build**. Checks between steps must pass before it moves on. [New here? Start here.](start-here.md)
 
 **Public preview.** Workflow contracts are tested; comparative coding-quality results and outside-contributor qualification remain pending.
 
 Follow a feature from the original request through planning, code changes, tests, and review. Open Pulse to see progress and what needs your attention.
 
-[Walk through a feature](walkthrough.md){ .md-button .md-button--primary }
+[Start here](start-here.md){ .md-button .md-button--primary }
+[Walk through a feature](walkthrough.md){ .md-button }
 [Choose your agent](#choose-your-agent){ .md-button }
 
 ## Follow a feature
