@@ -1,13 +1,22 @@
 ---
-description: "See how the engineer, host, ADLC5 kernel, worker, and consumer repository fit together."
+description: "How ADLC5 fits together: your agent, the kernel, and the evidence saved in your repo."
 ---
 
-# How ADLC5 works inside your repo
+# How it works
 
-The engineer works through an agent host. A runner and host adapter launch scoped agent work; the worker reasons, edits and reviews. The ADLC5 kernel validates gates and advances feature state. The consumer repository holds the project's inputs and evidence across sessions.
+![You ask your agent. The agent edits your repo. The kernel checks gates and saves evidence in .adlc5. Pulse reads it.](assets/diagrams/architecture-simple.svg)
 
-[![Host and runner send results to the kernel. A worker uses repository guidance and edits source and tests. The kernel records evidence in the consumer repository, and Pulse reads it for the engineer.](assets/diagrams/architecture.svg)](assets/diagrams/architecture.svg)
+- **Agent host** (Codex, Claude Code, Cursor, Hermes) does the reasoning and editing.
+- **Kernel** (`scripts/adlc5`) checks gates and saves state. It does not trust claims, only recorded evidence.
+- **Your repo** holds your code, your rules (`.agents/`) and the feature record (`.adlc5/`).
+- **Pulse** is a board that reads that record. See [Pulse](pulse.md).
 
-Open the diagram at full size to trace its connections.
+Because state lives in your repo, a new session can pick up where the last one stopped.
 
-The runner submits results to the kernel; test results are evidence for its checks. The kernel records feature state and evidence, which Pulse reads on demand. The host and worker do not replace the kernel's progression checks. Repository indexes are derived context, while reviewed guidance and feature artifacts carry the team's intent. See [Intelligence](intelligence.md), [Pulse](pulse.md), and the [kernel reference](https://github.com/dango-tech/adlc5/blob/main/docs/ADLC5-kernel.md).
+## Where the record comes from
+
+![Request, decision, tasks, code, tests and review each leave a record](assets/diagrams/evidence-trail.svg)
+
+Each step is saved under `.adlc5/<feature>/`: who asked, what was decided, which tests ran, who reviewed. Change the code and the old test and review records go stale until you redo them.
+
+Deeper: [kernel reference](https://github.com/dango-tech/adlc5/blob/main/docs/ADLC5-kernel.md) · [Intelligence](intelligence.md)

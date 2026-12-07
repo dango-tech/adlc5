@@ -4,6 +4,8 @@ description: "Install ADLC5 for Codex, Claude Code, Cursor, and other supported 
 
 # Installation
 
+**Fastest path:** [download a package](downloads.md) for your agent and run `python3 install.py`. The sections below cover other ways.
+
 ## Prerequisites
 
 Install Git, Bash 3.2 or newer, Python 3.10 or newer, and jq.

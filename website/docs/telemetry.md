@@ -1,25 +1,20 @@
+---
+description: "What ADLC5 records locally, and what it sends only if you opt in."
+---
+
 # Telemetry and feedback
 
-ADLC5 keeps lifecycle event JSONL local. It may contain feature names, run IDs,
-script details and test output, so ADLC5 never uploads those records verbatim.
+**By default nothing leaves your machine.** Local event logs may hold feature names and test output, and are never uploaded as-is.
 
-The optional exporter is disabled by default. It previews fixed event/status
-counts locally, requires explicit workspace opt-in, and only sends after a
-separate manual confirmation. It includes no prompts, code, command output,
-repository or feature labels, timestamps, run IDs, usage records, or persistent
-user identifier. These counts do not measure savings or accuracy; see the
-[controlled evaluation contract](https://github.com/dango-tech/adlc5/blob/main/docs/evaluation.md).
+The optional exporter:
 
-Feedback is a separate explicit submission. Optional free text is previewed,
-limited to 1,000 characters, and stored apart from aggregates. Free text is not
-anonymous; do not send secrets or personal data.
+- is off until you opt in per workspace
+- shows a preview of fixed event counts
+- sends only after you confirm
+- never includes prompts, code, command output, repo names, or user IDs
 
-The reference Cloudflare Worker + D1 intake applies a 4 KiB payload limit,
-three requests per minute per transport IP, and 90-day retention. It does not
-store IPs or log request bodies, but Cloudflare processes connection metadata.
-This is minimized telemetry, not a promise of anonymity. Deployment and live
-ingestion are operator-managed and have not been qualified by these docs.
+Feedback is separate and manual. Free text is not anonymous. Do not include secrets.
 
-See the [telemetry guide](https://github.com/dango-tech/adlc5/blob/main/docs/telemetry.md) for commands and the
-[intake setup guide](https://github.com/dango-tech/adlc5/blob/main/telemetry-intake/README.md) for Cloudflare setup and
-current plan limits.
+The sample intake limits payloads to 4 KiB, 3 requests per minute, and keeps data 90 days. Cloudflare still sees connection metadata, so this is minimal, not anonymous.
+
+Guides: [telemetry](https://github.com/dango-tech/adlc5/blob/main/docs/telemetry.md) · [intake setup](https://github.com/dango-tech/adlc5/blob/main/telemetry-intake/README.md)
