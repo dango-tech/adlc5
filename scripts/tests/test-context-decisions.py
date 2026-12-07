@@ -98,6 +98,32 @@ class DecisionTests(unittest.TestCase):
             os.environ["ADLC5_DECISIONS"] = "1"
             self.assertTrue(decisions.enabled())
 
+    def test_keep_n_holds_several_active_and_revert_still_ends_them(self):
+        with mock.patch.object(decisions, "KEEP", 2):
+            facts = decisions.build([commit("c", D3, "Use C (#3)", ["a.py"]), commit("b", D2, "Use B (#2)", ["a.py"]), commit("a", D1, "Use A (#1)", ["a.py"])])
+        live = sorted(f["pr"] for f in decisions.active(facts, D3 + 5))
+        self.assertEqual(live, ["2", "3"])  # A pushed out, B and C coexist
+        with mock.patch.object(decisions, "KEEP", 2):
+            reverted = decisions.build([commit("d", D3 + 9, 'Revert "Use C"', ["a.py"], "This reverts commit " + "c" * 40),
+                                        commit("c", D3, "Use C (#3)", ["a.py"]), commit("b", D2, "Use B (#2)", ["a.py"])])
+        self.assertEqual([f["pr"] for f in decisions.active(reverted, D3 + 20)], ["2"])
+
+    def test_model_facts_honor_keep(self):
+        row = lambda sha, ts: {"id": "m" + sha, "subject": "a.py", "relation": "decided", "value": "v", "detail": "", "valid_from": decisions.sig.iso(ts),
+                               "invalid_at": None, "recorded_at": decisions.sig.iso(ts), "superseded_by": None, "commit": sha * 40, "pr": None, "origin": "model", "fixes": []}
+        with mock.patch.object(decisions, "KEEP", 2):
+            facts = decisions.add_model_facts([], [row("a", D1), row("b", D2), row("c", D3)])
+        self.assertEqual(sorted(f["id"] for f in decisions.active(facts, D3 + 5)), ["mb", "mc"])
+
+    def test_why_sidecar_survives_and_feeds_search_text(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t)
+            self.assertEqual(decisions.import_why(ws, [{"commit": "a" * 40, "why": "  stale   reads\nbroke it "}, {"commit": "b"}]), 1)
+            why = decisions.load_why(ws)
+            self.assertEqual(why["a" * 40], "stale reads broke it")
+            facts = decisions.build([commit("a", D1, "Use LRU (#1)", ["a.py"])])
+            self.assertIn("stale reads", decisions.search_text(facts, why))
+
 
 class AssembleTests(unittest.TestCase):
     def setUp(self):
@@ -126,6 +152,22 @@ class AssembleTests(unittest.TestCase):
         self.assertNotIn("FIFO", got[0]["card"])
         early = [i for i in self.bundle(True, D1 + 5)["items"] if i["source"] == "decisions"]
         self.assertIn("FIFO", early[0]["card"])  # as of the earlier date the older fact was the active one
+
+
+
+class WhyCardTests(AssembleTests):
+    test_off_returns_no_decisions = test_only_active_fact_is_returned = None  # inherited cases already run above
+
+    def test_card_shows_why_and_longer_history_when_asked(self):
+        decisions.import_why(self.ws, [{"commit": "b" * 40, "why": "FIFO evicted hot keys"}])
+        facts = decisions.build([commit("b", D2, "Cache policy is LRU (#2)", ["cache.md"]), commit("a", D1, "Cache policy is FIFO (#1)", ["cache.md"])],
+                                limits={"decided": 2})
+        decisions.write(self.ws, facts)
+        with mock.patch.object(assemble, "DECISION_SHOWN", 2), mock.patch.object(decisions, "KEEP", 2):
+            got = [i for i in self.bundle(True, D3)["items"] if i["source"] == "decisions"]
+        self.assertIn("because FIFO evicted hot keys", got[0]["card"])
+        self.assertIn("FIFO", got[0]["card"])  # both decisions are active under keep 2
+        self.assertEqual(got[0]["commits"][:2], ["b" * 40, "a" * 40])
 
 
 if __name__ == "__main__":

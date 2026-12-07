@@ -216,6 +216,9 @@ def snapshot_signals(repo: Path, parent: str) -> list[dict]:
     return found
 
 
+WHY_FILE = os.environ.get("ADLC5_DECISION_WHY", "")  # JSONL of {commit, why}; see `decisions why`
+
+
 def snapshot_decisions(repo: Path, parent: str, snapshot: Path) -> None:
     """Build the decision store for a snapshot from history up to `parent` only (when the source is on).
     Enforced like signals: every fact cites a commit reachable from the parent and is not dated after it."""
@@ -229,6 +232,9 @@ def snapshot_decisions(repo: Path, parent: str, snapshot: Path) -> None:
         if f["commit"] not in allowed or ts is None or ts > cutoff:
             raise RuntimeError(f"future leakage: decision {f['id']} cites {f['commit']} dated {f['valid_from']} after snapshot {parent[:8]}")
     decisions_mod.write(snapshot, facts)
+    if WHY_FILE:  # model-written reasons: only those for commits reachable from the parent reach the snapshot
+        rows = [json.loads(ln) for ln in Path(WHY_FILE).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        decisions_mod.import_why(snapshot, [r for r in rows if r.get("commit") in allowed])
 
 
 def stale_decisions(snapshot: Path, items: list[dict], as_of: float | None) -> int:

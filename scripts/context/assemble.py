@@ -25,6 +25,10 @@ NEIGHBORS_PER_SEED = 6
 TESTS_PER_SEED = 3
 COCHANGE_PER_SEED = 5
 LESSON_CAP_REVIEW = 8  # lesson cards when a pr-review bundle is built from diff paths
+DECISION_SEARCH = os.environ.get("ADLC5_DECISION_SEARCH", "0") == "1"  # pilot: active decision text joins a file's ranking text
+DECISION_WEIGHT = float(os.environ.get("ADLC5_DECISION_WEIGHT", "0.25"))  # own BM25 pass over decision text, added at this weight
+DECISION_WHY_ONLY = os.environ.get("ADLC5_DECISION_WHY_ONLY", "0") == "1"
+DECISION_SHOWN = int(os.environ.get("ADLC5_DECISION_SHOWN", "1"))  # decisions listed on one card (newest first)
 DECISION_CAP = 2  # decision cards per bundle (active facts only); like lessons they do not count toward k
 STRONG_LINKS_PER_SEED = int(os.environ.get("ADLC5_STRONG_LINKS", "0"))  # partners pulled in per seed from shared fix/revert commits
 STRONG_LINK_BASE = float(os.environ.get("ADLC5_STRONG_BASE", "0.3"))
@@ -140,7 +144,7 @@ def required_items(workspace: Path, stage: str, feature: str | None, story_id: s
     return out
 
 
-def build_candidates(workspace: Path, profile: dict, feature: str | None, scope: ScopeFilter, warnings: list[str]):
+def build_candidates(workspace: Path, profile: dict, feature: str | None, scope: ScopeFilter, warnings: list[str], as_of_now: float | None = None):
     wanted = set(profile["sources"])
     files = sources.list_workspace_files(workspace, feature)
     cands: list[dict] = []
@@ -159,6 +163,10 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
         if not index["files"]:
             warnings.append("repository index unavailable; code and test retrieval skipped")
     sem = semantics.load(workspace)["files"] if index["files"] and semantics.enabled() else {}
+    dec_facts: dict[str, list[dict]] = {}
+    dec_why: dict[str, str] = {}
+    if DECISION_SEARCH and decisions_mod.enabled() and as_of_now is not None:
+        dec_facts, dec_why = decisions_mod.by_subject(decisions_mod.load(workspace), as_of_now), decisions_mod.load_why(workspace)
     for f in index["files"]:
         rel = f["path"]
         source = "test" if f.get("kind") == "test" or rel in set(index["tests"]) else "code"
@@ -168,8 +176,15 @@ def build_candidates(workspace: Path, profile: dict, feature: str | None, scope:
         cand = {"kind": "file", "rel": rel, "source": source, "symbols": syms,
                 "index_text": f"{sources.path_terms(rel)} {sources.path_terms(rel)} {' '.join(syms)}"}
         words = semantics.live_search_text(workspace, rel, sem.get(rel))
+        cand_dec = None
+        if dec_facts.get(rel):
+            dtext = decisions_mod.search_text(dec_facts[rel], dec_why, DECISION_WHY_ONLY)
+            if dtext:
+                cand_dec = dtext
         if words:  # scored apart from the path and symbol words, then added on the same scale (see semantics.WEIGHT)
             cand["sem_text"] = words
+        if cand_dec:
+            cand["dec_text"] = cand_dec
         cands.append(cand)
     return files, cands, index
 
@@ -210,7 +225,7 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     w = rt.weights
 
     required = required_items(workspace, stage, feature, story_id, scope, warnings)
-    files, cands, index = build_candidates(workspace, profile, feature, scope, warnings)
+    files, cands, index = build_candidates(workspace, profile, feature, scope, warnings, now)
     adapters, adapter_warnings = external_mod.load_config(workspace, linear_export)
     warnings.extend(adapter_warnings)
     external_reports: list[dict[str, Any]] = []
@@ -230,6 +245,10 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     if sem_idx and query:
         for k, v in BM25([tokenize(cands[i]["sem_text"]) for i in sem_idx]).scores(query).items():
             raw[sem_idx[k]] = raw.get(sem_idx[k], 0.0) + semantics.WEIGHT * v
+    dec_idx = [i for i, c in enumerate(cands) if c.get("dec_text")]
+    if dec_idx and query:  # decision text is its own pass on the BM25 scale, like the docstring layer
+        for k, v in BM25([tokenize(cands[i]["dec_text"]) for i in dec_idx]).scores(query).items():
+            raw[dec_idx[k]] = raw.get(dec_idx[k], 0.0) + DECISION_WEIGHT * v
     top = max(raw.values()) if raw else 0.0
     for i, cand in enumerate(cands):
         cand["raw"] = (raw.get(i, 0.0) / top) if top else 0.0
@@ -489,21 +508,31 @@ def assemble(workspace: Path, stage: str, task: str = "", feature: str | None = 
     decision_items: list[dict] = []
     if decisions_mod.enabled() and "decisions" not in set(disable):
         facts = decisions_mod.by_subject(decisions_mod.load(workspace), now)  # ended facts never come back
+        why_map = decisions_mod.load_why(workspace)
         taken = {i["path"] for i in lesson_items}
         for rel in dict.fromkeys(i["path"] for i in selected if i.get("path") and i["source"] in ("code", "test", "doc")):
             if len(decision_items) >= DECISION_CAP:
                 break
             if rel not in facts or rel in taken or rel not in all_files or scope.reason(rel) is not None:
                 continue
-            fact = max(facts[rel], key=lambda f: f["valid_from"])
-            line = f"decided {fact['valid_from'][:10]}: {fact['value']}" + (f" (#{fact['pr']})" if fact.get("pr") else "")
-            if fact.get("fixes"):
-                line += "; fixed or reverted in " + ", ".join(x[:7] for x in fact["fixes"][-3:])
+            shown = sorted(facts[rel], key=lambda f: f["valid_from"], reverse=True)[:max(1, DECISION_SHOWN)]
+            fact = shown[0]
+            lines = []
+            for f in shown:
+                ln = f"decided {f['valid_from'][:10]}: {f['value']}" + (f" (#{f['pr']})" if f.get("pr") else "")
+                if why_map.get(f.get("commit") or ""):
+                    ln += f" because {why_map[f['commit']]}"
+                lines.append(ln)
+            line = " | ".join(lines)
+            fixes = list(dict.fromkeys(x for f in shown for x in f.get("fixes", [])))
+            if fixes:
+                line += "; fixed or reverted in " + ", ".join(x[:7] for x in fixes[-3:])
             item = make_item(source="decisions", path=rel, title=f"Decision: {rel}", detail=line, text=fact.get("detail") or None,
                              score=0.5, scope="workspace", why=f"decision, active since {fact['valid_from'][:10]}")
             item["id"] = item_id("decision:" + rel, None, None)
-            if fact.get("commit"):  # the deciding commit first, then the fixes and reverts this file went through
-                item["commits"] = [fact["commit"]] + [x for x in fact.get("fixes", []) if x != fact["commit"]]
+            cites = [f["commit"] for f in shown if f.get("commit")]
+            if cites:  # the deciding commits first, then the fixes and reverts this file went through
+                item["commits"] = list(dict.fromkeys(cites + [x for x in fixes if x not in cites]))
             if used + item["tokens"] > limit:
                 continue
             used += item["tokens"]

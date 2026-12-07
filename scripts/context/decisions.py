@@ -27,6 +27,9 @@ from context import signals as sig  # noqa: E402
 
 CACHE_REL = Path(".agent-cache") / "context" / "decisions.json"
 SCHEMA = 1
+KEEP = max(1, int(os.environ.get("ADLC5_DECISION_KEEP", "1")))  # active decisions kept per file (longer history); 1 = today's behaviour
+WHY_REL = Path(".agent-cache") / "context" / "decision-why.json"
+WHY_MAX = 240
 DEFAULT_ON = False  # flipped only when the replay eval passes every gate (docs/context-eval.md)
 RELATION = "decided"
 FIXES_KEPT = 5  # most recent fix/revert commits kept on a fact
@@ -73,6 +76,8 @@ def build(commits: list[dict], limits: dict[str, int] | None = None) -> list[dic
     """Facts from commits (as `signals.read_history` returns them, newest first). Oldest first here, so a later
     commit ends an earlier one. No commit newer than the list is read."""
     limits = max_values() if limits is None else limits
+    if limits.get(RELATION):  # ADLC5_DECISION_KEEP raises the cap from the ontology's max: 1
+        limits = dict(limits, **{RELATION: max(limits[RELATION], KEEP)})
     facts: list[dict] = []
     by_sha: dict[str, list[dict]] = {}
     by_pr: dict[str, list[dict]] = {}
@@ -174,9 +179,11 @@ def add_model_facts(facts: list[dict], model: list[dict], limits: dict[str, int]
             continue
         mf = dict(mf, invalid_at=None, superseded_by=None)
         if limits.get(RELATION):
-            for old in facts:
-                if old["subject"] == mf["subject"] and old["invalid_at"] is None and old["valid_from"] <= mf["valid_from"]:
-                    end(old, mf["valid_from"], mf["id"])
+            keep = max(limits[RELATION], KEEP)  # same cap as `build`: a new fact pushes out only the oldest beyond it
+            live = sorted((o for o in facts if o["subject"] == mf["subject"] and o["invalid_at"] is None and o["valid_from"] <= mf["valid_from"]),
+                          key=lambda o: o["valid_from"])
+            for old in live[: max(0, len(live) - keep + 1)]:
+                end(old, mf["valid_from"], mf["id"])
             later = [f for f in facts if f["subject"] == mf["subject"] and f["valid_from"] > mf["valid_from"]]
             if later:
                 nxt = min(later, key=lambda f: f["valid_from"])
@@ -184,6 +191,42 @@ def add_model_facts(facts: list[dict], model: list[dict], limits: dict[str, int]
         facts.append(mf)
         have.add(mf["id"])
     return facts
+
+
+def load_why(workspace: Path) -> dict[str, str]:
+    """Model-written reasons, keyed by commit sha (sidecar, so a rebuild from git never drops them)."""
+    p = workspace / WHY_REL
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8")) if p.is_file() and not p.is_symlink() else {}
+    except (json.JSONDecodeError, OSError):
+        return {}
+    why = doc.get("why") if isinstance(doc, dict) else None
+    return {k: v for k, v in why.items() if isinstance(k, str) and isinstance(v, str)} if isinstance(why, dict) else {}
+
+
+def write_why(workspace: Path, why: dict[str, str]) -> None:
+    p = workspace / WHY_REL
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps({"schema": SCHEMA, "why": why}, indent=1, sort_keys=True, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def import_why(workspace: Path, rows: list[dict]) -> int:
+    """Offline model summaries of WHY a decision was made ({commit, why}). Written by a cheap-tier model (or a person) from the
+    commit's own message and diff only. Stored beside the facts; `assemble` never calls a model."""
+    why = load_why(workspace)
+    n = 0
+    for r in rows:
+        if isinstance(r.get("commit"), str) and isinstance(r.get("why"), str) and r["why"].strip():
+            why[r["commit"]] = " ".join(r["why"].split())[:WHY_MAX]
+            n += 1
+    write_why(workspace, why)
+    return n
+
+
+def search_text(facts: list[dict], why: dict[str, str], why_only: bool = False) -> str:
+    """Words for ranking: what was decided and why, over the active facts about one file (`why_only`: the model-written reasons alone)."""
+    pick = (lambda f: (why.get(f.get("commit") or ""),)) if why_only else (lambda f: (f.get("value"), f.get("detail"), why.get(f.get("commit") or "")))
+    return " ".join(" ".join(x for x in pick(f) if x) for f in facts)
 
 
 def import_facts(workspace: Path, rows: list[dict]) -> int:
@@ -203,11 +246,11 @@ def import_facts(workspace: Path, rows: list[dict]) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("build", "show", "import"))
+    p.add_argument("action", choices=("build", "show", "import", "why"))
     p.add_argument("--workspace", default=".")
     p.add_argument("--path", help="show: only facts about this path")
     p.add_argument("--all", action="store_true", help="show: include ended facts")
-    p.add_argument("--file", help="import: JSONL of proposed facts")
+    p.add_argument("--file", help="import: JSONL of proposed facts; why: JSONL of {commit, why}")
     args = p.parse_args(argv)
     ws = Path(args.workspace).resolve()
     if args.action == "build":
@@ -215,6 +258,12 @@ def main(argv: list[str] | None = None) -> int:
         facts = add_model_facts(build_from_git(ws), kept)
         write(ws, facts)
         print(json.dumps({"status": "ok", "facts": len(facts), "active": len(active(facts, 1e12))}))
+    elif args.action == "why":
+        if not args.file or not Path(args.file).is_file():
+            print(json.dumps({"status": "error", "error": "--file not found"}))
+            return 2
+        rows = [json.loads(ln) for ln in Path(args.file).read_text(encoding="utf-8").splitlines() if ln.strip()]
+        print(json.dumps({"status": "ok", "why": import_why(ws, rows)}))
     elif args.action == "import":
         if not args.file or not Path(args.file).is_file():
             print(json.dumps({"status": "error", "error": "--file not found"}))
