@@ -28,9 +28,11 @@ Never use the model's own "I am confident" text as a signal.
 ```
 task -> execution tier -> checks
                            |-- pass -> done
-                           |-- fail with a signal -> balanced tier -> checks
-                                                      |-- fail -> reasoning tier -> checks
-                                                                  |-- fail -> stop, ask human
+                           |-- fail -> retry once, same tier, with check output -> checks
+                                        |-- pass -> done
+                                        |-- fail -> balanced tier -> checks
+                                                     |-- fail -> reasoning tier -> checks
+                                                                 |-- fail -> stop, ask human
 ```
 
 ### Signals (all produced by tools, not by the model)
