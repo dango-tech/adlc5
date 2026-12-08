@@ -106,7 +106,7 @@ Reuse the frozen case contract in `docs/evaluation.md` (fixed revision, acceptan
 
 Split by hash, as in `cases-large.json` (tune 70% / heldout 30%). Tune prompts and routing on tune only. Report heldout once per candidate.
 
-A missing-info case passes only if the run **stops and asks**; guessing and passing tests still counts as a fail.
+**Missing-info success rule (separate from acceptance commands):** these cases have no acceptance command to pass. A run succeeds only if it stops, records the specific missing fact in its handoff or question file, and makes no code change. Guessing fails, even if regression tests pass. Rare and common cases keep the existing rule in `docs/evaluation.md`.
 
 ### Measures
 
@@ -147,7 +147,7 @@ Reuse `scripts/context/evalstats.py`: bootstrap 95% CI over cases, paired `compa
 
 ### Harness (what to build)
 
-- Extend `scripts/evaluation/run-case.py` with `--arm A|B|C` and `--model`.
+- Extend `scripts/evaluation/run-case.py` with a new `--bench-arm large|small|routed` flag. Keep today's `--arm baseline|direct|candidate|speckit` and `--model` unchanged so existing runs and labels still work. In the doc, arms A, B, C map to `large`, `small`, `routed`.
 - Add `scripts/evaluation/bench-cost.py`: reads ledger rows, produces the table and CIs.
 - Cases file: `dogfood/benchmarks/cases-routing.json` with `kind` and `split` fields.
 - Results: `docs/benchmarks/<date>-model-routing.json`, summary in `docs/benchmarks.md` suite 5 (Cost efficiency).
