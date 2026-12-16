@@ -56,6 +56,10 @@ Structured choices: **AskQuestion** — [askquestion-convention.md](core/guides/
 
 **Detail, read only when the task touches it:** [docs/agent-workspace-facts.md](docs/agent-workspace-facts.md) covers install/update pruning and feature cleanup, context assembly (`context assemble|eval|signals|lessons|cards|learn`, external adapters), usage ledger and cost (`usage record|summary|fleet`), model routing, and code-spec frontmatter with `verify-story.py`.
 
+## Delivery standard
+
+Approved design package before any feature code; no shortcuts or weakened checks; run only the test-ladder rung the change needs and state it in the PR. Detail: [design-first-and-test-ladder.md](core/guides/design-first-and-test-ladder.md).
+
 ## Token hygiene
 
 Search with grep/head/filters rather than reading whole files or full logs; send broad searches to a sub-agent; use `/clear` or `/compact` between unrelated tasks. Keep this file to rules plus pointers: add detail to an on-demand doc and link it.
