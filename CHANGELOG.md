@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Added
+
+- Delivery standard guide `core/guides/design-first-and-test-ladder.md`: approved design package before build, quality bar, four-rung test ladder, definition of done. Linked from `AGENTS.md`.
+
 ## [5.3.3] — Repository context: ontology, semantics and decision memory
 
 ### Added
