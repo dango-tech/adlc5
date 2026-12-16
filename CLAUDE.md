@@ -18,3 +18,5 @@ Skills install to `~/.claude/skills/`.
 | Craftsmanship rules | [shared/rules/portable/](shared/rules/portable/) |
 
 **Claude-specific:** Use `AskUserQuestion` when available (same option ids as [askquestion-convention.md](core/guides/askquestion-convention.md)). During `implement-1-build`, spawn a subagent with [build-implementer](skills/build-implementer/SKILL.md).
+
+**Token cost:** search with grep/head/filters, not whole files or full logs; use a sub-agent for broad searches; `/clear` or `/compact` between unrelated tasks. Keep this file and [AGENTS.md](AGENTS.md) to rules plus pointers.
