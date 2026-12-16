@@ -58,7 +58,7 @@ Structured choices: **AskQuestion** — [askquestion-convention.md](core/guides/
 
 ## Delivery standard
 
-Approved design package before any feature code; no shortcuts or weakened checks; run only the test-ladder rung the change needs and state it in the PR. Detail: [design-first-and-test-ladder.md](core/guides/design-first-and-test-ladder.md).
+Approved design package before any feature code (small obvious fixes: a short note of cause and proving test); no shortcuts or weakened checks; run only the test-ladder rung the change needs and state it in the PR. Detail: [design-first-and-test-ladder.md](core/guides/design-first-and-test-ladder.md).
 
 ## Token hygiene
 
