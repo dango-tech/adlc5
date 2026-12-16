@@ -34,6 +34,6 @@ Run only the rung the change needs; the PR states which rung it proved.
 
 ## 4. Done
 
-1. The finish-line examples pass locally.
-2. They then pass in production after one batched release.
+1. **PR-ready:** the finish-line examples pass locally at the rung the test plan named. This is what the PR gate checks; the feature work is finished when the PR is ready.
+2. **Closed:** after the owner merges, one batched release ships it and the same examples pass in production. This is a separate post-merge claim and never holds a PR back.
 3. Nothing is tested in production before it passes in local containers.
